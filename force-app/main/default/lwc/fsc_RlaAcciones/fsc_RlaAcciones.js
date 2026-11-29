@@ -92,6 +92,7 @@ import subsanarYReenviarExcepcion from '@salesforce/apex/FSC_ExcepcionesCreditoC
 import getFormalizacionGarantiasContext from '@salesforce/apex/FSC_GarantiaFormalizacionController.getContext';
 import desembolsarSinRegistrarGarantias from '@salesforce/apex/FSC_GarantiaFormalizacionController.desembolsarSinRegistrar';
 import guardarFormalizacionGarantias from '@salesforce/apex/FSC_GarantiaFormalizacionController.guardarFormalizacion';
+import getReturnChecklistPreview from '@salesforce/apex/FSC_DevolucionesCreditoAuditController.getReturnChecklistPreview';
 
 import SUBSTATUS_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_Subestado__c';
 import ACTO_NUMERO_PAGARE_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_ActoNumeroPagare__c';
@@ -307,6 +308,8 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 	@track motivoDevolver = '';
 	@track devolverContext = 'ANALISIS';
+	@track devolverChecklistTodosAprobados = false;
+	@track devolverChecklistPendientesCount = 0;
 
 	@track usuarioReasignadoId = '';
 	@track usuariosOptions = [];
@@ -1142,7 +1145,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get showEnviarRevisionSupervisor() {
-		return this.showAnalystDecisionStage && !this.isSupervisorReplacement;
+		return this.isAnalystApprovalBaseState && !this.isSupervisorReplacement;
 	}
 
 	get isAnalystApprovalBaseState() {
@@ -1171,7 +1174,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	get showEdicionDocumentosAnalisis() {
 		return (
 			this.status === 'En proceso' &&
-			this.showAnalystDecisionStage &&
+			this.isAnalystApprovalBaseState &&
 			!this.excepcionBloqueaAccionesOrdinarias &&
 			(!!this.solicitudCreditoOmniSubType || this.isPymeRla)
 		);
@@ -1725,8 +1728,9 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get showDevolverAOficial() {
-		if (this.isSupervisorReplacement) return this.showAnalystDecisionStage;
-		if (this.isAnalystApproval) return false;
+		if (this.isSupervisorReplacement || this.isAnalystApproval) {
+			return this.isAnalystApprovalBaseState;
+		}
 		if (!this.allowSupervisorAnalistaOrAdmins) return false;
 
 		const base =
@@ -1739,6 +1743,17 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		const b = base && this.debeRevisarComite === false && this.debeRevisarSupervisor === true;
 
 		return a || b;
+	}
+
+	get showDevolverChecklistReminder() {
+		return this.devolverContext === 'ANALISIS';
+	}
+
+	get devolverChecklistReminderMessage() {
+		if (this.devolverChecklistTodosAprobados) {
+			return 'Atención: Todos los documentos de análisis figuran actualmente como «Aprobado». Recuerde que si va a devolver al Oficial de Negocio para solicitar más documentación o reemplazo de archivos, debe desmarcar el documento (cambiándolo de «Aprobado» a «Pendiente» u «Observado») e incorporar sus comentarios en la pestaña Checklist de Documentos.';
+		}
+		return 'Recuerde: Si va a devolver la solicitud al Oficial de Negocio para requerir nueva documentación o subsanación de archivos, asegúrese de cambiar el documento correspondiente de «Aprobado» a «Pendiente» (u «Observado») e incorporar sus comentarios en la pestaña Checklist de Documentos.';
 	}
 
 	get showDevolverAAnalista() {
@@ -1831,7 +1846,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get condition4ApproveReject() {
-		return this.showAnalystDecisionStage;
+		return this.isAnalystApprovalBaseState;
 	}
 
 	get condition5ApproveReject() {
@@ -1908,7 +1923,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	get showApproveRejectButtons() {
 		if (this.isCreditInstanceApproval) {
 			const permiso = this.approvalContext.isCommitteeStage ? this.allowComiteOrAdmins : this.allowInitialCreditApprover;
-			return this.hasActiveApproval && this.canActOnApproval && permiso && (!this.isAnalystApproval || this.documentacionValidadaAnalista);
+			return this.hasActiveApproval && this.canActOnApproval && permiso;
 		}
 		return (
 			this.condition1ApproveReject ||
@@ -2066,14 +2081,20 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			return;
 		}
 
-		if (this.requiresChecklistApprovalValidation) {
+		if (this.requiresChecklistApprovalValidation || this.isAnalystApprovalBaseState) {
 			this.loading = true;
 			try {
-				await validateChecklistApprovalReadiness({
-					residentialLoanApplicationId: this.recordId,
-				});
+				if (this.isAnalystApprovalBaseState && !this.documentacionValidadaAnalista) {
+					await validarDocumentacionAnalista({
+						residentialLoanApplicationId: this.recordId,
+					});
+				} else {
+					await validateChecklistApprovalReadiness({
+						residentialLoanApplicationId: this.recordId,
+					});
+				}
 			} catch (e) {
-				this.showToast('Advertencia', this.getErrorMessage(e, 'Debe revisar todos los documentos antes de aprobar.'), 'warning');
+				this.showToast('Advertencia', this.getErrorMessage(e, 'Debe revisar y validar todos los documentos antes de continuar.'), 'warning');
 				this.loading = false;
 				return;
 			}
@@ -2238,6 +2259,9 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	async handleEnviarRevisionSupervisor() {
 		this.loading = true;
 		try {
+			if (this.isAnalystApprovalBaseState && !this.documentacionValidadaAnalista) {
+				await validarDocumentacionAnalista({ residentialLoanApplicationId: this.recordId });
+			}
 			await enviarRevisionSupervisor({ residentialLoanApplicationId: this.recordId });
 			this.showToast('Actualizado', 'Enviado a revisión de Supervisor.', 'success');
 			await this.refreshAll();
@@ -3595,10 +3619,19 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		this.loading = false;
 	}
 
-	openModalDevolver() {
+	async openModalDevolver() {
 		this.motivoDevolver = '';
 		this.devolverContext = 'ANALISIS';
+		this.devolverChecklistTodosAprobados = false;
+		this.devolverChecklistPendientesCount = 0;
 		this.showModalDevolver = true;
+		try {
+			const preview = await getReturnChecklistPreview({ residentialLoanApplicationId: this.recordId });
+			this.devolverChecklistTodosAprobados = preview?.todosAprobados === true;
+			this.devolverChecklistPendientesCount = preview?.documentosPendientesUObservados || 0;
+		} catch {
+			// Mantiene el recordatorio estándar si no se pudo preconsultar el resumen.
+		}
 	}
 
 	openModalDevolverAAnalista() {
@@ -3673,7 +3706,9 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 				});
 				this.showToast('Actualizado', 'Enviado a archivo y custodia de valores.', 'success');
 			}
+			await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
 			await this.refreshAll();
+			this.dispatchEvent(new RefreshEvent());
 		} catch (e) {
 			const defaultMessage =
 				this.devolverContext === 'ARCHIVO_CUSTODIA'

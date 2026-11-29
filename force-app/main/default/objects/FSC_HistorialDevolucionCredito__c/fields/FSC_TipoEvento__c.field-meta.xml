@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FSC_TipoEvento__c</fullName>
+    <description>Identifica si el evento corresponde a una devolución a Oficial de Negocio o al reenvío de documentación subsanada a Análisis.</description>
+    <label>Tipo de evento</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Devolución a Oficial de Negocio</fullName>
+                <default>true</default>
+                <label>Devolución a Oficial de Negocio</label>
+            </value>
+            <value>
+                <fullName>Reenvío a Análisis de Crédito</fullName>
+                <default>false</default>
+                <label>Reenvío a Análisis de Crédito</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>
