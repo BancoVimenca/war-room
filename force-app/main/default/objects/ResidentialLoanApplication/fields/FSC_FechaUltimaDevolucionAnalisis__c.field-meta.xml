@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FSC_FechaUltimaDevolucionAnalisis__c</fullName>
+    <description>Fecha y hora exacta de la última devolución ejecutada desde Análisis de Crédito hacia el Oficial de Negocios.</description>
+    <encryptionScheme>None</encryptionScheme>
+    <inlineHelpText>Fecha y hora de la última devolución hacia el Oficial de Negocios.</inlineHelpText>
+    <label>Fecha última devolución de análisis</label>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <type>DateTime</type>
+</CustomField>
