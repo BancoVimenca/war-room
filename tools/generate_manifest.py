@@ -151,6 +151,9 @@ def extract_metadata_members(changed_files):
                 if field_file.endswith('.field-meta.xml'):
                     field_name = field_file.replace('.field-meta.xml', '')
                     metadata_map['CustomField'].add(f'{obj_name}.{field_name}')
+            elif len(parts) >= 3 and parts[2].endswith('.object-meta.xml'):
+                obj_name = parts[2].replace('.object-meta.xml', '')
+                metadata_map['CustomObject'].add(obj_name)
             elif len(parts) >= 2 and parts[1].endswith('.object-meta.xml'):
                 obj_name = parts[1].replace('.object-meta.xml', '')
                 metadata_map['CustomObject'].add(obj_name)

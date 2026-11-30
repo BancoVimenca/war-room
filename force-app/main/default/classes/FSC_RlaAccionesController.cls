@@ -1275,11 +1275,21 @@ public without sharing class FSC_RlaAccionesController {
 		String permisoOrigen = obtenerPermisoRolActual();
 
 		if (shouldUsePrivilegedSupervisorFallback(residentialLoanApplicationId)) {
-			FSC_RlaApprovalAdminClient.returnToBusiness(residentialLoanApplicationId, motivo, permisoOrigen);
+			FSC_RlaApprovalAdminClient.returnToBusiness(
+				residentialLoanApplicationId,
+				motivo,
+				permisoOrigen,
+				UserInfo.getUserId()
+			);
 			return;
 		}
 
-		FSC_RlaApprovalAdminService.returnToBusiness(residentialLoanApplicationId, motivo, permisoOrigen);
+		FSC_RlaApprovalAdminService.returnToBusiness(
+			residentialLoanApplicationId,
+			motivo,
+			permisoOrigen,
+			UserInfo.getUserId()
+		);
 	}
 
 	@AuraEnabled
@@ -1739,6 +1749,7 @@ public without sharing class FSC_RlaAccionesController {
 		ResidentialLoanApplication upd = new ResidentialLoanApplication(Id = residentialLoanApplicationId, FSC_Doc_Completa_Analisis__c = true);
 
 		update upd;
+		FSC_DevolucionesCreditoAuditController.registrarReenvioSiTuvoDevoluciones(residentialLoanApplicationId);
 	}
 
 	@AuraEnabled
@@ -1997,13 +2008,14 @@ public without sharing class FSC_RlaAccionesController {
 			RT_SOLICITUD_CREDITO_HIPOTECARIO,
 			RT_SOLICITUD_CREDITO_PYME
 		};
+		// SOL-0391: Permite abrir/guardar edición de documentos de análisis durante todo el turno
+		// activo del Analista en Análisis de crédito, manteniendo los controles de autorización.
 		Boolean etapaValida =
 			tiposElegibles.contains(solicitud.RecordType?.DeveloperName) &&
 			solicitud.Status == 'En proceso' &&
 			normalize(solicitud.FSC_Subestado__c) == SUBESTADO_ANALISIS_CREDITO_NORM &&
 			solicitud.FSC_Resultado_Buro__c == 'Referido' &&
 			solicitud.FSC_Doc_Completa_Analisis__c == true &&
-			solicitud.FSC_DocumentacionValidadaAnalista__c == true &&
 			solicitud.FSC_DebeRevisarComite__c == false &&
 			solicitud.FSC_Aprobado_con_Condiciones__c == false;
 		if (!etapaValida) {

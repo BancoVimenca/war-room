@@ -103,16 +103,8 @@
 						<div class="banner warning">
 							<span class="icon">⚠️</span>
 							<span class="text">
-								Primero valide la documentación en la pestaña Checklist de Documentos. Después podrá registrar la decisión que
-								corresponda a la instancia indicada o enviar la solicitud a Supervisor.
-							</span>
-						</div>
-						<!-- Aviso previo a la validación de documentos. -->
-						<div class="banner warning">
-							<span class="icon">&#9888;&#65039;</span>
-							<span class="text">
-								Para editar el Informe de Crédito y el documento de Capacidad de pago, primero se deben validar los documentos con el
-								botón Validado que se encuentra debajo de este mensaje.
+								Revise y apruebe la documentación en la pestaña Checklist de Documentos antes de registrar la decisión crediticia o
+								enviar a Supervisor. Todas las acciones de análisis se encuentran disponibles.
 							</span>
 						</div>
 					</template>
@@ -569,18 +561,6 @@
 									variant="brand"
 									label="Validado"
 									onclick={handleValidarDocumentacionAnalista}>
-								</lightning-button>
-
-								<lightning-button
-									variant="neutral"
-									label="Devolver a Oficial de Negocio"
-									onclick={openModalDevolver}>
-								</lightning-button>
-
-								<lightning-button
-									variant="destructive"
-									label="Desestimar"
-									onclick={openModalRechazo}>
 								</lightning-button>
 							</div>
 						</template>
@@ -2084,6 +2064,22 @@
 				</header>
 
 				<div class="slds-modal__content slds-p-around_medium">
+					<template if:true={showDevolverChecklistReminder}>
+						<div
+							class="slds-scoped-notification slds-media slds-media_center slds-theme_warning slds-m-bottom_medium"
+							role="status">
+							<div class="slds-media__figure">
+								<lightning-icon
+									icon-name="utility:warning"
+									size="small"
+									alternative-text="Recordatorio">
+								</lightning-icon>
+							</div>
+							<div class="slds-media__body">
+								<p>{devolverChecklistReminderMessage}</p>
+							</div>
+						</div>
+					</template>
 					<lightning-textarea
 						label={motivoDevolverLabel}
 						value={motivoDevolver}
