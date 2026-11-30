@@ -36,6 +36,12 @@
 				onactualizado={handleFormalizacionActualizada}></c-fsc_-rla-formalizacion-garantias>
 
 			<div class="messagesSection">
+				<template if:true={showRetomarSolicitud}>
+					<div class="banner warning">
+						<span class="icon">⚠️</span>
+						<span class="text">{mensajeRetomarSolicitud}</span>
+					</div>
+				</template>
 				<template if:true={showResponsableManual}>
 					<div class="banner warning">
 						<span class="text">Responsable de {contextoManual.etapa}: <strong>{responsableManual}</strong></span>
@@ -414,6 +420,16 @@
 
 			<template if:false={showEmpty}>
 				<div class="buttonsSection">
+					<template if:true={showRetomarSolicitud}>
+						<div class="btnRow center">
+							<lightning-button
+								variant="brand"
+								label="Retomar solicitud"
+								onclick={openModalRetomar}
+								disabled={loading}>
+							</lightning-button>
+						</div>
+					</template>
 					<template if:true={showReasignarManual}>
 						<div class="btnRow center">
 							<lightning-button
@@ -2100,6 +2116,45 @@
 						variant="brand"
 						label={devolverButtonLabelSafe}
 						onclick={handleGuardarDevolver}>
+					</lightning-button>
+				</footer>
+			</div>
+		</section>
+		<div class="slds-backdrop slds-backdrop_open"></div>
+	</template>
+
+	<!-- MODAL: Retomar solicitud (SOL-0386) -->
+	<template if:true={showModalRetomar}>
+		<section
+			role="dialog"
+			tabindex="-1"
+			class="slds-modal slds-fade-in-open">
+			<div class="slds-modal__container">
+				<header class="slds-modal__header">
+					<h2 class="slds-text-heading_medium">Retomar solicitud</h2>
+				</header>
+
+				<div class="slds-modal__content slds-p-around_medium">
+					<p class="slds-m-bottom_small">{mensajeRetomarSolicitud}</p>
+					<lightning-textarea
+						label="Motivo de reapertura"
+						value={motivoRetomar}
+						onchange={handleMotivoRetomarChange}
+						maxlength="900"
+						required>
+					</lightning-textarea>
+				</div>
+
+				<footer class="slds-modal__footer">
+					<lightning-button
+						variant="neutral"
+						label="Cancelar"
+						onclick={closeModalRetomar}>
+					</lightning-button>
+					<lightning-button
+						variant="brand"
+						label="Retomar solicitud"
+						onclick={handleConfirmarRetomar}>
 					</lightning-button>
 				</footer>
 			</div>

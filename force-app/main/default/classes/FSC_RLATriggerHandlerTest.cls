@@ -303,4 +303,35 @@ private class FSC_RLATriggerHandlerTest {
 			);
 		} catch (Exception ex) {}
 	}
+
+	@IsTest
+	static void testStampLostClosureDateDirectamente() {
+		Id rtId = Schema.SObjectType.ResidentialLoanApplication.getRecordTypeInfosByDeveloperName()
+			.get('FSC_Solicitud_Credito_Consumo')
+			.getRecordTypeId();
+		Id fakeId = Schema.SObjectType.ResidentialLoanApplication.getKeyPrefix() + '000000000001';
+		ResidentialLoanApplication oldRla = new ResidentialLoanApplication(Id = fakeId, RecordTypeId = rtId, Status = 'En proceso');
+		ResidentialLoanApplication newRla = new ResidentialLoanApplication(Id = fakeId, RecordTypeId = rtId, Status = 'Cerrada Perdida');
+
+		FSC_RLATriggerHandler.stampLostClosureDate(
+			new List<ResidentialLoanApplication>{ newRla },
+			new Map<Id, ResidentialLoanApplication>{ fakeId => oldRla }
+		);
+		Assert.isNotNull(newRla.FSC_FechaCierrePerdida__c, 'Debe estampar al entrar a Cerrada Perdida.');
+
+		ResidentialLoanApplication reabierta = new ResidentialLoanApplication(
+			Id = fakeId,
+			RecordTypeId = rtId,
+			Status = 'En proceso',
+			FSC_FechaCierrePerdida__c = System.now()
+		);
+		FSC_RLATriggerHandler.stampLostClosureDate(
+			new List<ResidentialLoanApplication>{ reabierta },
+			new Map<Id, ResidentialLoanApplication>{ fakeId => newRla }
+		);
+		Assert.isNull(reabierta.FSC_FechaCierrePerdida__c, 'Debe limpiar al salir de Cerrada Perdida.');
+
+		FSC_RLATriggerHandler.stampLostClosureDate(null, null);
+	}
+
 }

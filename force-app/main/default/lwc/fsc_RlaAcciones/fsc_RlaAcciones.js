@@ -68,6 +68,7 @@ import solicitarExcepcionBuro from '@salesforce/apex/FSC_RlaAccionesController.s
 import marcarDocCompletaAnalisis from '@salesforce/apex/FSC_RlaAccionesController.marcarDocCompletaAnalisis';
 import actualizarSubestadoGeneracionPagares from '@salesforce/apex/FSC_RlaAccionesController.actualizarSubestadoGeneracionPagares';
 import rechazarPorCliente from '@salesforce/apex/FSC_RlaAccionesController.rechazarPorCliente';
+import retomarSolicitud from '@salesforce/apex/FSC_RlaAccionesController.retomarSolicitud';
 import consultarEstadoFirma from '@salesforce/apex/FSC_RlaAccionesController.consultarEstadoFirma';
 import generarPagare from '@salesforce/apex/FSC_RlaAccionesController.generarPagare';
 import getRevisionDocumentosLegales from '@salesforce/apex/FSC_RlaAccionesController.getRevisionDocumentosLegales';
@@ -107,6 +108,9 @@ import STATUS_FIELD from '@salesforce/schema/ResidentialLoanApplication.Status';
 import ACCOUNT_ID_FIELD from '@salesforce/schema/ResidentialLoanApplication.AccountId';
 import OWNER_ID_FIELD from '@salesforce/schema/ResidentialLoanApplication.OwnerId';
 import CREATED_BY_NAME_FIELD from '@salesforce/schema/ResidentialLoanApplication.CreatedBy.Name';
+import CREATED_BY_ID_FIELD from '@salesforce/schema/ResidentialLoanApplication.CreatedById';
+import FECHA_CIERRE_PERDIDA_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_FechaCierrePerdida__c';
+import SOLICITUD_RETOMADA_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_SolicitudRetomada__c';
 import RECORD_TYPE_ID_FIELD from '@salesforce/schema/ResidentialLoanApplication.RecordTypeId';
 import RECORD_TYPE_DEVELOPER_NAME_FIELD from '@salesforce/schema/ResidentialLoanApplication.RecordType.DeveloperName';
 
@@ -235,7 +239,13 @@ const FIELDS = [
 	NUMERO_PRESTAMO_ABANKS_FIELD,
 ];
 
+const DIAS_VIGENCIA_RETOMA = 45;
+const MS_POR_DIA = 86400000;
+
 const OPTIONAL_FIELDS = [
+	CREATED_BY_ID_FIELD,
+	FECHA_CIERRE_PERDIDA_FIELD,
+	SOLICITUD_RETOMADA_FIELD,
 	DOCUMENTOS_FIRMADOS_FIS_FIELD,
 	FLAG_ERROR_API_PRESTAMOS_FIELD,
 	FLAG_ERROR_API_DESEMBOLSO_FIELD,
@@ -298,6 +308,8 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 	@track showModalCondiciones = false;
 	@track showModalDevolver = false;
+	@track showModalRetomar = false;
+	@track motivoRetomar = '';
 	@track showModalReasignar = false;
 	@track documentoAnalisisEnEdicion = '';
 
@@ -1953,6 +1965,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 	get hasActions() {
 		return (
+			this.showRetomarSolicitud ||
 			this.showReasignarManual ||
 			this.showReasignarPagares ||
 			this.showReasignarGestionPlanilla ||
@@ -1997,6 +2010,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 	get hasMessages() {
 		return (
+			this.showRetomarSolicitud ||
 			this.showResponsableManual ||
 			this.showEdicionDocumentosAnalisis ||
 			this.showSolicitarExcepcionCredito ||
@@ -3973,6 +3987,87 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			await this.refreshAll();
 		} catch (error) {
 			this.showToast('Error', this.getErrorMessage(error, 'No se pudo subsanar y reenviar la excepción.'), 'error');
+		} finally {
+			this.loading = false;
+		}
+	}
+
+	// SOL-0386: Retomar solicitud Cerrada Perdida (vigencia 45 dias, una sola vez, oficial responsable o administrador).
+	get fechaCierrePerdida() {
+		return getFieldValue(this.wiredRecordResult?.data, FECHA_CIERRE_PERDIDA_FIELD);
+	}
+
+	get solicitudRetomada() {
+		return getFieldValue(this.wiredRecordResult?.data, SOLICITUD_RETOMADA_FIELD) === true;
+	}
+
+	get createdById() {
+		return getFieldValue(this.wiredRecordResult?.data, CREATED_BY_ID_FIELD);
+	}
+
+	get diasRestantesRetoma() {
+		if (!this.fechaCierrePerdida) return 0;
+		const restante = new Date(this.fechaCierrePerdida).getTime() + DIAS_VIGENCIA_RETOMA * MS_POR_DIA - Date.now();
+		return restante > 0 ? Math.ceil(restante / MS_POR_DIA) : 0;
+	}
+
+	get puedeRetomarPorRol() {
+		return (
+			this.hasAdminPermission ||
+			(Boolean(TIENE_PERMISO_OFICIAL_NEGOCIO) && (this.ownerId === USER_ID || this.createdById === USER_ID))
+		);
+	}
+
+	get retomaElegiblePorOrigen() {
+		return this.substatus !== 'Rechazado por PLA' && this.resultadoListas !== 'Coincidencia' && this.resultadoBuro === 'Referido';
+	}
+
+	get showRetomarSolicitud() {
+		return (
+			this.status === 'Cerrada Perdida' &&
+			!this.solicitudRetomada &&
+			this.diasRestantesRetoma > 0 &&
+			this.retomaElegiblePorOrigen &&
+			this.puedeRetomarPorRol
+		);
+	}
+
+	get mensajeRetomarSolicitud() {
+		const dias = this.diasRestantesRetoma;
+		return `Puede retomar esta solicitud una única vez. Quedan ${dias} día${dias === 1 ? '' : 's'} de vigencia (${DIAS_VIGENCIA_RETOMA} días desde el cierre). Volverá a Recepción de documentos – Análisis.`;
+	}
+
+	openModalRetomar() {
+		this.motivoRetomar = '';
+		this.showModalRetomar = true;
+	}
+
+	closeModalRetomar() {
+		if (!this.loading) {
+			this.showModalRetomar = false;
+		}
+	}
+
+	handleMotivoRetomarChange(event) {
+		this.motivoRetomar = event.target.value;
+	}
+
+	async handleConfirmarRetomar() {
+		const motivo = (this.motivoRetomar || '').trim();
+		if (!motivo) {
+			this.showToast('Error', 'El motivo de reapertura es requerido.', 'error');
+			return;
+		}
+		this.showModalRetomar = false;
+		this.loading = true;
+		try {
+			await retomarSolicitud({ residentialLoanApplicationId: this.recordId, motivo });
+			this.showToast('Solicitud retomada', 'La solicitud volvió a Recepción de documentos – Análisis.', 'success');
+			await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
+			await this.refreshAll();
+			this.dispatchEvent(new RefreshEvent());
+		} catch (error) {
+			this.showToast('Error', this.getErrorMessage(error, 'No se pudo retomar la solicitud.'), 'error');
 		} finally {
 			this.loading = false;
 		}
