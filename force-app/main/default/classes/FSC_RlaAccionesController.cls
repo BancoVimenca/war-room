@@ -1947,6 +1947,39 @@ public without sharing class FSC_RlaAccionesController {
 		FSC_DocumentoLegalService.reintentar(residentialLoanApplicationId);
 	}
 
+	// SOL-0386: reapertura unica (45 dias) de solicitudes Cerrada Perdida por el oficial responsable o un administrador.
+	@AuraEnabled
+	public static void retomarSolicitud(Id residentialLoanApplicationId, String motivo) {
+		if (residentialLoanApplicationId == null) {
+			throw new AuraHandledException('Solicitud requerida.');
+		}
+		validarOficialResponsableOAdministrador(residentialLoanApplicationId);
+		FSC_RlaApprovalAdminService.retomarSolicitud(residentialLoanApplicationId, motivo);
+	}
+
+	private static void validarOficialResponsableOAdministrador(Id residentialLoanApplicationId) {
+		if (testBypassPermissions || FeatureManagement.checkPermission(PERMISO_ADMINISTRADOR)) {
+			return;
+		}
+		List<ResidentialLoanApplication> solicitudes = [
+			SELECT OwnerId, CreatedById
+			FROM ResidentialLoanApplication
+			WHERE Id = :residentialLoanApplicationId
+			LIMIT 1
+		];
+		Id usuarioId = UserInfo.getUserId();
+		if (
+			!solicitudes.isEmpty() &&
+			FeatureManagement.checkPermission(PERMISO_OFICIAL_NEGOCIO) &&
+			(solicitudes[0].OwnerId == usuarioId || solicitudes[0].CreatedById == usuarioId)
+		) {
+			return;
+		}
+		AuraHandledException error = new AuraHandledException('Solo el oficial de negocio responsable de la solicitud o un administrador puede retomarla.');
+		error.setMessage('Solo el oficial de negocio responsable de la solicitud o un administrador puede retomarla.');
+		throw error;
+	}
+
 	@AuraEnabled
 	public static void rechazarPorCliente(Id residentialLoanApplicationId) {
 		if (residentialLoanApplicationId == null) {

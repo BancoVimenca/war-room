@@ -3,6 +3,7 @@ public with sharing class FSC_RLATriggerHandler {
 	private static final String NUMERO_FOLIO_PAGARE_FIELD = 'FSC_NumeroFolioPagare__c';
 	private static final String SUBESTADO_PENDIENTE_PLANILLA_DESEMBOLSO = 'Pendiente planilla de desembolso';
 	private static final String STATUS_CERRADA_GANADA = 'Cerrada Ganada';
+	private static final String STATUS_CERRADA_PERDIDA = 'Cerrada Perdida';
 	private static final Id PYME_RECORD_TYPE_ID = Schema.SObjectType.ResidentialLoanApplication.getRecordTypeInfosByDeveloperName()
 		.get('FSC_Solicitud_Credito_PYME')
 		.getRecordTypeId();
@@ -101,6 +102,7 @@ public with sharing class FSC_RLATriggerHandler {
 			}
 		}
 		stampWonClosureDate(newRLA, oldRLA);
+		stampLostClosureDate(newRLA, oldRLA);
 		FSC_CreditPolicyGuard.validateApplications(newRLA, oldRLA);
 		FSC_FormalizacionGarantiasService.encaminar(newRLA, oldRLA);
 		FSC_CapturaOperacionesService.asignarResponsables(newRLA);
@@ -126,6 +128,27 @@ public with sharing class FSC_RLATriggerHandler {
 				rla.FSC_FechaCierreGanada__c == null
 			) {
 				rla.FSC_FechaCierreGanada__c = closureDate;
+			}
+		}
+	}
+
+	// SOL-0386: la vigencia de 45 días para retomar se mide desde el cierre perdido, no desde LastModifiedDate.
+	@TestVisible
+	private static void stampLostClosureDate(List<ResidentialLoanApplication> newRLA, Map<Id, ResidentialLoanApplication> oldRLA) {
+		if (newRLA == null || newRLA.isEmpty() || oldRLA == null || oldRLA.isEmpty()) {
+			return;
+		}
+
+		Datetime closureDate = System.now();
+		for (ResidentialLoanApplication rla : newRLA) {
+			ResidentialLoanApplication oldRecord = rla == null ? null : oldRLA.get(rla.Id);
+			if (oldRecord == null) {
+				continue;
+			}
+			if (oldRecord.Status != STATUS_CERRADA_PERDIDA && rla.Status == STATUS_CERRADA_PERDIDA) {
+				rla.FSC_FechaCierrePerdida__c = closureDate;
+			} else if (oldRecord.Status == STATUS_CERRADA_PERDIDA && rla.Status != STATUS_CERRADA_PERDIDA) {
+				rla.FSC_FechaCierrePerdida__c = null;
 			}
 		}
 	}

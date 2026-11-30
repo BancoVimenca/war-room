@@ -351,4 +351,144 @@ private class FSC_RlaApprovalAdminServiceTest {
 		FSC_RlaApprovalAdminService.testForceRemoveFailure = false;
 		System.assertEquals(true, thrown);
 	}
+
+	// ---------------------------------------------------------------- SOL-0386: Retomar solicitud
+	private static ResidentialLoanApplication createCerradaPerdida(String subestadoCierre) {
+		ResidentialLoanApplication rla = createRla();
+		update new ResidentialLoanApplication(
+			Id = rla.Id,
+			FSC_Resultado_Buro__c = 'Referido',
+			FSC_Aprobado_con_Condiciones__c = true,
+			FSC_SolicitudAprobadaPorComite__c = true,
+			FSC_DocumentacionValidadaAnalista__c = true
+		);
+		update new ResidentialLoanApplication(Id = rla.Id, Status = 'Cerrada Perdida', FSC_Subestado__c = subestadoCierre);
+		return rla;
+	}
+
+	private static String capturarError(Id rlaId, String motivo) {
+		try {
+			FSC_RlaApprovalAdminService.retomarSolicitud(rlaId, motivo);
+		} catch (AuraHandledException e) {
+			return e.getMessage();
+		}
+		return null;
+	}
+
+	@IsTest
+	static void retomarSolicitud_exitoDevuelveARecepcionYReiniciaAprobaciones() {
+		ResidentialLoanApplication rla = createCerradaPerdida('Rechazada por cliente');
+		ResidentialLoanApplication cerrada = [SELECT FSC_FechaCierrePerdida__c FROM ResidentialLoanApplication WHERE Id = :rla.Id];
+		Assert.isNotNull(cerrada.FSC_FechaCierrePerdida__c, 'Debe estampar la fecha de cierre perdida.');
+
+		Test.startTest();
+		FSC_RlaApprovalAdminService.retomarSolicitud(rla.Id, 'Cliente acepta nuevas condiciones');
+		Test.stopTest();
+
+		ResidentialLoanApplication refreshed = [
+			SELECT
+				Status,
+				FSC_Subestado__c,
+				FSC_SolicitudRetomada__c,
+				FSC_FechaRetomaSolicitud__c,
+				FSC_MotivoRetomaSolicitud__c,
+				FSC_FechaCierrePerdida__c,
+				FSC_Doc_Completa_Analisis__c,
+				FSC_DocumentacionValidadaAnalista__c,
+				FSC_Aprobado_con_Condiciones__c,
+				FSC_SolicitudAprobadaPorComite__c,
+				FSC_CreditoAprobado__c,
+				FSC_InstanciaAprobacion__c
+			FROM ResidentialLoanApplication
+			WHERE Id = :rla.Id
+		];
+		Assert.areEqual('En proceso', refreshed.Status);
+		Assert.areEqual('Recepci\u00F3n de documentos \u2013 An\u00E1lisis', refreshed.FSC_Subestado__c);
+		Assert.isTrue(refreshed.FSC_SolicitudRetomada__c, 'Debe quedar marcada como retomada.');
+		Assert.isNotNull(refreshed.FSC_FechaRetomaSolicitud__c);
+		Assert.isTrue(refreshed.FSC_MotivoRetomaSolicitud__c.contains('Cliente acepta nuevas condiciones'));
+		Assert.isNull(refreshed.FSC_FechaCierrePerdida__c, 'Debe limpiar la fecha de cierre perdida.');
+		Assert.isFalse(refreshed.FSC_Doc_Completa_Analisis__c);
+		Assert.isFalse(refreshed.FSC_DocumentacionValidadaAnalista__c);
+		Assert.isFalse(refreshed.FSC_Aprobado_con_Condiciones__c);
+		Assert.isFalse(refreshed.FSC_SolicitudAprobadaPorComite__c);
+		Assert.isFalse(refreshed.FSC_CreditoAprobado__c);
+		Assert.isNull(refreshed.FSC_InstanciaAprobacion__c);
+	}
+
+	@IsTest
+	static void retomarSolicitud_segundaVezBloqueada() {
+		ResidentialLoanApplication rla = createCerradaPerdida('Rechazado por an\u00E1lisis');
+		FSC_RlaApprovalAdminService.retomarSolicitud(rla.Id, 'Primera retoma');
+		update new ResidentialLoanApplication(Id = rla.Id, Status = 'Cerrada Perdida', FSC_Subestado__c = 'Rechazado por an\u00E1lisis');
+
+		String error = capturarError(rla.Id, 'Segunda retoma');
+
+		Assert.isNotNull(error, 'Debe bloquear la segunda reapertura.');
+		Assert.isTrue(error.contains('segunda reapertura'), error);
+	}
+
+	@IsTest
+	static void retomarSolicitud_vencidaTras45DiasBloqueada() {
+		ResidentialLoanApplication rla = createCerradaPerdida('Rechazado por an\u00E1lisis');
+		update new ResidentialLoanApplication(Id = rla.Id, FSC_FechaCierrePerdida__c = System.now().addDays(-46));
+
+		String error = capturarError(rla.Id, 'Fuera de plazo');
+
+		Assert.isNotNull(error);
+		Assert.isTrue(error.contains('45'), error);
+	}
+
+	@IsTest
+	static void retomarSolicitud_dia45AunPermitida() {
+		ResidentialLoanApplication rla = createCerradaPerdida('Rechazado por an\u00E1lisis');
+		update new ResidentialLoanApplication(Id = rla.Id, FSC_FechaCierrePerdida__c = System.now().addDays(-44));
+
+		Assert.isNull(capturarError(rla.Id, 'Dentro del plazo'), 'Debe permitir retomar dentro de los 45 d\u00EDas.');
+	}
+
+	@IsTest
+	static void retomarSolicitud_rechazadaPorPlaBloqueada() {
+		ResidentialLoanApplication rla = createCerradaPerdida('Rechazado por PLA');
+
+		String error = capturarError(rla.Id, 'PLA');
+
+		Assert.isNotNull(error);
+		Assert.isTrue(error.contains('PLA'), error);
+	}
+
+	@IsTest
+	static void retomarSolicitud_buroNoReferidoBloqueada() {
+		ResidentialLoanApplication rla = createCerradaPerdida('Rechazado por Bur\u00F3');
+		update new ResidentialLoanApplication(Id = rla.Id, FSC_Resultado_Buro__c = 'Rechazado');
+
+		String error = capturarError(rla.Id, 'Buro');
+
+		Assert.isNotNull(error);
+		Assert.isTrue(error.contains('Bur'), error);
+	}
+
+	@IsTest
+	static void retomarSolicitud_validacionesBasicas() {
+		ResidentialLoanApplication enProceso = createRla();
+		Assert.isNotNull(capturarError(null, 'x'), 'Debe exigir la solicitud.');
+		Assert.isNotNull(capturarError(enProceso.Id, ' '), 'Debe exigir el motivo.');
+		Assert.isNotNull(capturarError(enProceso.Id, 'x'.repeat(901)), 'Debe limitar el motivo.');
+		String noCerrada = capturarError(enProceso.Id, 'motivo');
+		Assert.isTrue(noCerrada.contains('Cerrada Perdida'), noCerrada);
+	}
+
+	@IsTest
+	static void estampaYLimpiaFechaCierrePerdida() {
+		ResidentialLoanApplication rla = createRla();
+		Assert.isNull([SELECT FSC_FechaCierrePerdida__c FROM ResidentialLoanApplication WHERE Id = :rla.Id].FSC_FechaCierrePerdida__c);
+
+		update new ResidentialLoanApplication(Id = rla.Id, FSC_Resultado_Buro__c = 'Referido');
+		update new ResidentialLoanApplication(Id = rla.Id, Status = 'Cerrada Perdida', FSC_Subestado__c = 'Rechazado por an\u00E1lisis');
+		Assert.isNotNull([SELECT FSC_FechaCierrePerdida__c FROM ResidentialLoanApplication WHERE Id = :rla.Id].FSC_FechaCierrePerdida__c);
+
+		update new ResidentialLoanApplication(Id = rla.Id, Status = 'En proceso', FSC_Subestado__c = 'Recepci\u00F3n de documentos \u2013 An\u00E1lisis');
+		Assert.isNull([SELECT FSC_FechaCierrePerdida__c FROM ResidentialLoanApplication WHERE Id = :rla.Id].FSC_FechaCierrePerdida__c);
+	}
+
 }

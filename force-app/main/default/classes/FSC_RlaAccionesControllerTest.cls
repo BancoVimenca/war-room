@@ -3007,4 +3007,37 @@ private class FSC_RlaAccionesControllerTest {
 		System.assert(withOtherObject instanceof AuraHandledException, 'Debe exigir una solicitud de crédito');
 		System.assert(missingRecord instanceof AuraHandledException, 'Debe fallar si la solicitud no existe');
 	}
+
+	// ---------------------------------------------------------------- SOL-0386: Retomar solicitud
+	@IsTest
+	static void retomarSolicitud_ejecutaReaperturaComoAdministrador() {
+		ResidentialLoanApplication rla = createRla('ACTRETOMA', SUBESTADO_ANALISIS);
+		update new ResidentialLoanApplication(Id = rla.Id, FSC_Resultado_Buro__c = 'Referido');
+		update new ResidentialLoanApplication(Id = rla.Id, Status = 'Cerrada Perdida', FSC_Subestado__c = 'Rechazado por an\u00E1lisis');
+
+		Test.startTest();
+		FSC_RlaAccionesController.retomarSolicitud(rla.Id, 'Reapertura autorizada');
+		Test.stopTest();
+
+		ResidentialLoanApplication refreshed = [
+			SELECT Status, FSC_Subestado__c, FSC_SolicitudRetomada__c
+			FROM ResidentialLoanApplication
+			WHERE Id = :rla.Id
+		];
+		Assert.areEqual('En proceso', refreshed.Status);
+		Assert.areEqual(SUBESTADO_RECEPCION, refreshed.FSC_Subestado__c);
+		Assert.isTrue(refreshed.FSC_SolicitudRetomada__c);
+	}
+
+	@IsTest
+	static void retomarSolicitud_exigeSolicitud() {
+		Boolean fallo = false;
+		try {
+			FSC_RlaAccionesController.retomarSolicitud(null, 'motivo');
+		} catch (AuraHandledException e) {
+			fallo = true;
+		}
+		Assert.isTrue(fallo, 'Debe exigir la solicitud.');
+	}
+
 }
