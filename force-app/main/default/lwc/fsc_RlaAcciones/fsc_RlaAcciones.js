@@ -1163,7 +1163,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get showEnviarRevisionSupervisor() {
-		return this.showAnalystDecisionStage && !this.isSupervisorReplacement;
+		return this.showAnalystDecisionStage && !this.isSupervisorReplacement && !this.isAnalistaGerenciaAnalystDecisionStage;
 	}
 
 	get isAnalystApprovalBaseState() {
@@ -1189,10 +1189,15 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		return this.isAnalystApprovalBaseState && this.documentacionValidadaAnalista;
 	}
 
+	get isAnalistaGerenciaAnalystDecisionStage() {
+		return this.showAnalystDecisionStage && this.approvalContext.isAnalistaGerenciaInstance === true;
+	}
+
 	get showEdicionDocumentosAnalisis() {
 		return (
 			this.status === 'En proceso' &&
 			this.showAnalystDecisionStage &&
+			!this.isAnalistaGerenciaAnalystDecisionStage &&
 			!this.excepcionBloqueaAccionesOrdinarias &&
 			(!!this.solicitudCreditoOmniSubType || this.isPymeRla)
 		);
@@ -1290,8 +1295,10 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get showAccionesComite() {
-		if (this.isCreditInstanceApproval)
-			return this.approvalContext.canApproveWithConditions === true && this.allowComiteOrAdmins && this.canActOnApproval;
+		if (this.isCreditInstanceApproval) {
+			const permiso = this.approvalContext.isAnalystStage ? this.allowInitialCreditApprover : this.allowComiteOrAdmins;
+			return this.approvalContext.canApproveWithConditions === true && permiso && this.canActOnApproval;
+		}
 		return (
 			this.allowComiteOrAdmins &&
 			this.aprobadoConCond === false &&
@@ -1746,6 +1753,9 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get showDevolverAOficial() {
+		if (this.isAnalistaGerenciaAnalystDecisionStage) {
+			return false;
+		}
 		if (this.isSupervisorReplacement || this.isAnalystApproval) {
 			return this.isAnalystApprovalBaseState;
 		}
