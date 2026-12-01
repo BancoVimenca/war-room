@@ -66,6 +66,7 @@ import descartarArchivosDesembolso from '@salesforce/apex/FSC_RlaAccionesControl
 import enviarAArchivoYCustodia from '@salesforce/apex/FSC_RlaAccionesController.enviarAArchivoYCustodia';
 import solicitarExcepcionBuro from '@salesforce/apex/FSC_RlaAccionesController.solicitarExcepcionBuro';
 import marcarDocCompletaAnalisis from '@salesforce/apex/FSC_RlaAccionesController.marcarDocCompletaAnalisis';
+import marcarDocCompletaAnalisisConComentario from '@salesforce/apex/FSC_RlaAccionesController.marcarDocCompletaAnalisisConComentario';
 import actualizarSubestadoGeneracionPagares from '@salesforce/apex/FSC_RlaAccionesController.actualizarSubestadoGeneracionPagares';
 import rechazarPorCliente from '@salesforce/apex/FSC_RlaAccionesController.rechazarPorCliente';
 import retomarSolicitud from '@salesforce/apex/FSC_RlaAccionesController.retomarSolicitud';
@@ -118,6 +119,7 @@ import APLICA_EXC_BURO_FIELD from '@salesforce/schema/ResidentialLoanApplication
 import SOLICITA_EXC_BURO_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_SolicitaExcepcionParaRechazoDeBuro__c';
 
 import DOC_COMPLETA_ANALISIS_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_Doc_Completa_Analisis__c';
+import CANTIDAD_DEVOLUCIONES_ANALISIS_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_CantidadDevolucionesAnalisis__c';
 import DOC_COMPLETA_DESEMBOLSO_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_Doc_Completa_Desembolso__c';
 
 import APROBADO_COND_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_Aprobado_con_Condiciones__c';
@@ -215,6 +217,7 @@ const FIELDS = [
 	APLICA_EXC_BURO_FIELD,
 	SOLICITA_EXC_BURO_FIELD,
 	DOC_COMPLETA_ANALISIS_FIELD,
+	CANTIDAD_DEVOLUCIONES_ANALISIS_FIELD,
 	DOC_COMPLETA_DESEMBOLSO_FIELD,
 	APROBADO_COND_FIELD,
 	DEBE_REVISAR_COMITE_FIELD,
@@ -742,6 +745,9 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	get docCompletaAnalisis() {
 		return !!getFieldValue(this.wiredRecordResult?.data, DOC_COMPLETA_ANALISIS_FIELD);
 	}
+	get cantidadDevolucionesAnalisis() {
+		return Number(getFieldValue(this.wiredRecordResult?.data, CANTIDAD_DEVOLUCIONES_ANALISIS_FIELD) || 0);
+	}
 	get docCompletaDesembolso() {
 		return !!getFieldValue(this.wiredRecordResult?.data, DOC_COMPLETA_DESEMBOLSO_FIELD);
 	}
@@ -1157,7 +1163,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get showEnviarRevisionSupervisor() {
-		return this.isAnalystApprovalBaseState && !this.isSupervisorReplacement;
+		return this.showAnalystDecisionStage && !this.isSupervisorReplacement;
 	}
 
 	get isAnalystApprovalBaseState() {
@@ -1186,7 +1192,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	get showEdicionDocumentosAnalisis() {
 		return (
 			this.status === 'En proceso' &&
-			this.isAnalystApprovalBaseState &&
+			this.showAnalystDecisionStage &&
 			!this.excepcionBloqueaAccionesOrdinarias &&
 			(!!this.solicitudCreditoOmniSubType || this.isPymeRla)
 		);
@@ -1951,6 +1957,10 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		);
 	}
 
+	get showApproveButton() {
+		return this.showApproveRejectButtons && !this.showAnalystValidationStage;
+	}
+
 	get showReassignButton() {
 		return this.hasActiveApproval && this.allowReassignApproval && !this.showClienteAceptaCondicion && !this.isValidacionAbanksApproval;
 	}
@@ -2687,7 +2697,15 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		this.loading = false;
 	}
 
+	showModalReenvioAnalisis = false;
+	comentarioReenvioAnalisis = '';
+
 	async handleDocCargadaEnviarRevision() {
+		if (this.cantidadDevolucionesAnalisis > 0) {
+			this.comentarioReenvioAnalisis = '';
+			this.showModalReenvioAnalisis = true;
+			return;
+		}
 		this.loading = true;
 		try {
 			await marcarDocCompletaAnalisis({ residentialLoanApplicationId: this.recordId });
@@ -2696,6 +2714,40 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		} catch (e) {
 			console.error('Error marcarDocCompletaAnalisis', e);
 			this.showToast('Advertencia', this.getErrorMessage(e, 'No se pudo actualizar la documentación.'), 'warning');
+		}
+		this.loading = false;
+	}
+
+	closeModalReenvioAnalisis() {
+		this.showModalReenvioAnalisis = false;
+	}
+
+	handleComentarioReenvioAnalisisChange(event) {
+		this.comentarioReenvioAnalisis = event.target.value;
+	}
+
+	async handleConfirmarReenvioAnalisis() {
+		const comentario = (this.comentarioReenvioAnalisis || '').trim();
+		if (!comentario) {
+			this.showToast('Error', 'Debe ingresar un comentario de respuesta para el Analista de Crédito.', 'error');
+			return;
+		}
+		if (comentario.length > 2000) {
+			this.showToast('Error', 'El comentario no puede superar los 2,000 caracteres.', 'error');
+			return;
+		}
+		this.showModalReenvioAnalisis = false;
+		this.loading = true;
+		try {
+			await marcarDocCompletaAnalisisConComentario({
+				residentialLoanApplicationId: this.recordId,
+				comentarioOficial: comentario,
+			});
+			this.showToast('Actualizado', 'Documentación y comentario de respuesta enviados a Análisis de Crédito.', 'success');
+			await this.refreshAll();
+		} catch (e) {
+			console.error('Error marcarDocCompletaAnalisisConComentario', e);
+			this.showToast('Advertencia', this.getErrorMessage(e, 'No se pudo enviar la respuesta a Análisis.'), 'warning');
 		}
 		this.loading = false;
 	}
