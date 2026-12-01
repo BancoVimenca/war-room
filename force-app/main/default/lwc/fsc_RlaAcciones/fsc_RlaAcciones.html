@@ -1,4 +1,4 @@
-﻿<template>
+<template>
 	<lightning-card class="actionsCard">
 		<template if:true={showSpinner}>
 			<lightning-spinner alternative-text="Procesando"></lightning-spinner>
@@ -583,11 +583,13 @@
 
 						<template if:true={showApproveRejectButtons}>
 							<div class="btnRow center">
-								<lightning-button
-									variant="brand"
-									label={approveButtonLabel}
-									onclick={openModalAprobacion}>
-								</lightning-button>
+								<template if:true={showApproveButton}>
+									<lightning-button
+										variant="brand"
+										label={approveButtonLabel}
+										onclick={openModalAprobacion}>
+									</lightning-button>
+								</template>
 
 								<lightning-button
 									variant="destructive"
@@ -2485,6 +2487,51 @@
 						variant="brand"
 						label="Solicitar documentación"
 						onclick={handleSolicitarDocumentacionContratos}
+						disabled={loading}></lightning-button>
+				</footer>
+			</div>
+		</section>
+		<div class="slds-backdrop slds-backdrop_open"></div>
+	</template>
+
+	<template if:true={showModalReenvioAnalisis}>
+		<section
+			role="dialog"
+			tabindex="-1"
+			aria-modal="true"
+			aria-labelledby="titulo-reenvio-analisis"
+			class="slds-modal slds-fade-in-open">
+			<div class="slds-modal__container">
+				<header class="slds-modal__header">
+					<h2
+						id="titulo-reenvio-analisis"
+						class="slds-text-heading_medium">
+						Responder y reenviar a Análisis de Crédito
+					</h2>
+				</header>
+				<div class="slds-modal__content slds-p-around_medium">
+					<p class="slds-text-body_small slds-m-bottom_small">
+						Esta solicitud tiene devoluciones previas desde Análisis de Crédito. Ingrese un comentario global de respuesta para el Analista; quedará registrado en la auditoría de devoluciones.
+					</p>
+					<lightning-textarea
+						name="comentarioReenvioAnalisis"
+						label="Comentario de respuesta al Analista"
+						value={comentarioReenvioAnalisis}
+						onchange={handleComentarioReenvioAnalisisChange}
+						max-length="2000"
+						required>
+					</lightning-textarea>
+				</div>
+				<footer class="slds-modal__footer">
+					<lightning-button
+						label="Cancelar"
+						onclick={closeModalReenvioAnalisis}
+						disabled={loading}></lightning-button>
+					<lightning-button
+						class="slds-m-left_small"
+						variant="brand"
+						label="Enviar a revisión"
+						onclick={handleConfirmarReenvioAnalisis}
 						disabled={loading}></lightning-button>
 				</footer>
 			</div>

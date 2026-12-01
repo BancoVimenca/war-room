@@ -227,6 +227,10 @@ public without sharing class FSC_DevolucionesCreditoAuditController {
 	 * para completar la trazabilidad de ida y vuelta en la auditoría.
 	 */
 	public static void registrarReenvioSiTuvoDevoluciones(Id residentialLoanApplicationId) {
+		registrarReenvioSiTuvoDevoluciones(residentialLoanApplicationId, null);
+	}
+
+	public static void registrarReenvioSiTuvoDevoluciones(Id residentialLoanApplicationId, String comentarioOficial) {
 		if (residentialLoanApplicationId == null) {
 			return;
 		}
@@ -244,6 +248,13 @@ public without sharing class FSC_DevolucionesCreditoAuditController {
 			return;
 		}
 
+		String comentarioFinal = String.isNotBlank(comentarioOficial)
+			? comentarioOficial.trim()
+			: 'Documentación subsanada y reenviada a revisión de Análisis de Crédito.';
+		if (comentarioFinal.length() > 32000) {
+			comentarioFinal = comentarioFinal.substring(0, 32000);
+		}
+
 		insert new FSC_HistorialDevolucionCredito__c(
 			FSC_SolicitudDeCredito__c = residentialLoanApplicationId,
 			FSC_NumeroDevolucion__c = cantidadDevoluciones,
@@ -251,7 +262,7 @@ public without sharing class FSC_DevolucionesCreditoAuditController {
 			FSC_FechaHora__c = System.now(),
 			FSC_UsuarioEjecutor__c = UserInfo.getUserId(),
 			FSC_RolOrigen__c = 'Oficial de negocio',
-			FSC_Comentarios__c = 'Documentación subsanada y reenviada a revisión de Análisis de Crédito.'
+			FSC_Comentarios__c = comentarioFinal
 		);
 	}
 
