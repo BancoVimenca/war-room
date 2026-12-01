@@ -1376,6 +1376,9 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		if (this.isBancaSeguroApproval) {
 			return 'No aprueba';
 		}
+		if (this.isCreditInstanceApproval && !this.approvalContext.isAnalystStage) {
+			return 'Rechazar';
+		}
 		if (this.substatus === 'En validación PEP/Listas') {
 			return 'Devolver a negocio';
 		}
@@ -1754,6 +1757,9 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 	get showDevolverAOficial() {
 		if (this.isAnalistaGerenciaAnalystDecisionStage) {
+			return false;
+		}
+		if (this.isCreditInstanceApproval && !this.approvalContext.isAnalystStage) {
 			return false;
 		}
 		if (this.isSupervisorReplacement || this.isAnalystApproval) {
