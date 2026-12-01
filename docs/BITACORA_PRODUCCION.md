@@ -48,3 +48,19 @@
   1. Se incorporó en la cabecera superior de `fsc_CreditApplicationsWorkspace` el botón **"Generar actas para comité"**, visible dinámicamente para todos los usuarios/roles con permiso efectivo sobre el generador `FSC_ActaComitePDF` (`SetupEntityAccess`) y sincronizado con el selector de simulación de roles para Administradores.
   2. Al hacer clic, se despliega in-place un modal SLDS embebiendo `<lightning-flow flow-api-name="FSC_Descargar_Actas_para_Comite">`, permitiendo seleccionar la fecha, previsualizar/editar y descargar el PDF del acta sin abandonar la Bandeja de Créditos ni perder los filtros activos.
   3. Se homologó íntegramente en el repositorio Git la versión productiva con la pestaña `⚡ Mis Aprobaciones Pendientes` y el modal de dictamen rápido. Smoke Test post-despliegue verificado al 100% en Producción.
+
+
+### Registro de Despliegue - 01/12/2026 01:08 PM
+- **Cliente / Proyecto:** Banco Vimenca / War Room (`BVWAR`)
+- **Ambiente Destino:** Producción (`vimenca-prod`)
+- **Identificador:** `SOL-0430` (Separación de Aprobaciones de Comité/Instancias vs Excepciones en Bandeja de Créditos)
+- **Cadena de Custodia Git:** `commit 00e5c2f` | PR #133 (`feature/SOL-0430-separar-excepciones-vs-comite-aprobaciones ➔ develop`, `5e93a1b`) | PR #134 (`develop ➔ qa`, `88aed04`) | Release PR #19 (`qa ➔ main`)
+- **Deploy IDs:**
+  - DEV / MergeQA (`vimenca-sandbox`): `0AfVC00000PWUsb0AH` (`4/4` tests aprobados, cobertura `95%`)
+  - Calidad (`vimenca-calidad`): Dry-Run `0AfVD00000MAC1d0AH` ➔ Quick Deploy `0AfVD00000MACG90AP`
+  - Producción (`vimenca-prod`): Dry-Run `0AfVT000001Os8L0AS` ➔ Quick Deploy `0AfVT000001Os9x0AC`
+- **Componentes promovidos:** `FSC_CreditWorkspaceController`, `FSC_CreditWorkspaceControllerTest`, `fsc_CreditApplicationsWorkspace` (LWC), `manifest/package-sol-0430.xml`
+- **Resumen de la Ejecución:** Éxito (`Status: Succeeded`).
+  1. Se restringió la pestaña **`⚡ Mis Aprobaciones Pendientes` (`aprobaciones`)** exclusivamente a procesos de Comité de Crédito e Instancias de Gerencia/Supervisión (`FSC_ComiteDeCredito`, `FSC_SupervisorDeCredito`, `FSC_InstanciasAprobacionCredito` y `FSC_InstanciasCreditoComercial`, excluyendo el paso operativo `Analista`).
+  2. Las solicitudes con excepciones pendientes (`FSC_Excepcion__c` / `FSC_ExcepcionesDeCredito` y `FSC_Excepcion_Buro`) dejaron de mezclarse en `⚡ Mis Aprobaciones Pendientes` y se consolidaron en la pestaña **`🏛️ Excepciones & Comités` (`comite`)**, conservando allí su `workitemId`, el botón de dictamen rápido e integración con `FSC_ExcepcionTriggerHandler.setRejectionContext` para rechazos.
+  3. Smoke Test verificado en Producción sobre el usuario Altagracia Gonzalez Abad (`005VT00000KxR2HYAV`): los créditos con excepción `SOL-CRED-00144` y `SOL-CRED-00159` ya no aparecen en `⚡ Mis Aprobaciones Pendientes` y se visualizan en `🏛️ Excepciones & Comités` con sus ítems accionables, mientras que sus instancias reales de comité/gerencia (`SOL-CRED-00181`, `SOL-CRED-00178`) permanecen en `⚡ Mis Aprobaciones Pendientes`.
