@@ -373,7 +373,7 @@ public without sharing class FSC_RlaAccionesController {
 				result.put('isCommitteeStage', new Set<String>{ 'VPEjecutivo', 'VPBanca', 'ComiteII', 'ComiteSuperior' }.contains(paso));
 				result.put(
 					'canApproveWithConditions',
-					new Set<String>{ 'VPBanca', 'ComiteII', 'ComiteSuperior' }.contains(paso) ||
+					new Set<String>{ 'SubgerenteOGerente', 'VPEjecutivo', 'VPBanca', 'ComiteII', 'ComiteSuperior' }.contains(paso) ||
 						(paso == 'Analista' && solicitud.FSC_InstanciaAprobacion__c == FSC_InstanciasCreditoService.ANALISTA_GERENCIA)
 				);
 				result.put('isAnalistaGerenciaInstance', solicitud.FSC_InstanciaAprobacion__c == FSC_InstanciasCreditoService.ANALISTA_GERENCIA);
