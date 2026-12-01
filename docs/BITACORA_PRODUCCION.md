@@ -64,3 +64,18 @@
   1. Se restringió la pestaña **`⚡ Mis Aprobaciones Pendientes` (`aprobaciones`)** exclusivamente a procesos de Comité de Crédito e Instancias de Gerencia/Supervisión (`FSC_ComiteDeCredito`, `FSC_SupervisorDeCredito`, `FSC_InstanciasAprobacionCredito` y `FSC_InstanciasCreditoComercial`, excluyendo el paso operativo `Analista`).
   2. Las solicitudes con excepciones pendientes (`FSC_Excepcion__c` / `FSC_ExcepcionesDeCredito` y `FSC_Excepcion_Buro`) dejaron de mezclarse en `⚡ Mis Aprobaciones Pendientes` y se consolidaron en la pestaña **`🏛️ Excepciones & Comités` (`comite`)**, conservando allí su `workitemId`, el botón de dictamen rápido e integración con `FSC_ExcepcionTriggerHandler.setRejectionContext` para rechazos.
   3. Smoke Test verificado en Producción sobre el usuario Altagracia Gonzalez Abad (`005VT00000KxR2HYAV`): los créditos con excepción `SOL-CRED-00144` y `SOL-CRED-00159` ya no aparecen en `⚡ Mis Aprobaciones Pendientes` y se visualizan en `🏛️ Excepciones & Comités` con sus ítems accionables, mientras que sus instancias reales de comité/gerencia (`SOL-CRED-00181`, `SOL-CRED-00178`) permanecen en `⚡ Mis Aprobaciones Pendientes`.
+
+
+### Registro de Despliegue - 01/12/2026 05:57 PM
+- **Cliente / Proyecto:** Banco Vimenca / War Room (`BVWAR`)
+- **Ambiente Destino:** Producción (`vimenca-prod`)
+- **Identificador:** `SOL-0431` (Exclusión de Excepciones Devueltas `Observada` de la Pestaña `Excepciones & Comités`)
+- **Cadena de Custodia Git:** `commit 20f3a97` | PR #139 (`feature/SOL-0431-excluir-excepciones-devueltas ➔ develop`, `747269a`) | PR #140 (`develop ➔ qa`, `9a26d0c`) | Release PR #19 (`qa ➔ main`)
+- **Deploy IDs:**
+  - DEV / MergeQA (`vimenca-sandbox`): `0AfVC00000PWuwj0AD` (`4/4` tests aprobados, cobertura `95%`)
+  - Calidad (`vimenca-calidad`): Dry-Run `0AfVD00000MAM4E0AX` ➔ Quick Deploy `0AfVD00000MAha50AD`
+  - Producción (`vimenca-prod`): Dry-Run `0AfVT000001OuoT0AS` ➔ Quick Deploy `0AfVT000001Ouq50AC`
+- **Componentes promovidos:** `FSC_CreditWorkspaceController`, `FSC_CreditWorkspaceControllerTest`, `manifest/package-sol-0431.xml`
+- **Resumen de la Ejecución:** Éxito (`Status: Succeeded`).
+  1. Se corrigió el filtro de excepciones activas en `FSC_CreditWorkspaceController` (`getWorkspaceMetrics` y `getCreditApplications`) para considerar únicamente excepciones con `FSC_Estado__c = 'Pendiente'` y sin condición devuelta al cliente (`String.isBlank(FSC_Condicion__c)`), excluyendo las excepciones en estado `Observada` que ya fueron devueltas al Oficial de Negocio para subsanar.
+  2. Smoke Test verificado en Producción: el crédito `SOL-CRED-00159` (cuya excepción `EXC-0017` fue devuelta con observaciones al Oficial `JOHENRY ESPINAL GARCIA`) ya no figura en `🏛️ Excepciones & Comités` ni suma al KPI de excepciones en trámite, quedando asignado en `📥 Recepción & Buró` hasta su subsanación y reenvío.
