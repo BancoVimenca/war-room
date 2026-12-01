@@ -90,6 +90,16 @@ private class FSC_CreditWorkspaceControllerTest {
 		);
 		insert rlaExcHijaOnly;
 
+		// Solicitud cuya excepción fue devuelta con observaciones al Oficial (SOL-0431)
+		ResidentialLoanApplication rlaExcObservada = new ResidentialLoanApplication(
+			Name = 'Crédito Prueba Excepcion Observada',
+			AccountId = acc.Id,
+			Status = 'En proceso',
+			FSC_Subestado__c = 'Recepción de documentos – Análisis',
+			FSC_Monto__c = 410000
+		);
+		insert rlaExcObservada;
+
 		// Excepción hija pendiente para cubrir mapeos de FSC_Excepcion__c
 		List<FSC_ExcepcionesCreditoController.FSC_OpcionExcepcion> opciones =
 			FSC_ExcepcionesCreditoController.getOpcionesExcepcion();
@@ -117,6 +127,13 @@ private class FSC_CreditWorkspaceControllerTest {
 				FSC_Tipo__c = tipoExc,
 				FSC_Detalle__c = detalleExc,
 				FSC_Motivo__c = 'Motivo de prueba hija exclusiva'
+			),
+			new FSC_Excepcion__c(
+				FSC_Solicitud_Prestamo__c = rlaExcObservada.Id,
+				FSC_Estado__c = 'Observada',
+				FSC_Tipo__c = tipoExc,
+				FSC_Detalle__c = detalleExc,
+				FSC_Motivo__c = 'Excepción devuelta al oficial con observaciones'
 			)
 		};
 
@@ -265,6 +282,17 @@ private class FSC_CreditWorkspaceControllerTest {
 		Assert.isFalse(excRows.isEmpty(), 'Debe retornar solicitudes con excepción');
 		Assert.isFalse(analisisRows.isEmpty(), 'Debe filtrar por texto y por subestado análisis');
 		Assert.isFalse(comiteRows.isEmpty(), 'Debe retornar solicitudes de comité');
+		FSC_Excepcion__c excObs = [
+			SELECT FSC_Solicitud_Prestamo__c FROM FSC_Excepcion__c WHERE FSC_Estado__c = 'Observada' LIMIT 1
+		];
+		Set<Id> comiteIds = new Set<Id>();
+		for (FSC_CreditWorkspaceController.CreditApplicationRow r : comiteRows) {
+			comiteIds.add(r.recordId);
+		}
+		Assert.isFalse(
+			comiteIds.contains(excObs.FSC_Solicitud_Prestamo__c),
+			'SOL-0431: Una solicitud cuya excepción fue devuelta (Observada) no debe aparecer en Excepciones & Comités'
+		);
 		Assert.isFalse(formalizacionRows.isEmpty(), 'Debe retornar solicitudes de formalizacion');
 		Assert.isFalse(recepcionRows.isEmpty(), 'Debe retornar solicitudes de recepción');
 		Assert.isFalse(pagaresRows.isEmpty(), 'Debe retornar solicitudes de pagarés');
@@ -329,7 +357,8 @@ private class FSC_CreditWorkspaceControllerTest {
 		FSC_Excepcion__c exc = [
 			SELECT Id, FSC_Solicitud_Prestamo__c
 			FROM FSC_Excepcion__c
-			WHERE FSC_Solicitud_Prestamo__r.FSC_Subestado__c = 'Recepción de documentos – Análisis'
+			WHERE FSC_Estado__c = 'Pendiente'
+			AND FSC_Solicitud_Prestamo__r.FSC_Subestado__c = 'Recepción de documentos – Análisis'
 			LIMIT 1
 		];
 		try {
