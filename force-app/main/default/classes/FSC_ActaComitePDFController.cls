@@ -158,7 +158,8 @@ public with sharing class FSC_ActaComitePDFController {
 				WHERE
 					(FSC_InstanciaAprobacion__c = NULL
 					OR ((FSC_InstanciaAprobacion__c LIKE 'Comité%'
-					OR FSC_InstanciaAprobacion__c = 'Instancia D')
+					OR FSC_InstanciaAprobacion__c = 'Instancia D'
+					OR FSC_InstanciaAprobacion__c = 'Subgerente + Gerente')
 					AND FSC_RevisionAnalistaCompleta__c = TRUE))
 					AND ((FSC_FechaYHoraAprobacionComite__c >= :startDate
 					AND FSC_FechaYHoraAprobacionComite__c <= :endDate)
@@ -202,7 +203,8 @@ public with sharing class FSC_ActaComitePDFController {
 				WHERE
 					(FSC_InstanciaAprobacion__c = NULL
 					OR ((FSC_InstanciaAprobacion__c LIKE 'Comité%'
-					OR FSC_InstanciaAprobacion__c = 'Instancia D')
+					OR FSC_InstanciaAprobacion__c = 'Instancia D'
+					OR FSC_InstanciaAprobacion__c = 'Subgerente + Gerente')
 					AND FSC_RevisionAnalistaCompleta__c = TRUE))
 					AND ((FSC_FechaYHoraAprobacionComite__c >= :startDate
 					AND FSC_FechaYHoraAprobacionComite__c <= :endDate)
