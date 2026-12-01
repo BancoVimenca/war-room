@@ -71,6 +71,27 @@ public with sharing class FSC_CreditWorkspaceController {
 		'FSC_Cola_Archivo_y_custodia_de_valores', 'FSC_GestionPlanillasDeDesembolso'
 	};
 
+	private static final Set<String> COMMITTEE_APPROVAL_PROCESSES = new Set<String>{
+		'FSC_ComiteDeCredito',
+		'FSC_SupervisorDeCredito',
+		'FSC_InstanciasAprobacionCredito',
+		'FSC_InstanciasCreditoComercial'
+	};
+
+	@TestVisible
+	private static Boolean isCommitteeApprovalStep(String processDevName, String stepNodeDevName) {
+		if (String.isBlank(processDevName) || !COMMITTEE_APPROVAL_PROCESSES.contains(processDevName)) {
+			return false;
+		}
+		if (
+			(processDevName == 'FSC_InstanciasAprobacionCredito' || processDevName == 'FSC_InstanciasCreditoComercial') &&
+			stepNodeDevName == 'Analista'
+		) {
+			return false;
+		}
+		return true;
+	}
+
 	@AuraEnabled(cacheable=true)
 	public static WorkspaceMetrics getWorkspaceMetrics(String simulatedRole) {
 		WorkspaceMetrics metrics = new WorkspaceMetrics();
@@ -98,7 +119,24 @@ public with sharing class FSC_CreditWorkspaceController {
 			}
 		}
 
-		// 2. Pendientes directos vía ProcessInstanceWorkitem
+		// 2. Pendientes directos vía ProcessInstanceWorkitem y casos en instancias de Comité/Supervisión
+		Set<Id> pendingCommitteeRlaIds = new Set<Id>();
+		for (ProcessInstance pi : [
+			SELECT TargetObjectId, ProcessDefinition.DeveloperName,
+			       (SELECT ProcessNode.DeveloperName FROM StepsAndWorkitems WHERE StepStatus = 'Pending')
+			FROM ProcessInstance
+			WHERE Status = 'Pending'
+			AND ProcessDefinition.DeveloperName IN :COMMITTEE_APPROVAL_PROCESSES
+			WITH SYSTEM_MODE
+			LIMIT 1000
+		]) {
+			for (ProcessInstanceHistory h : pi.StepsAndWorkitems) {
+				if (isCommitteeApprovalStep(pi.ProcessDefinition?.DeveloperName, h.ProcessNode?.DeveloperName)) {
+					pendingCommitteeRlaIds.add(pi.TargetObjectId);
+				}
+			}
+		}
+
 		Set<Id> userActionableRlaIds = new Set<Id>();
 		for (ProcessInstanceWorkitem item : [
 			SELECT Id, ProcessInstance.TargetObjectId, ActorId
@@ -177,8 +215,8 @@ public with sharing class FSC_CreditWorkspaceController {
 				metrics.enAnalisis++;
 			}
 
-			// Comité / Supervisión
-			if (rla.FSC_DebeRevisarComite__c == true || rla.FSC_DebeRevisarSupervisor__c == true) {
+			// Comité / Supervisión (incluye instancias modernas activas de Gerencia/Comité)
+			if (rla.FSC_DebeRevisarComite__c == true || rla.FSC_DebeRevisarSupervisor__c == true || pendingCommitteeRlaIds.contains(rla.Id)) {
 				metrics.comiteSupervision++;
 			}
 
@@ -249,22 +287,55 @@ public with sharing class FSC_CreditWorkspaceController {
 
 		// Mapear aprobaciones activas por TargetObjectId (RLA o Excepción)
 		// Priorizar siempre el ítem donde el actor coincida con los grupos/usuario del usuario en sesión
+		// SOL-0430: Separar estrictamente aprobaciones de Comité/Instancias (tab 'aprobaciones') vs Excepciones (tab 'comite')
+		Set<Id> pendingStepNodeRlaIds = new Set<Id>();
+		Map<Id, String> stepNodeDevNameByWorkitemId = new Map<Id, String>();
+		for (ProcessInstance pi : [
+			SELECT Id, TargetObjectId, ProcessDefinition.DeveloperName,
+			       (SELECT Id, ProcessNode.DeveloperName FROM StepsAndWorkitems WHERE StepStatus = 'Pending')
+			FROM ProcessInstance
+			WHERE Status = 'Pending'
+			AND ProcessDefinition.DeveloperName IN :COMMITTEE_APPROVAL_PROCESSES
+			WITH SYSTEM_MODE
+			LIMIT 1000
+		]) {
+			for (ProcessInstanceHistory h : pi.StepsAndWorkitems) {
+				stepNodeDevNameByWorkitemId.put(h.Id, h.ProcessNode?.DeveloperName);
+				if (isCommitteeApprovalStep(pi.ProcessDefinition?.DeveloperName, h.ProcessNode?.DeveloperName)) {
+					pendingStepNodeRlaIds.add(pi.TargetObjectId);
+				}
+			}
+		}
+
 		Map<Id, ProcessInstanceWorkitem> workitemsByTarget = new Map<Id, ProcessInstanceWorkitem>();
 		Set<Id> userActionableRlaIds = new Set<Id>();
-		Set<Id> allApprovalRlaIds = new Set<Id>();
+		Set<Id> userCommitteeApprovalRlaIds = new Set<Id>();
+		Set<Id> allCommitteeApprovalRlaIds = new Set<Id>();
 
 		for (ProcessInstanceWorkitem item : [
-			SELECT Id, ProcessInstance.TargetObjectId, ProcessInstance.ProcessDefinition.Name, Actor.Name, OriginalActor.Name, ActorId
+			SELECT Id, ProcessInstance.TargetObjectId, ProcessInstance.ProcessDefinition.Name,
+			       ProcessInstance.ProcessDefinition.DeveloperName, Actor.Name, OriginalActor.Name, ActorId
 			FROM ProcessInstanceWorkitem
 			WITH SYSTEM_MODE
 			LIMIT 1000
 		]) {
 			Id targetId = item.ProcessInstance.TargetObjectId;
 			Id rlaId = solicitudIdByExcepcionId.containsKey(targetId) ? solicitudIdByExcepcionId.get(targetId) : targetId;
-			allApprovalRlaIds.add(rlaId);
+			Boolean isExceptionWorkitem = solicitudIdByExcepcionId.containsKey(targetId) ||
+				item.ProcessInstance?.ProcessDefinition?.DeveloperName == 'FSC_Excepcion_Buro';
+			String stepNodeDevName = stepNodeDevNameByWorkitemId.get(item.Id);
+			Boolean isCommitteeWorkitem = !isExceptionWorkitem &&
+				isCommitteeApprovalStep(item.ProcessInstance?.ProcessDefinition?.DeveloperName, stepNodeDevName);
+
+			if (isCommitteeWorkitem) {
+				allCommitteeApprovalRlaIds.add(rlaId);
+			}
 
 			if (effectiveRole == 'ADMIN_ALL' || targetActorIds.contains(item.ActorId)) {
 				userActionableRlaIds.add(rlaId);
+				if (isCommitteeWorkitem) {
+					userCommitteeApprovalRlaIds.add(rlaId);
+				}
 			}
 
 			// Prioridad de mapeo para mostrar el actor en la tabla
@@ -287,22 +358,23 @@ public with sharing class FSC_CreditWorkspaceController {
 		               'FSC_UsuarioGestionPlanilla__c, FSC_UsuarioGestionPlanilla__r.Name ' +
 		               'FROM ResidentialLoanApplication WHERE Status != null ';
 
-		Set<Id> targetExceptionRlaIds = excepcionesBySolicitud.keySet();
+		Set<Id> targetExceptionRlaIds = new Set<Id>(excepcionesBySolicitud.keySet());
+		targetExceptionRlaIds.addAll(pendingStepNodeRlaIds);
 
 		String filterCondition = '';
 		if (tabName == 'aprobaciones') {
-			// Subsección dedicada a Aprobaciones Pendientes del Usuario o Globales (sin limitar por Status para admitir aprobaciones activas)
+			// SOL-0430: Subsección exclusiva para Aprobaciones Pendientes de Comité / Instancias de Gerencia-Supervisión
 			if (effectiveRole == 'ADMIN_ALL') {
-				filterCondition = 'AND Id IN :allApprovalRlaIds ';
+				filterCondition = 'AND Id IN :allCommitteeApprovalRlaIds ';
 			} else {
-				filterCondition = 'AND Id IN :userActionableRlaIds ';
+				filterCondition = 'AND Id IN :userCommitteeApprovalRlaIds ';
 			}
 		} else if (tabName == 'recepcion') {
 			filterCondition = 'AND FSC_Subestado__c IN (\'Recepción de documentos – Análisis\', \'En validación PEP/Listas\', \'En Motor Buró\') ';
 		} else if (tabName == 'analisis') {
 			filterCondition = 'AND FSC_Subestado__c IN (\'Análisis de crédito\', \'Banca Seguro\') ';
-		} else if (tabName == 'comite') {
-			filterCondition = 'AND Status = \'En proceso\' AND (Id IN :targetExceptionRlaIds OR FSC_DebeRevisarComite__c = true OR FSC_DebeRevisarSupervisor__c = true) ';
+		} else if (tabName == 'comite' || tabName == 'excepciones') {
+			filterCondition = 'AND Status = \'En proceso\' AND (Id IN :targetExceptionRlaIds OR FSC_SolicitaExcepcionParaRechazoDeBuro__c = true OR FSC_DebeRevisarComite__c = true OR FSC_DebeRevisarSupervisor__c = true) ';
 		} else if (tabName == 'pagares') {
 			filterCondition = 'AND FSC_Subestado__c IN (\'Generación de pagarés y plantillas\', \'Generación de contrato\', \'Documentación para contratos\') ';
 		} else if (tabName == 'firmas') {
@@ -432,20 +504,48 @@ public with sharing class FSC_CreditWorkspaceController {
 				throw new AuraHandledException('Acción no permitida. Debe ser Approve o Reject.');
 			}
 
-			Approval.ProcessWorkitemRequest req = new Approval.ProcessWorkitemRequest();
-			req.setWorkitemId(workitemId);
-			req.setAction(action);
-			if (String.isNotBlank(comments)) {
-				req.setComments(comments);
+			String normalizedComments = String.isNotBlank(comments) ? comments.trim() : '';
+			Id targetExceptionId = null;
+			if (action == 'Reject') {
+				List<ProcessInstanceWorkitem> wiList = [
+					SELECT ProcessInstance.TargetObjectId
+					FROM ProcessInstanceWorkitem
+					WHERE Id = :workitemId
+					WITH SYSTEM_MODE
+					LIMIT 1
+				];
+				if (!wiList.isEmpty() && wiList[0].ProcessInstance?.TargetObjectId != null) {
+					Id targetObjId = wiList[0].ProcessInstance.TargetObjectId;
+					if (targetObjId.getSObjectType() == FSC_Excepcion__c.SObjectType) {
+						targetExceptionId = targetObjId;
+						String motivoRechazo = String.isNotBlank(normalizedComments)
+							? normalizedComments.left(255)
+							: 'Excepción rechazada desde Bandeja de Créditos.';
+						FSC_ExcepcionTriggerHandler.setRejectionContext(targetExceptionId, 'Rechazado por análisis', motivoRechazo);
+					}
+				}
 			}
 
-			Approval.ProcessResult result = Approval.process(req);
-			if (!result.isSuccess()) {
-				String errMsg = 'Error al procesar la aprobación: ';
-				for (Database.Error err : result.getErrors()) {
-					errMsg += err.getMessage() + ' ';
+			try {
+				Approval.ProcessWorkitemRequest req = new Approval.ProcessWorkitemRequest();
+				req.setWorkitemId(workitemId);
+				req.setAction(action);
+				if (String.isNotBlank(normalizedComments)) {
+					req.setComments(normalizedComments.left(255));
 				}
-				throw new AuraHandledException(errMsg);
+
+				Approval.ProcessResult result = Approval.process(req);
+				if (!result.isSuccess()) {
+					String errMsg = 'Error al procesar la aprobación: ';
+					for (Database.Error err : result.getErrors()) {
+						errMsg += err.getMessage() + ' ';
+					}
+					throw new AuraHandledException(errMsg);
+				}
+			} finally {
+				if (targetExceptionId != null) {
+					FSC_ExcepcionTriggerHandler.clearRejectionContext(targetExceptionId);
+				}
 			}
 
 			return action == 'Approve' ? 'Aprobado exitosamente' : 'Rechazado exitosamente';

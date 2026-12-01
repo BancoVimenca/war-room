@@ -233,7 +233,9 @@ export default class Fsc_CreditApplicationsWorkspace extends NavigationMixin(Lig
         this.isLoading = true;
 
         // Auto-seleccionar pestaña recomendada según el rol simulado
-        if (this.selectedRole === 'EXCEPCIONES' || this.selectedRole === 'COMITE') {
+        if (this.selectedRole === 'EXCEPCIONES') {
+            this.activeTab = 'comite';
+        } else if (this.selectedRole === 'COMITE') {
             this.activeTab = 'aprobaciones';
         } else if (this.selectedRole === 'ANALISTA') {
             this.activeTab = 'analisis';
