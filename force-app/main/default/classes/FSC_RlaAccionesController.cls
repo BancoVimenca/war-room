@@ -1740,6 +1740,11 @@ public without sharing class FSC_RlaAccionesController {
 
 	@AuraEnabled
 	public static void marcarDocCompletaAnalisis(Id residentialLoanApplicationId) {
+		marcarDocCompletaAnalisisConComentario(residentialLoanApplicationId, null);
+	}
+
+	@AuraEnabled
+	public static void marcarDocCompletaAnalisisConComentario(Id residentialLoanApplicationId, String comentarioOficial) {
 		if (residentialLoanApplicationId == null) {
 			throw new AuraHandledException('Solicitud requerida.');
 		}
@@ -1749,7 +1754,7 @@ public without sharing class FSC_RlaAccionesController {
 		ResidentialLoanApplication upd = new ResidentialLoanApplication(Id = residentialLoanApplicationId, FSC_Doc_Completa_Analisis__c = true);
 
 		update upd;
-		FSC_DevolucionesCreditoAuditController.registrarReenvioSiTuvoDevoluciones(residentialLoanApplicationId);
+		FSC_DevolucionesCreditoAuditController.registrarReenvioSiTuvoDevoluciones(residentialLoanApplicationId, comentarioOficial);
 	}
 
 	@AuraEnabled
@@ -2738,7 +2743,8 @@ public without sharing class FSC_RlaAccionesController {
 
 		for (FSC_ChecklistDocsController.RowDTO row : relevantRows) {
 			Boolean hasFile = row.files != null && !row.files.isEmpty();
-			if (row.noAplica != true && !hasFile) {
+			Boolean isApproved = row.estadoRevision != null && row.estadoRevision.trim().equalsIgnoreCase('Aprobado');
+			if (row.noAplica != true && !hasFile && !isApproved) {
 				throw new AuraHandledException(
 					'Debe cargar o marcar como "No aplica" todos los documentos de la categoria correspondiente antes de enviar a revision.'
 				);
