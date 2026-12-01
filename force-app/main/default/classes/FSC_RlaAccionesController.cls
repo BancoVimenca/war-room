@@ -371,10 +371,19 @@ public without sharing class FSC_RlaAccionesController {
 				result.put('isAnalystStage', paso == 'Analista');
 				result.put('isSupervisorReplacement', reemplazoSupervisor);
 				result.put('isCommitteeStage', new Set<String>{ 'VPEjecutivo', 'VPBanca', 'ComiteII', 'ComiteSuperior' }.contains(paso));
-				result.put('canApproveWithConditions', new Set<String>{ 'VPBanca', 'ComiteII', 'ComiteSuperior' }.contains(paso));
+				result.put(
+					'canApproveWithConditions',
+					new Set<String>{ 'VPBanca', 'ComiteII', 'ComiteSuperior' }.contains(paso) ||
+						(paso == 'Analista' && solicitud.FSC_InstanciaAprobacion__c == FSC_InstanciasCreditoService.ANALISTA_GERENCIA)
+				);
+				result.put('isAnalistaGerenciaInstance', solicitud.FSC_InstanciaAprobacion__c == FSC_InstanciasCreditoService.ANALISTA_GERENCIA);
 				result.put(
 					'approvalActionLabel',
-					paso == 'Analista' && solicitud.FSC_InstanciaAprobacion__c != FSC_InstanciasCreditoService.ANALISTA ? 'Recomendar' : 'Aprobar'
+					paso == 'Analista' &&
+						solicitud.FSC_InstanciaAprobacion__c != FSC_InstanciasCreditoService.ANALISTA &&
+						solicitud.FSC_InstanciaAprobacion__c != FSC_InstanciasCreditoService.ANALISTA_GERENCIA
+						? 'Recomendar'
+						: 'Aprobar'
 				);
 				result.put(
 					'approvalStageMessage',
