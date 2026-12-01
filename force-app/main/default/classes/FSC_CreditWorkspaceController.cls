@@ -103,17 +103,17 @@ public with sharing class FSC_CreditWorkspaceController {
 		metrics.canGenerateActasComite = checkCanGenerateActasComite(currentUserId, isAdmin, effectiveRole);
 		Set<Id> targetActorIds = resolveTargetActorIds(currentUserId, effectiveRole);
 
-		// 1. Mapear excepciones de crédito activas (FSC_Excepcion__c) y vincular con solicitud principal
+		// 1. Mapear excepciones de crédito pendientes en instancia de aprobación (SOL-0431: excluir Observada/devuelta al oficial)
 		Map<Id, Id> solicitudIdByExcepcionId = new Map<Id, Id>();
 		Set<Id> solicitudesConExcepcionHija = new Set<Id>();
 		for (FSC_Excepcion__c exc : [
-			SELECT Id, FSC_Solicitud_Prestamo__c
+			SELECT Id, FSC_Solicitud_Prestamo__c, FSC_Estado__c, FSC_Condicion__c
 			FROM FSC_Excepcion__c
-			WHERE FSC_Estado__c IN ('Pendiente', 'Observada')
+			WHERE FSC_Estado__c = 'Pendiente'
 			WITH USER_MODE
 			LIMIT 500
 		]) {
-			if (exc.FSC_Solicitud_Prestamo__c != null) {
+			if (exc.FSC_Solicitud_Prestamo__c != null && String.isBlank(exc.FSC_Condicion__c)) {
 				solicitudIdByExcepcionId.put(exc.Id, exc.FSC_Solicitud_Prestamo__c);
 				solicitudesConExcepcionHija.add(exc.FSC_Solicitud_Prestamo__c);
 			}
@@ -266,17 +266,17 @@ public with sharing class FSC_CreditWorkspaceController {
 
 		Set<Id> targetActorIds = resolveTargetActorIds(currentUserId, effectiveRole);
 
-		// Mapear excepciones de crédito pendientes (FSC_Excepcion__c) y relacionar con la solicitud
+		// Mapear excepciones de crédito pendientes en instancia de aprobación (SOL-0431: excluir Observada/devuelta al oficial)
 		Map<Id, List<FSC_Excepcion__c>> excepcionesBySolicitud = new Map<Id, List<FSC_Excepcion__c>>();
 		Map<Id, Id> solicitudIdByExcepcionId = new Map<Id, Id>();
 		for (FSC_Excepcion__c exc : [
-			SELECT Id, FSC_Solicitud_Prestamo__c, FSC_Tipo__c, FSC_Detalle__c, FSC_Estado__c
+			SELECT Id, FSC_Solicitud_Prestamo__c, FSC_Tipo__c, FSC_Detalle__c, FSC_Estado__c, FSC_Condicion__c
 			FROM FSC_Excepcion__c
-			WHERE FSC_Estado__c IN ('Pendiente', 'Observada')
+			WHERE FSC_Estado__c = 'Pendiente'
 			WITH USER_MODE
 			LIMIT 1000
 		]) {
-			if (exc.FSC_Solicitud_Prestamo__c != null) {
+			if (exc.FSC_Solicitud_Prestamo__c != null && String.isBlank(exc.FSC_Condicion__c)) {
 				solicitudIdByExcepcionId.put(exc.Id, exc.FSC_Solicitud_Prestamo__c);
 				if (!excepcionesBySolicitud.containsKey(exc.FSC_Solicitud_Prestamo__c)) {
 					excepcionesBySolicitud.put(exc.FSC_Solicitud_Prestamo__c, new List<FSC_Excepcion__c>());
