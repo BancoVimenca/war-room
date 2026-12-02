@@ -81,12 +81,40 @@ public with sharing class VFS_PLAAuditBatch implements Database.Batchable<sObjec
 
         this.totalEvaluated += scope.size();
 
-        // 0. Auto-reparación preventiva: Garantizar que Cuentas Personales tengan ACC_Persona_Fisica__c = true
+        // 0. Auto-reparación preventiva y normalización de valores por defecto autorizados
         List<Account> accountsToFix = new List<Account>();
         for (Account a : scope) {
+            Account fixAcc = new Account(Id = a.Id);
+            Boolean needsFix = false;
+
             if (a.isPersonAccount && !a.ACC_Persona_Fisica__c) {
-                accountsToFix.add(new Account(Id = a.Id, ACC_Persona_Fisica__c = true));
-                a.ACC_Persona_Fisica__c = true; // Sincroniza en memoria para la auditoría actual
+                fixAcc.ACC_Persona_Fisica__c = true;
+                a.ACC_Persona_Fisica__c = true;
+                needsFix = true;
+            }
+
+            Boolean isPhysical = a.isPersonAccount || a.ACC_Persona_Fisica__c;
+            if (isPhysical) {
+                if (String.isBlank(a.ACC_Rango_de_Transacciones_estimadas__c)) {
+                    fixAcc.ACC_Rango_de_Transacciones_estimadas__c = '1';
+                    a.ACC_Rango_de_Transacciones_estimadas__c = '1';
+                    needsFix = true;
+                }
+                if (String.isBlank(a.ACC_INT_Pais_Residencia_Legal__c) && String.isBlank(a.ACC_Pais_Residencia_Legal__c)) {
+                    fixAcc.ACC_INT_Pais_Residencia_Legal__c = 'REPUBLICA DOMINICANA';
+                    a.ACC_INT_Pais_Residencia_Legal__c = 'REPUBLICA DOMINICANA';
+                    needsFix = true;
+                }
+            } else {
+                if (String.isBlank(a.ACC_INT_Tipo_de_identificacion__c) && String.isBlank(a.ACC_TipoIdentificacion__c)) {
+                    fixAcc.ACC_INT_Tipo_de_identificacion__c = 'RNC';
+                    a.ACC_INT_Tipo_de_identificacion__c = 'RNC';
+                    needsFix = true;
+                }
+            }
+
+            if (needsFix) {
+                accountsToFix.add(fixAcc);
             }
         }
         if (!accountsToFix.isEmpty()) {
