@@ -730,6 +730,17 @@
 							</div>
 						</template>
 
+						<template if:true={showDesestimarOficial}>
+							<div class="btnRow center">
+								<lightning-button
+									variant="destructive"
+									label="Desestimar"
+									onclick={handleNoAceptaCondicion}
+									disabled={loading}>
+								</lightning-button>
+							</div>
+						</template>
+
 						<template if:true={showReintentarListas}>
 							<div class="btnRow center">
 								<lightning-button
@@ -907,7 +918,7 @@
 							<div class="btnRow center">
 								<lightning-button
 									variant="brand"
-									label="Aprobar con condición"
+									label={approveWithConditionLabel}
 									onclick={openModalCondiciones}>
 								</lightning-button>
 							</div>

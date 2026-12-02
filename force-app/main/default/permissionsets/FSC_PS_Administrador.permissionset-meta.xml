@@ -8807,6 +8807,11 @@
         <field>ResidentialLoanApplication.FSC_SolicitudRetomada__c</field>
         <readable>true</readable>
     </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>ResidentialLoanApplication.FSC_SubetapaAnalisis__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>FSC - Permisos rol Administrador</label>
     <objectPermissions>

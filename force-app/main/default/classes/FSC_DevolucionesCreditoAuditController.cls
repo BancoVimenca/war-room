@@ -266,6 +266,25 @@ public without sharing class FSC_DevolucionesCreditoAuditController {
 		);
 	}
 
+	public static void registrarEventoAuditoria(Id residentialLoanApplicationId, String tipoEvento, String rolOrigen, String comentarios) {
+		if (residentialLoanApplicationId == null || String.isBlank(tipoEvento)) {
+			return;
+		}
+		String comentarioFinal = String.isNotBlank(comentarios) ? comentarios.trim() : tipoEvento;
+		if (comentarioFinal.length() > 32000) {
+			comentarioFinal = comentarioFinal.substring(0, 32000);
+		}
+		insert new FSC_HistorialDevolucionCredito__c(
+			FSC_SolicitudDeCredito__c = residentialLoanApplicationId,
+			FSC_NumeroDevolucion__c = 0,
+			FSC_TipoEvento__c = tipoEvento,
+			FSC_FechaHora__c = System.now(),
+			FSC_UsuarioEjecutor__c = UserInfo.getUserId(),
+			FSC_RolOrigen__c = String.isNotBlank(rolOrigen) ? rolOrigen : 'Sistema',
+			FSC_Comentarios__c = comentarioFinal
+		);
+	}
+
 	@TestVisible
 	private static String construirResumenDocumentosNoAprobados(Id residentialLoanApplicationId) {
 		List<String> lineas = new List<String>();
