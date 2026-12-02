@@ -120,6 +120,7 @@ import SOLICITA_EXC_BURO_FIELD from '@salesforce/schema/ResidentialLoanApplicati
 
 import DOC_COMPLETA_ANALISIS_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_Doc_Completa_Analisis__c';
 import CANTIDAD_DEVOLUCIONES_ANALISIS_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_CantidadDevolucionesAnalisis__c';
+import SUBETAPA_ANALISIS_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_SubetapaAnalisis__c';
 import DOC_COMPLETA_DESEMBOLSO_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_Doc_Completa_Desembolso__c';
 
 import APROBADO_COND_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_Aprobado_con_Condiciones__c';
@@ -218,6 +219,7 @@ const FIELDS = [
 	SOLICITA_EXC_BURO_FIELD,
 	DOC_COMPLETA_ANALISIS_FIELD,
 	CANTIDAD_DEVOLUCIONES_ANALISIS_FIELD,
+	SUBETAPA_ANALISIS_FIELD,
 	DOC_COMPLETA_DESEMBOLSO_FIELD,
 	APROBADO_COND_FIELD,
 	DEBE_REVISAR_COMITE_FIELD,
@@ -748,6 +750,12 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	get cantidadDevolucionesAnalisis() {
 		return Number(getFieldValue(this.wiredRecordResult?.data, CANTIDAD_DEVOLUCIONES_ANALISIS_FIELD) || 0);
 	}
+	get subetapaAnalisis() {
+		return getFieldValue(this.wiredRecordResult?.data, SUBETAPA_ANALISIS_FIELD) || (this.documentacionValidadaAnalista ? 'Realizar Evaluación' : 'Validación de Documentos');
+	}
+	get showSubetapaAnalisisBadge() {
+		return this.substatus === 'Análisis de crédito';
+	}
 	get docCompletaDesembolso() {
 		return !!getFieldValue(this.wiredRecordResult?.data, DOC_COMPLETA_DESEMBOLSO_FIELD);
 	}
@@ -1190,10 +1198,13 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get isAnalistaGerenciaAnalystDecisionStage() {
-		return this.showAnalystDecisionStage && this.approvalContext.isAnalistaGerenciaInstance === true;
+		return false;
 	}
 
 	get showEdicionDocumentosAnalisis() {
+		if (this.approvalContext.isCommitteeStage || (this.isCreditInstanceApproval && !this.approvalContext.isAnalystStage)) {
+			return false;
+		}
 		return (
 			this.status === 'En proceso' &&
 			this.showAnalystDecisionStage &&
@@ -1294,6 +1305,19 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		return this.allowOficialOrAdmins && this.substatus === 'Recepción de documentos – Análisis' && this.docCompletaAnalisis === false;
 	}
 
+	get showDesestimarOficial() {
+		if (!this.allowOficialOrAdmins) return false;
+		if (this.status !== 'Borrador' && this.status !== 'En proceso') return false;
+		const subestadosPreviosAnalisis = new Set([
+			'Completando información',
+			'En validación PEP/Listas',
+			'En Motor Buró',
+			'Rechazado por Buró',
+			'Recepción de documentos – Análisis',
+		]);
+		return subestadosPreviosAnalisis.has(this.substatus);
+	}
+
 	get showAccionesComite() {
 		if (this.isCreditInstanceApproval) {
 			const permiso = this.approvalContext.isAnalystStage ? this.allowInitialCreditApprover : this.allowComiteOrAdmins;
@@ -1370,6 +1394,10 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 	get approveButtonLabel() {
 		return this.approvalLabels.boton;
+	}
+
+	get approveWithConditionLabel() {
+		return this.approvalContext.isAnalystStage ? 'Recomendar con condición' : 'Aprobar con condición';
 	}
 
 	get rejectButtonLabel() {

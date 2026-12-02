@@ -374,16 +374,18 @@ public without sharing class FSC_RlaAccionesController {
 				result.put(
 					'canApproveWithConditions',
 					new Set<String>{ 'SubgerenteOGerente', 'VPEjecutivo', 'VPBanca', 'ComiteII', 'ComiteSuperior' }.contains(paso) ||
-						(paso == 'Analista' && solicitud.FSC_InstanciaAprobacion__c == FSC_InstanciasCreditoService.ANALISTA_GERENCIA)
+						(paso == 'Analista' &&
+						(solicitud.FSC_InstanciaAprobacion__c == FSC_InstanciasCreditoService.ANALISTA ||
+						solicitud.FSC_InstanciaAprobacion__c == FSC_InstanciasCreditoService.ANALISTA_GERENCIA))
 				);
-				result.put('isAnalistaGerenciaInstance', solicitud.FSC_InstanciaAprobacion__c == FSC_InstanciasCreditoService.ANALISTA_GERENCIA);
+				result.put(
+					'isAnalistaGerenciaInstance',
+					solicitud.FSC_InstanciaAprobacion__c == FSC_InstanciasCreditoService.ANALISTA ||
+						solicitud.FSC_InstanciaAprobacion__c == FSC_InstanciasCreditoService.ANALISTA_GERENCIA
+				);
 				result.put(
 					'approvalActionLabel',
-					paso == 'Analista' &&
-						solicitud.FSC_InstanciaAprobacion__c != FSC_InstanciasCreditoService.ANALISTA &&
-						solicitud.FSC_InstanciaAprobacion__c != FSC_InstanciasCreditoService.ANALISTA_GERENCIA
-						? 'Recomendar'
-						: 'Aprobar'
+					paso == 'Analista' && solicitud.FSC_InstanciaAprobacion__c != FSC_InstanciasCreditoService.ANALISTA ? 'Recomendar' : 'Aprobar'
 				);
 				result.put(
 					'approvalStageMessage',
@@ -595,7 +597,17 @@ public without sharing class FSC_RlaAccionesController {
 		validateCurrentUserCanActOnApproval(residentialLoanApplicationId, PROCESO_ANALISTA);
 		validateChecklistApprovalReadinessInternal(residentialLoanApplicationId);
 
-		update new ResidentialLoanApplication(Id = residentialLoanApplicationId, FSC_DocumentacionValidadaAnalista__c = true);
+		update new ResidentialLoanApplication(
+			Id = residentialLoanApplicationId,
+			FSC_DocumentacionValidadaAnalista__c = true,
+			FSC_SubetapaAnalisis__c = 'Realizar Evaluación'
+		);
+		FSC_DevolucionesCreditoAuditController.registrarEventoAuditoria(
+			residentialLoanApplicationId,
+			'Validación de Documentos',
+			'Analista de crédito',
+			'Documentación validada por el Analista de Crédito.'
+		);
 	}
 
 	@AuraEnabled
@@ -1246,12 +1258,13 @@ public without sharing class FSC_RlaAccionesController {
 		Boolean esInstancia =
 			!pendientesCondicion.isEmpty() &&
 			pendientesCondicion[0].ProcessInstance.ProcessDefinition.DeveloperName == FSC_InstanciasCreditoService.PROCESO;
+		String pasoActual = esInstancia ? FSC_InstanciasCreditoService.pasoPendiente(pendientesCondicion[0].ProcessInstanceId) : null;
+		Boolean esPasoAnalista = pasoActual == 'Analista';
 		if (
 			esInstancia &&
-			!new Set<String>{ 'VPBanca', 'ComiteII', 'ComiteSuperior' }
-				.contains(FSC_InstanciasCreditoService.pasoPendiente(pendientesCondicion[0].ProcessInstanceId))
+			!new Set<String>{ 'Analista', 'SubgerenteOGerente', 'VPEjecutivo', 'VPBanca', 'ComiteII', 'ComiteSuperior' }.contains(pasoActual)
 		) {
-			throw new AuraHandledException('Las condiciones se registran en la última aprobación del comité.');
+			throw new AuraHandledException('Las condiciones no pueden registrarse en esta etapa del proceso.');
 		}
 
 		ResidentialLoanApplication upd = new ResidentialLoanApplication(
@@ -1260,14 +1273,18 @@ public without sharing class FSC_RlaAccionesController {
 			FSC_PlazoMesesAprobado__c = plazoMesesAprobado,
 			FSC_TasaInteresAprobada__c = tasaInteresAprobada,
 			FSC_OtrasCondicionesComite__c = otrasCondicionesComite,
-			FSC_Aprobado_con_Condiciones__c = true,
+			FSC_Aprobado_con_Condiciones__c = !esPasoAnalista,
 			FSC_SolicitudAprobadaPorComite__c = !esInstancia,
 			FSC_FechaYHoraAprobacionComite__c = esInstancia ? null : System.now()
 		);
 
 		update upd;
-		if (esInstancia)
-			aprobarProcesoActualInterno(residentialLoanApplicationId, 'Aprobado con condiciones. Pendiente de aceptación del cliente.', null, false);
+		if (esInstancia) {
+			String msgCondicion = esPasoAnalista
+				? 'Recomendado con condiciones para revisión de instancia superior.'
+				: 'Aprobado con condiciones. Pendiente de aceptación del cliente.';
+			aprobarProcesoActualInterno(residentialLoanApplicationId, msgCondicion, null, false);
+		}
 	}
 
 	@AuraEnabled
@@ -1329,6 +1346,13 @@ public without sharing class FSC_RlaAccionesController {
 		}
 
 		FSC_RlaApprovalAdminService.returnToAnalyst(residentialLoanApplicationId, motivo);
+		update new ResidentialLoanApplication(Id = residentialLoanApplicationId, FSC_SubetapaAnalisis__c = 'Realizar Evaluación');
+		FSC_DevolucionesCreditoAuditController.registrarEventoAuditoria(
+			residentialLoanApplicationId,
+			'Devolución Supervisor → Analista',
+			'Supervisor',
+			motivo
+		);
 	}
 
 	@AuraEnabled
@@ -1361,6 +1385,13 @@ public without sharing class FSC_RlaAccionesController {
 		}
 
 		FSC_RlaApprovalAdminService.sendToSupervisor(residentialLoanApplicationId);
+		update new ResidentialLoanApplication(Id = residentialLoanApplicationId, FSC_SubetapaAnalisis__c = 'En Revisión Supervisor');
+		FSC_DevolucionesCreditoAuditController.registrarEventoAuditoria(
+			residentialLoanApplicationId,
+			'Envío a Supervisor',
+			'Analista de crédito',
+			'Solicitud escalada a revisión de Supervisor.'
+		);
 	}
 
 	@TestVisible
