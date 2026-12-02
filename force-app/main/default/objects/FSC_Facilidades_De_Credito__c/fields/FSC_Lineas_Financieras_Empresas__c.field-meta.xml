@@ -1261,6 +1261,11 @@
                 <default>false</default>
                 <label>INVERSIONES BIENES MUEBLES E INMUEBLES CEGARDI</label>
             </value>
+                    <value>
+                <fullName>DELIVERY HERO</fullName>
+                <default>false</default>
+                <label>DELIVERY HERO</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
