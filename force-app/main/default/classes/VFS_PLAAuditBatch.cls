@@ -293,16 +293,25 @@ public with sharing class VFS_PLAAuditBatch implements Database.Batchable<sObjec
             '  <li><b>Cliente:</b> ' + acc.Name + '</li>' +
             '  <li><b>Identificación:</b> ' + (String.isNotBlank(idNum) ? idNum : 'N/D') + '</li>' +
             '  <li><b>Enlace Directo:</b> <a href="' + fullLink + '" style="color: #006699;">Abrir Ficha del Cliente en Salesforce</a></li>' +
-            '</ul>' +
-            '<h3 style="color: #c0392b;">Campos Pendientes por Completar:</h3>' +
-            '<ol>';
+            '</ul>';
 
-        for (String field : audit.missingFields) {
-            htmlBody += '<li><b>' + field + '</b></li>';
+        if (audit.missingFields != null && !audit.missingFields.isEmpty()) {
+            htmlBody += '<h3 style="color: #c0392b;">Campos Pendientes por Completar (PLA):</h3><ol>';
+            for (String field : audit.missingFields) {
+                htmlBody += '<li><b>' + field + '</b></li>';
+            }
+            htmlBody += '</ol>';
         }
 
-        htmlBody += '</ol>' +
-            '<p style="font-size: 11px; color: #7f8c8d;">Este proceso es automatizado por el Sistema de Prevención de Lavado de Activos (PLA) de Banco Vimenca.</p>' +
+        if (audit.contactWarnings != null && !audit.contactWarnings.isEmpty()) {
+            htmlBody += '<h3 style="color: #e67e22;">Alertas de Contactabilidad:</h3><ul>';
+            for (String warn : audit.contactWarnings) {
+                htmlBody += '<li><b>' + warn + '</b></li>';
+            }
+            htmlBody += '</ul>';
+        }
+
+        htmlBody += '<p style="font-size: 11px; color: #7f8c8d;">Este proceso es automatizado por el Sistema de Prevención de Lavado de Activos (PLA) de Banco Vimenca.</p>' +
             '</div>';
 
         mail.setHtmlBody(htmlBody);
