@@ -11,6 +11,8 @@ public with sharing class VFS_PLAAuditBatch implements Database.Batchable<sObjec
 
     @TestVisible
     private List<BranchIncompleteCase> branchCases;
+    @TestVisible
+    private Map<String, List<ExecIncompleteCase>> execCasesByEmail;
     
     public Integer totalEvaluated;
     public Integer totalComplete;
@@ -31,8 +33,20 @@ public with sharing class VFS_PLAAuditBatch implements Database.Batchable<sObjec
         public String recordUrl { get; set; }
     }
 
+    public class ExecIncompleteCase {
+        public String ownerName { get; set; }
+        public String clientName { get; set; }
+        public String personType { get; set; }
+        public String idType { get; set; }
+        public String idNumber { get; set; }
+        public String missingFieldsPLA { get; set; }
+        public String contactWarnings { get; set; }
+        public String recordUrl { get; set; }
+    }
+
     public VFS_PLAAuditBatch() {
         this.branchCases = new List<BranchIncompleteCase>();
+        this.execCasesByEmail = new Map<String, List<ExecIncompleteCase>>();
         this.totalEvaluated = 0;
         this.totalComplete = 0;
         this.totalIncompleteExec = 0;
@@ -250,23 +264,30 @@ public with sharing class VFS_PLAAuditBatch implements Database.Batchable<sObjec
                 } else {
                     this.totalIncompleteExec++;
                     if (acc.Owner != null && String.isNotBlank(acc.Owner.Email) && acc.Owner.IsActive) {
-                        Messaging.SingleEmailMessage mail = buildExecutiveEmail(acc, audit, fullLink);
-                        execEmails.add(mail);
+                        String execEmail = acc.Owner.Email.trim().toLowerCase();
+                        if (!this.execCasesByEmail.containsKey(execEmail)) {
+                            this.execCasesByEmail.put(execEmail, new List<ExecIncompleteCase>());
+                        }
+                        ExecIncompleteCase eCase = new ExecIncompleteCase();
+                        eCase.ownerName = acc.Owner.Name;
+                        eCase.clientName = acc.Name;
+                        eCase.personType = acc.isPersonAccount ? 'Física' : 'Jurídica';
+                        eCase.idType = String.isNotBlank(effectiveIdType) ? effectiveIdType : 'N/D';
+                        eCase.idNumber = String.isNotBlank(idNumber) ? idNumber : 'Sin Identificación';
+                        eCase.missingFieldsPLA = audit.missingFieldsSummary;
+                        eCase.contactWarnings = audit.contactWarningsSummary;
+                        eCase.recordUrl = fullLink;
+                        this.execCasesByEmail.get(execEmail).add(eCase);
                     }
                 }
-            }
-        }
-
-        if (!execEmails.isEmpty() && Limits.getEmailInvocations() < Limits.getLimitEmailInvocations()) {
-            try {
-                Messaging.sendEmail(execEmails, false);
-            } catch (Exception ex) {
-                System.debug('Error enviando correos a ejecutivos: ' + ex.getMessage());
             }
         }
     }
 
     public void finish(Database.BatchableContext bc) {
+        if (!this.execCasesByEmail.isEmpty()) {
+            sendExecutiveConsolidatedReports();
+        }
         if (!this.branchCases.isEmpty() && !this.branchManagerEmails.isEmpty()) {
             sendBranchConsolidatedReport();
         }
@@ -277,45 +298,57 @@ public with sharing class VFS_PLAAuditBatch implements Database.Batchable<sObjec
                      ' | Incompletos Sucursales: ' + this.totalIncompleteBranch);
     }
 
-    private Messaging.SingleEmailMessage buildExecutiveEmail(Account acc, VFS_PLADataIntegrityService.AuditResult audit, String fullLink) {
-        Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
-        mail.setToAddresses(new List<String>{ acc.Owner.Email });
-        mail.setSubject('⚠️ [PLA Vimenca] Regularización de Datos Requerida - ' + acc.Name);
+    private void sendExecutiveConsolidatedReports() {
+        List<Messaging.SingleEmailMessage> emailsToSend = new List<Messaging.SingleEmailMessage>();
 
-        String idNum = acc.isPersonAccount ? 
-            (String.isNotBlank(acc.ACC_NumIdentificacion__c) ? acc.ACC_NumIdentificacion__c : acc.FinServ__IndividualId__c) : 
-            acc.ACC_RNC__c;
-        String htmlBody = '<div style="font-family: Arial, sans-serif; color: #333333; line-height: 1.5;">' +
-            '<h2 style="color: #003366;">Aviso de Datos Pendientes para Precalificación PLA</h2>' +
-            '<p>Estimado(a) <b>' + acc.Owner.Name + '</b>,</p>' +
-            '<p>Se ha identificado que el siguiente cliente asignado a su cartera no cuenta con la totalidad de campos requeridos para la matriz de precalificación de riesgo PLA:</p>' +
-            '<ul>' +
-            '  <li><b>Cliente:</b> ' + acc.Name + '</li>' +
-            '  <li><b>Identificación:</b> ' + (String.isNotBlank(idNum) ? idNum : 'N/D') + '</li>' +
-            '  <li><b>Enlace Directo:</b> <a href="' + fullLink + '" style="color: #006699;">Abrir Ficha del Cliente en Salesforce</a></li>' +
-            '</ul>';
-
-        if (audit.missingFields != null && !audit.missingFields.isEmpty()) {
-            htmlBody += '<h3 style="color: #c0392b;">Campos Pendientes por Completar (PLA):</h3><ol>';
-            for (String field : audit.missingFields) {
-                htmlBody += '<li><b>' + field + '</b></li>';
+        for (String execEmail : this.execCasesByEmail.keySet()) {
+            List<ExecIncompleteCase> cases = this.execCasesByEmail.get(execEmail);
+            if (cases == null || cases.isEmpty()) {
+                continue;
             }
-            htmlBody += '</ol>';
+
+            String ownerName = cases[0].ownerName;
+            Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
+            mail.setToAddresses(new List<String>{ execEmail });
+            mail.setSubject('⚠️ [PLA Vimenca] Resumen de Regularización PLA - ' + cases.size() + ' Clientes Pendientes');
+
+            String csvContent = 'Nombre_Cliente,Tipo_Persona,Tipo_Identificacion,Numero_Identificacion_o_RNC,Campos_Faltantes_PLA,Alertas_Contactabilidad,Enlace_Salesforce\n';
+            for (ExecIncompleteCase c : cases) {
+                csvContent += '"' + c.clientName.replace('"', '""') + '","' +
+                              c.personType + '","' +
+                              c.idType + '","' +
+                              c.idNumber + '","' +
+                              c.missingFieldsPLA.replace('"', '""') + '","' +
+                              c.contactWarnings.replace('"', '""') + '","' +
+                              c.recordUrl + '"\n';
+            }
+
+            String htmlBody = '<div style="font-family: Arial, sans-serif; color: #333333; line-height: 1.5;">' +
+                '<h2 style="color: #003366;">Resumen Consolidado de Regularización PLA</h2>' +
+                '<p>Estimado(a) <b>' + ownerName + '</b>,</p>' +
+                '<p>Se han identificado <b>' + cases.size() + ' clientes</b> asignados a su cartera con campos o datos de contactabilidad pendientes para la matriz de precalificación de riesgo PLA.</p>' +
+                '<p>Para evitar múltiples notificaciones individuales, se adjunta un único archivo CSV (<b>Clientes_Pendientes_PLA.csv</b>) con el detalle completo, los campos faltantes y el enlace directo a cada ficha en Salesforce.</p>' +
+                '<p style="font-size: 11px; color: #7f8c8d;">Este proceso es automatizado por el Sistema de Prevención de Lavado de Activos (PLA) de Banco Vimenca.</p>' +
+                '</div>';
+
+            mail.setHtmlBody(htmlBody);
+
+            Messaging.EmailFileAttachment csvAttachment = new Messaging.EmailFileAttachment();
+            csvAttachment.setFileName('Clientes_Pendientes_PLA.csv');
+            csvAttachment.setBody(Blob.valueOf(csvContent));
+            csvAttachment.setContentType('text/csv');
+            mail.setFileAttachments(new List<Messaging.EmailFileAttachment>{ csvAttachment });
+
+            emailsToSend.add(mail);
         }
 
-        if (audit.contactWarnings != null && !audit.contactWarnings.isEmpty()) {
-            htmlBody += '<h3 style="color: #e67e22;">Alertas de Contactabilidad:</h3><ul>';
-            for (String warn : audit.contactWarnings) {
-                htmlBody += '<li><b>' + warn + '</b></li>';
+        if (!emailsToSend.isEmpty()) {
+            try {
+                Messaging.sendEmail(emailsToSend, false);
+            } catch (Exception ex) {
+                System.debug('Error enviando correos consolidados a ejecutivos: ' + ex.getMessage());
             }
-            htmlBody += '</ul>';
         }
-
-        htmlBody += '<p style="font-size: 11px; color: #7f8c8d;">Este proceso es automatizado por el Sistema de Prevención de Lavado de Activos (PLA) de Banco Vimenca.</p>' +
-            '</div>';
-
-        mail.setHtmlBody(htmlBody);
-        return mail;
     }
 
     private void sendBranchConsolidatedReport() {
