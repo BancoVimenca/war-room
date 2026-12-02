@@ -1,14 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
-        <classAccesses>
-        <apexClass>FSC_DevolucionesCreditoAuditController</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
     <classAccesses>
-        <apexClass>FSC_DevolucionesCreditoAuditTest</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-<classAccesses>
         <apexClass>FSC_APIBuroCredito</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -397,6 +389,14 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>FSC_DevolucionesCreditoAuditController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>FSC_DevolucionesCreditoAuditTest</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>FSC_DocumentacionContratosService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -630,6 +630,10 @@
     </classAccesses>
     <classAccesses>
         <apexClass>FSC_MontoComiteActionTest</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>FSC_MontosConsumoService</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -4466,6 +4470,41 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>FSC_HistorialDevolucionCredito__c.FSC_Comentarios__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>FSC_HistorialDevolucionCredito__c.FSC_DocumentosPendientes__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>FSC_HistorialDevolucionCredito__c.FSC_FechaHora__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>FSC_HistorialDevolucionCredito__c.FSC_NumeroDevolucion__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>FSC_HistorialDevolucionCredito__c.FSC_RolOrigen__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>FSC_HistorialDevolucionCredito__c.FSC_SolicitudDeCredito__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>FSC_HistorialDevolucionCredito__c.FSC_UsuarioEjecutor__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>FSC_Proposito_Y_Uso_De_Fondos__c.FSC_Numero_Facilidades__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -4587,6 +4626,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>FSC_Seguro__c.FSC_Aseguradora_Contrato__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>FSC_Seguro__c.FSC_Base_Valor_Seguro__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -6511,6 +6555,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>ResidentialLoanApplication.FSC_CantidadDevolucionesAnalisis__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>ResidentialLoanApplication.FSC_Cantidad_Excepciones__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -7000,6 +7049,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>ResidentialLoanApplication.FSC_FechaCierrePerdida__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>ResidentialLoanApplication.FSC_FechaPedidoDocsContratos__c</field>
         <readable>true</readable>
@@ -7016,12 +7070,22 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>ResidentialLoanApplication.FSC_FechaRetomaSolicitud__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>ResidentialLoanApplication.FSC_FechaRevisionInteres__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
         <field>ResidentialLoanApplication.FSC_FechaTasaInstancia__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ResidentialLoanApplication.FSC_FechaUltimaDevolucionAnalisis__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -7246,12 +7310,22 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>ResidentialLoanApplication.FSC_MontoARefinanciar__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>ResidentialLoanApplication.FSC_MontoAprobadoMoneda__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>true</editable>
         <field>ResidentialLoanApplication.FSC_MontoAprobado__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ResidentialLoanApplication.FSC_MontoComite__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -7267,6 +7341,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>ResidentialLoanApplication.FSC_MontoDesembolso__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ResidentialLoanApplication.FSC_MontoFacilidadesInstituciones__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -7332,6 +7411,11 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>ResidentialLoanApplication.FSC_MotivoRechazoBancaSeguro__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ResidentialLoanApplication.FSC_MotivoRetomaSolicitud__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -7766,7 +7850,17 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>ResidentialLoanApplication.FSC_SolicitudRetomada__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>ResidentialLoanApplication.FSC_Subestado__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>ResidentialLoanApplication.FSC_SubetapaAnalisis__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -8429,87 +8523,8 @@
         <field>omnistudio__VlocityErrorLogEntry__c.omnistudio__VlocityInteractionToken__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>FSC_HistorialDevolucionCredito__c.FSC_Comentarios__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>FSC_HistorialDevolucionCredito__c.FSC_DocumentosPendientes__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>FSC_HistorialDevolucionCredito__c.FSC_FechaHora__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>FSC_HistorialDevolucionCredito__c.FSC_NumeroDevolucion__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>FSC_HistorialDevolucionCredito__c.FSC_RolOrigen__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>FSC_HistorialDevolucionCredito__c.FSC_SolicitudDeCredito__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>FSC_HistorialDevolucionCredito__c.FSC_UsuarioEjecutor__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>ResidentialLoanApplication.FSC_CantidadDevolucionesAnalisis__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>ResidentialLoanApplication.FSC_FechaUltimaDevolucionAnalisis__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>ResidentialLoanApplication.FSC_FechaCierrePerdida__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>ResidentialLoanApplication.FSC_FechaRetomaSolicitud__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>ResidentialLoanApplication.FSC_MotivoRetomaSolicitud__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>ResidentialLoanApplication.FSC_SolicitudRetomada__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>true</editable>
-        <field>ResidentialLoanApplication.FSC_SubetapaAnalisis__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>
     <label>FSC - Permisos rol Comité de crédito</label>
-    <objectPermissions>
-        <allowCreate>true</allowCreate>
-        <allowDelete>false</allowDelete>
-        <allowEdit>false</allowEdit>
-        <allowRead>true</allowRead>
-        <modifyAllRecords>false</modifyAllRecords>
-        <object>FSC_HistorialDevolucionCredito__c</object>
-        <viewAllRecords>true</viewAllRecords>
-    </objectPermissions>
     <objectPermissions>
         <allowCreate>false</allowCreate>
         <allowDelete>false</allowDelete>
@@ -8635,6 +8650,15 @@
         <modifyAllRecords>false</modifyAllRecords>
         <object>FSC_Garantia__c</object>
         <viewAllRecords>false</viewAllRecords>
+    </objectPermissions>
+    <objectPermissions>
+        <allowCreate>true</allowCreate>
+        <allowDelete>false</allowDelete>
+        <allowEdit>false</allowEdit>
+        <allowRead>true</allowRead>
+        <modifyAllRecords>false</modifyAllRecords>
+        <object>FSC_HistorialDevolucionCredito__c</object>
+        <viewAllRecords>true</viewAllRecords>
     </objectPermissions>
     <objectPermissions>
         <allowCreate>false</allowCreate>
