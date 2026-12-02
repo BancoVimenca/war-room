@@ -1266,6 +1266,11 @@
                 <default>false</default>
                 <label>DELIVERY HERO</label>
             </value>
+                    <value>
+                <fullName>MUEBLES DEL ESTE</fullName>
+                <default>false</default>
+                <label>MUEBLES DEL ESTE</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
