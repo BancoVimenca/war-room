@@ -75,6 +75,14 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Readonly</behavior>
+                <field>FSC_MontoFacilidadesInstituciones__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>FSC_MontoARefinanciar__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
                 <field>FSC_SolicitudMedianteReferidor__c</field>
             </layoutItems>
             <layoutItems>
@@ -112,12 +120,16 @@
                 <field>FSC_Moneda__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Readonly</behavior>
+                <behavior>Edit</behavior>
                 <field>FSC_Monto__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Readonly</behavior>
                 <field>FSC_Monto_De_La_Cuota__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>FSC_MontoComite__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Readonly</behavior>
