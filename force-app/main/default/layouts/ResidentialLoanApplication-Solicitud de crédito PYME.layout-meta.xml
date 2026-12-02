@@ -331,8 +331,12 @@
                 <field>FSC_Moneda__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Readonly</behavior>
+                <behavior>Edit</behavior>
                 <field>FSC_Monto__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>FSC_DeudaConsolidadaBV__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Readonly</behavior>
