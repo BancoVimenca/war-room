@@ -195,7 +195,7 @@ public with sharing class FSC_CreditWorkspaceController {
 					isDirectActionable = true;
 				} else if (targetActorIds.contains(rla.FSC_UsuarioFormalizacion__c) && (sub == 'Gestionar firmas' || sub == 'Formalización')) {
 					isDirectActionable = true;
-				} else if (targetActorIds.contains(rla.FSC_UsuarioGestionPlanilla__c) && (sub == 'Recepción Docs Desembolso' || sub == 'Pendiente planilla de desembolso' || sub == 'Archivo y custodia')) {
+				} else if (targetActorIds.contains(rla.FSC_UsuarioGestionPlanilla__c) && (sub == 'Recepción Docs Desembolso' || sub == 'Pendiente planilla de desembolso')) {
 					isDirectActionable = true;
 				}
 			}
@@ -395,7 +395,7 @@ public with sharing class FSC_CreditWorkspaceController {
 					'OR (FSC_UsuarioComite__c IN :targetActorIds AND FSC_DebeRevisarComite__c = true) ' +
 					'OR (FSC_UsuarioPagaresYContratos__c IN :targetActorIds AND FSC_Subestado__c IN (\'Generación de pagarés y plantillas\', \'Generación de contrato\', \'Documentación para contratos\')) ' +
 					'OR (FSC_UsuarioFormalizacion__c IN :targetActorIds AND FSC_Subestado__c IN (\'Gestionar firmas\', \'Formalización\')) ' +
-					'OR (FSC_UsuarioGestionPlanilla__c IN :targetActorIds AND FSC_Subestado__c IN (\'Recepción Docs Desembolso\', \'Pendiente planilla de desembolso\', \'Archivo y custodia\'))' +
+					'OR (FSC_UsuarioGestionPlanilla__c IN :targetActorIds AND FSC_Subestado__c IN (\'Recepción Docs Desembolso\', \'Pendiente planilla de desembolso\'))' +
 				'))) ';
 			}
 		}
