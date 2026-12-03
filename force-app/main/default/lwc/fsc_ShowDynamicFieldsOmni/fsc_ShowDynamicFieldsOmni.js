@@ -45,6 +45,7 @@ export default class Fsc_ShowDynamicFieldsOmni extends OmniscriptBaseMixin(Light
 	set fieldToShow(value) {
 		this._fieldToShow = this.normalizeStringValue(value);
 		if (this.showSucursalUsuario) this.hydrateSucursalUsuarioFromOmni();
+		if (this.showGastosTramitacion && this.gastosTramitacionValue !== null) this.updateGastosTramitacionOmniJson();
 	}
 
 	get fieldToShow() {
