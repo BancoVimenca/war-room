@@ -345,41 +345,43 @@
             <name>CurrencyMontoDesembolsar</name>
             <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
             <propertySetConfig>{
-  "HTMLTemplateId" : "",
-  "accessibleInFutureSteps" : false,
-  "allowNegative" : false,
-  "conditionType" : "Hide if False",
-  "controlWidth" : 3,
-  "debounceValue" : 0,
-  "defaultValue" : null,
-  "disOnTplt" : false,
-  "displayCurrencyCode" : false,
-  "help" : false,
-  "helpText" : "",
-  "hide" : false,
-  "hideGroupSep" : false,
-  "inputWidth" : 12,
-  "label" : "MONTO A DESEMBOLSAR",
-  "mask" : null,
-  "max" : null,
-  "min" : null,
-  "placeholder" : "",
-  "readOnly" : false,
-  "repeat" : false,
-  "repeatClone" : false,
-  "repeatLimit" : null,
-  "required" : true,
-  "show" : {
-    "group" : {
-      "operator" : "AND",
-      "rules" : [ {
-        "condition" : "&lt;&gt;",
-        "data" : "TOTAL",
-        "field" : "FSC_TipoDesembolsoSolicitado__c"
-      } ]
+  "HTMLTemplateId": "",
+  "accessibleInFutureSteps": false,
+  "allowNegative": false,
+  "conditionType": "Hide if False",
+  "controlWidth": 3,
+  "debounceValue": 0,
+  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c%",
+  "disOnTplt": false,
+  "displayCurrencyCode": false,
+  "help": false,
+  "helpText": "",
+  "hide": false,
+  "hideGroupSep": false,
+  "inputWidth": 12,
+  "label": "MONTO A DESEMBOLSAR",
+  "mask": null,
+  "max": null,
+  "min": null,
+  "placeholder": "",
+  "readOnly": false,
+  "repeat": false,
+  "repeatClone": false,
+  "repeatLimit": null,
+  "required": true,
+  "show": {
+    "group": {
+      "operator": "AND",
+      "rules": [
+        {
+          "condition": "&lt;&gt;",
+          "data": "TOTAL",
+          "field": "FSC_TipoDesembolsoSolicitado__c"
+        }
+      ]
     }
   },
-  "showInputWidth" : false
+  "showInputWidth": false
 }</propertySetConfig>
             <sequenceNumber>24.0</sequenceNumber>
             <type>Currency</type>
@@ -2745,7 +2747,8 @@
   "controlWidth": 12,
   "elementValueMap": {
     "SetValuesGastosTramitacion": "=IF((%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115) &lt; 1000, 1000, %IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115)",
-    "PasoSolicitud:FSC_GastosTramitacion__c": "=IF((%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115) &lt; 1000, 1000, %IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115)"
+    "PasoSolicitud:FSC_GastosTramitacion__c": "=IF((%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115) &lt; 1000, 1000, %IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115)",
+    "PasoSolicitud:CurrencyMontoDesembolsar": "%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c%"
   },
   "label": "SVHelper",
   "message": {},
