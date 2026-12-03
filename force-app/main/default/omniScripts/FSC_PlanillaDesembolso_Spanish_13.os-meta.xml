@@ -1,0 +1,2771 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<OmniScript xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Dev: FR. HU/BUG: BV-1005. Description: Se ajustan campos. Version Cloning: 12</description>
+    <elementTypeComponentMapping>{"ElementTypeToHTMLTemplateList":[]}</elementTypeComponentMapping>
+    <isActive>true</isActive>
+    <isIntegrationProcedure>false</isIntegrationProcedure>
+    <isManagedUsingStdDesigner>true</isManagedUsingStdDesigner>
+    <isMetadataCacheDisabled>false</isMetadataCacheDisabled>
+    <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+    <isTestProcedure>false</isTestProcedure>
+    <isWebCompEnabled>true</isWebCompEnabled>
+    <language>Spanish</language>
+    <name>FSC_PlanillaDesembolso</name>
+    <omniProcessElements>
+        <isActive>true</isActive>
+        <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+        <level>0.0</level>
+        <name>IP_CrearDocumentoDesembolso</name>
+        <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+        <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "businessCategory" : "",
+  "businessEvent" : "",
+  "controlWidth" : 12,
+  "enableActionMessage" : false,
+  "enableDefaultAbort" : false,
+  "errorMessage" : {
+    "custom" : [ ],
+    "default" : null
+  },
+  "extraPayload" : { },
+  "failureAbortLabel" : "Abort",
+  "failureAbortMessage" : "Are you sure?",
+  "failureGoBackLabel" : "Go Back",
+  "failureNextLabel" : "Continue",
+  "inProgressMessage" : "In Progress",
+  "integrationProcedureKey" : "FSC_CrearDocumentoDesembolso",
+  "label" : "IP_CrearDocumentoDesembolso",
+  "message" : { },
+  "postMessage" : "Done",
+  "postTransformBundle" : "",
+  "preTransformBundle" : "",
+  "pubsub" : false,
+  "redirectNextLabel" : "Next",
+  "redirectNextWidth" : 3,
+  "redirectPageName" : "",
+  "redirectPreviousLabel" : "Previous",
+  "redirectPreviousWidth" : 3,
+  "redirectTemplateUrl" : "vlcAcknowledge.html",
+  "remoteOptions" : {
+    "chainable" : false,
+    "postTransformBundle" : "",
+    "preTransformBundle" : "",
+    "useFuture" : false
+  },
+  "remoteTimeout" : 30000,
+  "responseJSONNode" : "IP_CrearDocumentoDesembolso",
+  "responseJSONPath" : "",
+  "sendJSONNode" : "ResidentialLoanApplication",
+  "sendJSONPath" : "PasoSolicitud",
+  "sendOnlyExtraPayload" : false,
+  "show" : null,
+  "showPersistentComponent" : [ true, false ],
+  "ssm" : false,
+  "svgIcon" : "",
+  "svgSprite" : "",
+  "useContinuation" : false,
+  "validationRequired" : "Step",
+  "wpm" : false
+}</propertySetConfig>
+        <sequenceNumber>7.0</sequenceNumber>
+        <type>Integration Procedure Action</type>
+    </omniProcessElements>
+    <omniProcessElements>
+        <isActive>true</isActive>
+        <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+        <level>0.0</level>
+        <name>IP_ObtenerDatosRLA</name>
+        <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+        <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "businessCategory" : "",
+  "businessEvent" : "",
+  "controlWidth" : 12,
+  "enableActionMessage" : false,
+  "enableDefaultAbort" : false,
+  "errorMessage" : {
+    "custom" : [ ],
+    "default" : null
+  },
+  "extraPayload" : {
+    "ContextId" : "%ContextId%"
+  },
+  "failureAbortLabel" : "Abort",
+  "failureAbortMessage" : "Are you sure?",
+  "failureGoBackLabel" : "Go Back",
+  "failureNextLabel" : "Continue",
+  "inProgressMessage" : "In Progress",
+  "integrationProcedureKey" : "FSC_ObtenerDatosRLA",
+  "label" : "IP_ObtenerDatosRLA",
+  "message" : { },
+  "postMessage" : "Done",
+  "postTransformBundle" : "",
+  "preTransformBundle" : "",
+  "pubsub" : false,
+  "redirectNextLabel" : "Next",
+  "redirectNextWidth" : 3,
+  "redirectPageName" : "",
+  "redirectPreviousLabel" : "Previous",
+  "redirectPreviousWidth" : 3,
+  "redirectTemplateUrl" : "vlcAcknowledge.html",
+  "remoteOptions" : {
+    "chainable" : false,
+    "postTransformBundle" : "",
+    "preTransformBundle" : "",
+    "useFuture" : false
+  },
+  "remoteTimeout" : 30000,
+  "responseJSONNode" : "IP_ObtenerDatosRLA",
+  "responseJSONPath" : "",
+  "sendJSONNode" : "",
+  "sendJSONPath" : "",
+  "sendOnlyExtraPayload" : true,
+  "show" : null,
+  "showPersistentComponent" : [ true, false ],
+  "ssm" : false,
+  "svgIcon" : "",
+  "svgSprite" : "",
+  "useContinuation" : false,
+  "validationRequired" : "Step",
+  "wpm" : false
+}</propertySetConfig>
+        <sequenceNumber>0.0</sequenceNumber>
+        <type>Integration Procedure Action</type>
+    </omniProcessElements>
+    <omniProcessElements>
+        <isActive>true</isActive>
+        <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+        <level>0.0</level>
+        <name>IP_ObtenerDatosUser</name>
+        <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+        <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "businessCategory" : "",
+  "businessEvent" : "",
+  "controlWidth" : 12,
+  "enableActionMessage" : false,
+  "enableDefaultAbort" : false,
+  "errorMessage" : {
+    "custom" : [ ],
+    "default" : null
+  },
+  "extraPayload" : { },
+  "failureAbortLabel" : "Abort",
+  "failureAbortMessage" : "Are you sure?",
+  "failureGoBackLabel" : "Go Back",
+  "failureNextLabel" : "Continue",
+  "inProgressMessage" : "In Progress",
+  "integrationProcedureKey" : "FSC_ObtenerDatosUser",
+  "label" : "IP_ObtenerDatosUser",
+  "message" : { },
+  "postMessage" : "Done",
+  "postTransformBundle" : "",
+  "preTransformBundle" : "",
+  "pubsub" : false,
+  "redirectNextLabel" : "Next",
+  "redirectNextWidth" : 3,
+  "redirectPageName" : "",
+  "redirectPreviousLabel" : "Previous",
+  "redirectPreviousWidth" : 3,
+  "redirectTemplateUrl" : "vlcAcknowledge.html",
+  "remoteOptions" : {
+    "chainable" : false,
+    "postTransformBundle" : "",
+    "preTransformBundle" : "",
+    "useFuture" : false
+  },
+  "remoteTimeout" : 30000,
+  "responseJSONNode" : "IP_ObtenerDatosUser",
+  "responseJSONPath" : "",
+  "sendJSONNode" : "",
+  "sendJSONPath" : "",
+  "sendOnlyExtraPayload" : true,
+  "show" : null,
+  "showPersistentComponent" : [ true, false ],
+  "ssm" : false,
+  "svgIcon" : "",
+  "svgSprite" : "",
+  "useContinuation" : false,
+  "validationRequired" : "Step",
+  "wpm" : false
+}</propertySetConfig>
+        <sequenceNumber>1.0</sequenceNumber>
+        <type>Integration Procedure Action</type>
+    </omniProcessElements>
+    <omniProcessElements>
+        <isActive>true</isActive>
+        <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+        <level>0.0</level>
+        <name>NAToRLA</name>
+        <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+        <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "businessCategory" : "",
+  "businessEvent" : "",
+  "controlWidth" : 2,
+  "iconName" : "",
+  "iconPosition" : "left",
+  "iconVariant" : "",
+  "label" : "NAToRLA",
+  "loginAction" : "login",
+  "message" : { },
+  "objectAction" : "home",
+  "pubsub" : false,
+  "recordAction" : "view",
+  "replace" : false,
+  "show" : null,
+  "ssm" : false,
+  "targetFilter" : "Recent",
+  "targetId" : "%ContextId%",
+  "targetLWCLayout" : "lightning",
+  "targetName" : "ResidentialLoanApplication",
+  "targetType" : "Record",
+  "validationRequired" : "Submit",
+  "variant" : "brand",
+  "wpm" : false
+}</propertySetConfig>
+        <sequenceNumber>10.0</sequenceNumber>
+        <type>Navigate Action</type>
+    </omniProcessElements>
+    <omniProcessElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>Block1</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "ariaLevel" : 3,
+  "collapse" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 6,
+  "hide" : false,
+  "label" : "",
+  "repeat" : false,
+  "repeatClone" : false,
+  "repeatLimit" : null,
+  "show" : null
+}</propertySetConfig>
+            <sequenceNumber>38.0</sequenceNumber>
+            <type>Block</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>Block2</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "ariaLevel" : 3,
+  "collapse" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 9,
+  "hide" : false,
+  "label" : "",
+  "repeat" : false,
+  "repeatClone" : false
+}</propertySetConfig>
+            <sequenceNumber>30.0</sequenceNumber>
+            <type>Block</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>BlockEmpy1</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "ariaLevel" : 3,
+  "collapse" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 3,
+  "hide" : false,
+  "label" : "",
+  "repeat" : false,
+  "repeatClone" : false,
+  "repeatLimit" : null,
+  "show" : null
+}</propertySetConfig>
+            <sequenceNumber>26.0</sequenceNumber>
+            <type>Block</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>BlockEmpy2</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "ariaLevel" : 3,
+  "collapse" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 9,
+  "hide" : false,
+  "label" : "",
+  "repeat" : false,
+  "repeatClone" : false
+}</propertySetConfig>
+            <sequenceNumber>32.0</sequenceNumber>
+            <type>Block</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>BlockEmpy3</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "ariaLevel" : 3,
+  "collapse" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 9,
+  "hide" : false,
+  "label" : "",
+  "repeat" : false,
+  "repeatClone" : false
+}</propertySetConfig>
+            <sequenceNumber>34.0</sequenceNumber>
+            <type>Block</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>CurrencyMontoDesembolsar</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "allowNegative" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 3,
+  "debounceValue" : 0,
+  "defaultValue" : null,
+  "disOnTplt" : false,
+  "displayCurrencyCode" : false,
+  "help" : false,
+  "helpText" : "",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "MONTO A DESEMBOLSAR",
+  "mask" : null,
+  "max" : null,
+  "min" : null,
+  "placeholder" : "",
+  "readOnly" : false,
+  "repeat" : false,
+  "repeatClone" : false,
+  "repeatLimit" : null,
+  "required" : true,
+  "show" : {
+    "group" : {
+      "operator" : "AND",
+      "rules" : [ {
+        "condition" : "&lt;&gt;",
+        "data" : "TOTAL",
+        "field" : "FSC_TipoDesembolsoSolicitado__c"
+      } ]
+    }
+  },
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>24.0</sequenceNumber>
+            <type>Currency</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>fechaVencimientoContrato</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "hide" : false,
+  "controlWidth" : 3,
+  "conditionType" : "Hide if False",
+  "lwcName" : "fsc_omniDateWithMinDate",
+  "label" : "FECHA VENCIMIENTO DEL CONTRATO",
+  "bStandalone" : false,
+  "customAttributes" : [ {
+    "name" : "fieldApiName",
+    "source" : "FSC_FechaVencimientoContrato__c"
+  }, {
+    "name" : "label",
+    "source" : "FECHA VENCIMIENTO DEL CONTRATO"
+  }, {
+    "name" : "required",
+    "source" : "false"
+  }, {
+    "name" : "createdDate",
+    "source" : "%IP_ObtenerDatosRLA:RLA|1:CreatedDate%"
+  } ]
+}</propertySetConfig>
+            <sequenceNumber>65.0</sequenceNumber>
+            <type>Custom Lightning Web Component</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>Formula2</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 2,
+  "dateFormat" : "MM-dd-yyyy",
+  "disOnTplt" : false,
+  "expression" : "CONCATENATE(%IP_ObtenerDatosRLA:RLA|1:FSC_TasaInteresAprobada__c%,'%')",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "TASA DE INTERES",
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>45.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FormulaCedula</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 3,
+  "dateFormat" : "MM-dd-yyyy",
+  "disOnTplt" : false,
+  "expression" : "%IP_ObtenerDatosRLA:RLA|1:Account:ACC_NumIdentificacion__c%",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "CEDULA / RNC NO.",
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>10.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FormulaFecha</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 6,
+  "dataType" : "Date",
+  "dateFormat" : "dd-MM-yyyy",
+  "disOnTplt" : false,
+  "expression" : "NOW(\"dd-MM-yyyy' 'HH:mm\")",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "FECHA",
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>4.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FormulaMontoAprobado</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 3,
+  "dataType" : "Currency",
+  "dateFormat" : "MM-dd-yyyy",
+  "disOnTplt" : false,
+  "expression" : "%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c%",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "MONTO APROBADO",
+  "show" : null,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>13.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FormulaMontoDesembolsar</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 3,
+  "dataType" : "Currency",
+  "dateFormat" : "MM-dd-yyyy",
+  "disOnTplt" : false,
+  "expression" : "%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c%",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "MONTO A DESEMBOLSAR",
+  "mask" : null,
+  "show" : {
+    "group" : {
+      "operator" : "AND",
+      "rules" : [ {
+        "condition" : "=",
+        "data" : "TOTAL",
+        "field" : "FSC_TipoDesembolsoSolicitado__c"
+      } ]
+    }
+  },
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>25.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FormulaNombreCliente</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 3,
+  "dataType" : null,
+  "dateFormat" : "MM-dd-yyyy",
+  "disOnTplt" : false,
+  "expression" : "%IP_ObtenerDatosRLA:RLA|1:Account:Name%",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "NOMBRE DEL(LOS) CLIENTE(S)",
+  "mask" : null,
+  "show" : null,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>8.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FormulaOficialActuante</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 6,
+  "dataType" : "Text",
+  "dateFormat" : "MM-dd-yyyy",
+  "disOnTplt" : false,
+  "expression" : "%IP_ObtenerDatosUser:User|1:Name%",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "OFICIAL ACTUANTE",
+  "show" : null,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>7.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FormulaSeguroDeVida</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 2,
+  "dataType" : "Number",
+  "dateFormat" : "MM-dd-yyyy",
+  "disOnTplt" : false,
+  "expression" : "%FSC_MontoDesembolsar__c% * 0.00059",
+  "hide" : true,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "Formula Seguro De Vida",
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>17.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_AyuntamientoRegistroCivil__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "allowNegative" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 6,
+  "debounceValue" : 0,
+  "disOnTplt" : false,
+  "displayCurrencyCode" : false,
+  "help" : false,
+  "helpText" : "",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "AYUNTAMIENTO / REGISTRO CIVIL",
+  "placeholder" : "",
+  "readOnly" : false,
+  "repeat" : false,
+  "repeatClone" : false,
+  "required" : false,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>69.0</sequenceNumber>
+            <type>Currency</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_clasificacionSib__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 4,
+  "debounceValue" : 0,
+  "disOnTplt" : false,
+  "help" : false,
+  "helpText" : "",
+  "hide" : false,
+  "inputWidth" : 12,
+  "label" : "CLASIFICACION SIB",
+  "mask" : "",
+  "maxLength" : 255,
+  "minLength" : 0,
+  "pattern" : "",
+  "placeholder" : "",
+  "ptrnErrText" : "",
+  "readOnly" : false,
+  "repeat" : false,
+  "repeatClone" : false,
+  "required" : true,
+  "showInputWidth" : false,
+  "defaultValue" : "%IP_ObtenerDatosRLA:SolicitantePrincipal:FSC_ClasificacionSIB__c%"
+}</propertySetConfig>
+            <sequenceNumber>14.0</sequenceNumber>
+            <type>Text</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_CodigoAprobacion__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId": "",
+  "accessibleInFutureSteps": false,
+  "conditionType": "Hide if False",
+  "controlWidth": 4,
+  "controllingField": {
+    "element": "",
+    "source": "",
+    "type": ""
+  },
+  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_CodigoAprobacion__c%",
+  "disOnTplt": false,
+  "help": false,
+  "helpText": "",
+  "hide": false,
+  "inputWidth": 12,
+  "label": "CODIGO DE APROBACION",
+  "optionSource": {
+    "source": "FSC_ObtenerOpcionesPicklist.codigoAprobacion",
+    "type": "Custom"
+  },
+  "options": [],
+  "readOnly": false,
+  "repeat": false,
+  "repeatClone": false,
+  "repeatLimit": null,
+  "required": true,
+  "show": null,
+  "showInputWidth": false
+}</propertySetConfig>
+            <sequenceNumber>15.0</sequenceNumber>
+            <type>Select</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_ComisionAdminSeguroMonto__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId": "",
+  "accessibleInFutureSteps": false,
+  "allowNegative": false,
+  "conditionType": "Hide if False",
+  "controlWidth": 3,
+  "debounceValue": 0,
+  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_ComisionAdminSeguroMonto__c%",
+  "disOnTplt": false,
+  "displayCurrencyCode": false,
+  "help": false,
+  "helpText": "",
+  "hide": false,
+  "hideGroupSep": false,
+  "inputWidth": 12,
+  "label": "COMISION ADMINISTRACION DE SEGURO",
+  "mask": null,
+  "max": null,
+  "min": null,
+  "placeholder": "",
+  "readOnly": false,
+  "repeat": false,
+  "repeatClone": false,
+  "repeatLimit": null,
+  "required": true,
+  "show": null,
+  "showInputWidth": false
+}</propertySetConfig>
+            <sequenceNumber>31.0</sequenceNumber>
+            <type>Currency</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_ComisionEndosoPoliza__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "allowNegative" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 6,
+  "debounceValue" : 0,
+  "disOnTplt" : false,
+  "displayCurrencyCode" : false,
+  "help" : false,
+  "helpText" : "",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "COMISION POR ENDOSO POLIZA",
+  "placeholder" : "",
+  "readOnly" : false,
+  "repeat" : false,
+  "repeatClone" : false,
+  "required" : false,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>58.0</sequenceNumber>
+            <type>Currency</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_ConfeccionCheque__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "allowNegative" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 6,
+  "debounceValue" : 0,
+  "disOnTplt" : false,
+  "displayCurrencyCode" : false,
+  "help" : false,
+  "helpText" : "",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "CONFECCION CHEQUE IMP. (0.15%)",
+  "placeholder" : "",
+  "readOnly" : false,
+  "repeat" : false,
+  "repeatClone" : false,
+  "required" : false,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>73.0</sequenceNumber>
+            <type>Currency</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_Desembolso_Realizado__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 12,
+  "dataType" : "Boolean",
+  "dateFormat" : "dd-MM-yyyy",
+  "disOnTplt" : false,
+  "expression" : "'TRUE'",
+  "hide" : true,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "FSC_Desembolso_Realizado__c ResidentialLoanApplication",
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>5.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_DesembolsoNeto__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 6,
+  "dataType" : "Currency",
+  "dateFormat" : "MM-dd-yyyy",
+  "disOnTplt" : false,
+  "expression" : "IF(\n    %FSC_TotalDescuentos__c% &gt; 0, \n    %FSC_MontoDesembolsar__c% - %FSC_TotalDescuentos__c%, \n    %FSC_MontoDesembolsar__c%\n)",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "DESEMBOLSO NETO",
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>77.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_DiaRevisionTasa__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 2,
+  "debounceValue" : 0,
+  "defaultValue" : "%IP_ObtenerDatosRLA:RLA|1:FSC_DiaRevisionTasa__c%",
+  "disOnTplt" : false,
+  "help" : false,
+  "helpText" : "",
+  "hide" : false,
+  "inputWidth" : 12,
+  "label" : "DÍA REVISIÓN TASA",
+  "mask" : null,
+  "pattern" : "",
+  "placeholder" : "",
+  "ptrnErrText" : "",
+  "readOnly" : true,
+  "repeat" : false,
+  "repeatClone" : false,
+  "repeatLimit" : null,
+  "required" : false,
+  "show" : null,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>50.0</sequenceNumber>
+            <type>Number</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_FechaAprobacion__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 3,
+  "dataType" : "Date",
+  "dateFormat" : "dd-MM-yyyy",
+  "disOnTplt" : false,
+  "expression" : "%IP_ObtenerDatosRLA:RLA|1:FSC_FechaYHoraAprobacionComite__c%",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "FECHA APROBACION",
+  "mask" : null,
+  "show" : null,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>11.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_FechaRevisionInteres__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 2,
+  "dataType" : "Date",
+  "dateFormat" : "dd-MM-yyyy",
+  "disOnTplt" : false,
+  "expression" : "MOMENT(TODAY()).add(%FSC_PeriodoTasa__c%, 'months')",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "FECHA REVISIÓN INTERÉS",
+  "mask" : null,
+  "show" : null,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>51.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_FechaVencimiento__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 2,
+  "dataType" : "Date",
+  "dateFormat" : "dd-MM-yyyy",
+  "disOnTplt" : false,
+  "expression" : "MOMENT(TODAY()).add(60, 'days')",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "FECHA VENCIMIENTO",
+  "mask" : null,
+  "show" : null,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>55.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_FormaDesembolso__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 7,
+  "debounceValue" : 0,
+  "defaultValue" : "%IP_ObtenerDatosRLA:RLA|1:FSC_FormaDeDesembolso__c%",
+  "disOnTplt" : false,
+  "help" : false,
+  "helpText" : "",
+  "hide" : false,
+  "inputWidth" : 12,
+  "label" : "FORMA DE DESEMBOLSO",
+  "maxLength" : "5000",
+  "minLength" : "0",
+  "pattern" : "",
+  "placeholder" : "",
+  "ptrnErrText" : "",
+  "readOnly" : false,
+  "repeat" : false,
+  "repeatClone" : false,
+  "repeatLimit" : null,
+  "required" : true,
+  "show" : null,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>23.0</sequenceNumber>
+            <type>Text Area</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_FormaPago__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "controlWidth" : 12,
+  "label" : "ESQUEMA DE AMORTIZACION",
+  "showInputWidth" : false,
+  "inputWidth" : 12,
+  "expression" : "IF(%IP_ObtenerDatosRLA:RLA|1:RecordType:DeveloperName% == 'FSC_Solicitud_Credito_Hipotecario', %FSC_FormaPago__c2%, %FSC_FormaPago__c1%)",
+  "hide" : true,
+  "show" : null,
+  "mask" : null,
+  "dataType" : "Text",
+  "hideGroupSep" : false,
+  "dateFormat" : "MM-dd-yyyy",
+  "HTMLTemplateId" : "",
+  "disOnTplt" : false
+}</propertySetConfig>
+            <sequenceNumber>81.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_FormaPago__c1</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId": "",
+  "accessibleInFutureSteps": false,
+  "conditionType": "Hide if False",
+  "controlWidth": 6,
+  "controllingField": {
+    "element": "",
+    "source": "",
+    "type": ""
+  },
+  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_FormaPago__c%",
+  "disOnTplt": false,
+  "help": false,
+  "helpText": "",
+  "hide": false,
+  "inputWidth": 12,
+  "label": "ESQUEMA DE AMORTIZACION",
+  "optionSource": {
+    "source": "",
+    "type": ""
+  },
+  "options": [
+    {
+      "autoAdv": null,
+      "name": "Cuotas mensuales, iguales y consecutivas, contentivas de capital e intereses cada una",
+      "value": "Cuotas mensuales, iguales y consecutivas, contentivas de capital e intereses cada una"
+    },
+    {
+      "autoAdv": null,
+      "name": "Intereses mensuales sobre saldos insolutos de capital (Capital a vencimiento)",
+      "value": "Intereses mensuales sobre saldos insolutos de capital (Capital a vencimiento)"
+    }
+  ],
+  "readOnly": false,
+  "repeat": false,
+  "repeatClone": false,
+  "repeatLimit": null,
+  "required": true,
+  "show": {
+    "group": {
+      "operator": "AND",
+      "rules": [
+        {
+          "data": "FSC_Solicitud_Credito_Hipotecario",
+          "condition": "&lt;&gt;",
+          "field": "IP_ObtenerDatosRLA:RLA|1:RecordType:DeveloperName"
+        }
+      ]
+    }
+  },
+  "showInputWidth": false
+}</propertySetConfig>
+            <sequenceNumber>40.0</sequenceNumber>
+            <type>Select</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_FormaPago__c2</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "accessibleInFutureSteps" : false,
+  "optionSource" : {
+    "source" : "",
+    "type" : ""
+  },
+  "helpText" : "",
+  "controlWidth" : 6,
+  "repeatClone" : false,
+  "controllingField" : {
+    "element" : "",
+    "source" : "",
+    "type" : ""
+  },
+  "readOnly" : true,
+  "label" : "ESQUEMA DE AMORTIZACION",
+  "showInputWidth" : false,
+  "inputWidth" : 12,
+  "required" : true,
+  "help" : false,
+  "hide" : false,
+  "repeat" : false,
+  "options" : [ {
+    "name" : "Cuotas mensuales, iguales y consecutivas, contentivas de capital e intereses cada una",
+    "value" : "Cuotas mensuales, iguales y consecutivas, contentivas de capital e intereses cada una",
+    "autoAdv" : null
+  } ],
+  "disOnTplt" : false,
+  "conditionType" : "Hide if False",
+  "HTMLTemplateId" : "",
+  "defaultValue" : "Cuotas mensuales, iguales y consecutivas, contentivas de capital e intereses cada una",
+  "show" : {
+    "group" : {
+      "operator" : "AND",
+      "rules" : [ {
+        "data" : "FSC_Solicitud_Credito_Hipotecario",
+        "condition" : "=",
+        "field" : "IP_ObtenerDatosRLA:RLA|1:RecordType:DeveloperName"
+      } ]
+    }
+  }
+}</propertySetConfig>
+            <sequenceNumber>41.0</sequenceNumber>
+            <type>Select</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_HonorariosLegalizacion__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "allowNegative" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 6,
+  "debounceValue" : 0,
+  "disOnTplt" : false,
+  "displayCurrencyCode" : false,
+  "help" : false,
+  "helpText" : "",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "HONORARIOS LEGALIZACION CONTRATOS / PAGARE NOTARIAL",
+  "placeholder" : "",
+  "readOnly" : false,
+  "repeat" : false,
+  "repeatClone" : false,
+  "required" : false,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>61.0</sequenceNumber>
+            <type>Currency</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_InscripcionHipoteca__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "allowNegative" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 4,
+  "debounceValue" : 0,
+  "disOnTplt" : false,
+  "displayCurrencyCode" : false,
+  "help" : false,
+  "helpText" : "",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "2% INSCRIPCION DE HIPOTECA",
+  "placeholder" : "",
+  "readOnly" : false,
+  "repeat" : false,
+  "repeatClone" : false,
+  "required" : false,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>56.0</sequenceNumber>
+            <type>Currency</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_LineaCreditoNumero__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 3,
+  "debounceValue" : 0,
+  "defaultValue" : null,
+  "disOnTplt" : false,
+  "help" : false,
+  "helpText" : "",
+  "hide" : false,
+  "inputWidth" : 12,
+  "label" : "LINEA CREDITO NO.",
+  "mask" : null,
+  "pattern" : "",
+  "placeholder" : "",
+  "ptrnErrText" : "",
+  "readOnly" : false,
+  "repeat" : false,
+  "repeatClone" : false,
+  "repeatLimit" : null,
+  "required" : false,
+  "show" : null,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>66.0</sequenceNumber>
+            <type>Number</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_LineaFinanciera__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId": "",
+  "accessibleInFutureSteps": false,
+  "conditionType": "Hide if False",
+  "controlWidth": 3,
+  "controllingField": {
+    "element": "",
+    "source": "",
+    "type": ""
+  },
+  "disOnTplt": false,
+  "help": false,
+  "helpText": "",
+  "hide": false,
+  "inputWidth": 12,
+  "label": "LINEA FINANCIERA",
+  "optionSource": {
+    "source": "FSC_Solicitud_Desembolso_Prestamo__mdt.FSC_LIinea_Financiera__c",
+    "type": "SObject"
+  },
+  "options": [],
+  "readOnly": false,
+  "repeat": false,
+  "repeatClone": false,
+  "required": true,
+  "showInputWidth": false,
+  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_lineaFinanciera__c%"
+}</propertySetConfig>
+            <sequenceNumber>18.0</sequenceNumber>
+            <type>Select</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_MontoDesembolsar__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 2,
+  "dataType" : "Number",
+  "dateFormat" : "MM-dd-yyyy",
+  "disOnTplt" : false,
+  "expression" : "IF(\n    %FSC_TipoDesembolsoSolicitado__c% == 'TOTAL', \n    %FormulaMontoAprobado%, \n    %CurrencyMontoDesembolsar%\n)",
+  "hide" : true,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "MONTO A DESEMBOLSAR",
+  "show" : null,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>16.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_MontoTotalCuotaMensual__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 3,
+  "dataType" : "Currency",
+  "dateFormat" : "MM-dd-yyyy",
+  "disOnTplt" : false,
+  "expression" : "SUM(%PasoSolicitud:FSC_MontoCuotaRegular__c%, %PasoSolicitud:FSC_SeguroVidaMonto__c%, %PasoSolicitud:FSC_ComisionAdminSeguroMonto__c%, %PasoSolicitud:FSC_SeguroPropiedadMonto__c%)",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "MONTO TOTAL CUOTA MENSUAL",
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>35.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_Mora__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 2,
+  "debounceValue" : 0,
+  "defaultValue" : null,
+  "disOnTplt" : false,
+  "help" : false,
+  "helpText" : "",
+  "hide" : false,
+  "inputWidth" : 12,
+  "label" : "MORA",
+  "mask" : "",
+  "pattern" : "",
+  "placeholder" : "",
+  "ptrnErrText" : "",
+  "readOnly" : false,
+  "repeat" : false,
+  "repeatClone" : false,
+  "repeatLimit" : null,
+  "required" : true,
+  "show" : null,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>54.0</sequenceNumber>
+            <type>Number</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_NumeroCliente__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 3,
+  "dateFormat" : "MM-dd-yyyy",
+  "disOnTplt" : false,
+  "expression" : "%IP_ObtenerDatosRLA:RLA|1:Account:ACC_CIF__c%",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "NUMERO DE CLIENTE",
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>9.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_NumeroPolizaSeguroDeVida__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 2,
+  "debounceValue" : 0,
+  "defaultValue" : "30-91-5093",
+  "disOnTplt" : false,
+  "help" : false,
+  "helpText" : "",
+  "hide" : false,
+  "inputWidth" : 12,
+  "label" : "NO. POLIZA SEGURO DE VIDA",
+  "mask" : "",
+  "maxLength" : "15",
+  "minLength" : 0,
+  "pattern" : "",
+  "placeholder" : "",
+  "ptrnErrText" : "",
+  "readOnly" : false,
+  "repeat" : false,
+  "repeatClone" : false,
+  "repeatLimit" : null,
+  "required" : false,
+  "show" : null,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>28.0</sequenceNumber>
+            <type>Text</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_Observaciones__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 12,
+  "debounceValue" : 0,
+  "defaultValue" : null,
+  "disOnTplt" : false,
+  "help" : false,
+  "helpText" : "",
+  "hide" : false,
+  "inputWidth" : 12,
+  "label" : "OBSERVACIONES Y ESPECIFICACIONES:",
+  "maxLength" : 255,
+  "minLength" : 0,
+  "pattern" : "",
+  "placeholder" : "",
+  "ptrnErrText" : "",
+  "readOnly" : false,
+  "repeat" : false,
+  "repeatClone" : false,
+  "repeatLimit" : null,
+  "required" : false,
+  "show" : null,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>80.0</sequenceNumber>
+            <type>Text Area</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_OtrosGastosLegales__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "allowNegative" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 6,
+  "debounceValue" : 0,
+  "disOnTplt" : false,
+  "displayCurrencyCode" : false,
+  "help" : false,
+  "helpText" : "",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "OTROS GASTOS LEGALES (INGRESOS)",
+  "placeholder" : "",
+  "readOnly" : false,
+  "repeat" : false,
+  "repeatClone" : false,
+  "required" : false,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>70.0</sequenceNumber>
+            <type>Currency</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_PeriodoTasa__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 2,
+  "debounceValue" : 0,
+  "defaultValue" : "%IP_ObtenerDatosRLA:RLA|1:FSC_PeriodoTasa__c%",
+  "disOnTplt" : false,
+  "help" : false,
+  "helpText" : "",
+  "hide" : false,
+  "inputWidth" : 12,
+  "label" : "PERÍODO TASA (MESES)",
+  "mask" : null,
+  "pattern" : "",
+  "placeholder" : "Indicar meses",
+  "ptrnErrText" : "",
+  "readOnly" : false,
+  "repeat" : false,
+  "repeatClone" : false,
+  "repeatLimit" : null,
+  "required" : true,
+  "show" : null,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>49.0</sequenceNumber>
+            <type>Number</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_PlazoMeses__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 2,
+  "dataType" : null,
+  "dateFormat" : "MM-dd-yyyy",
+  "disOnTplt" : false,
+  "expression" : "%IP_ObtenerDatosRLA:RLA|1:FSC_PlazoMesesAprobado__c%",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "PLAZO (MESES)",
+  "mask" : null,
+  "show" : null,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>43.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_productoBanco__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId": "",
+  "accessibleInFutureSteps": false,
+  "conditionType": "Hide if False",
+  "controlWidth": 3,
+  "controllingField": {
+    "element": "",
+    "source": "",
+    "type": ""
+  },
+  "disOnTplt": false,
+  "help": false,
+  "helpText": "",
+  "hide": false,
+  "inputWidth": 12,
+  "label": "PRODUCTO BANCO",
+  "optionSource": {
+    "source": "FSC_Solicitud_Desembolso_Prestamo__mdt.FSC_ProductoBanco__c",
+    "type": "SObject"
+  },
+  "options": [],
+  "readOnly": false,
+  "repeat": false,
+  "repeatClone": false,
+  "required": true,
+  "showInputWidth": false,
+  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_productoBanco__c%"
+}</propertySetConfig>
+            <sequenceNumber>20.0</sequenceNumber>
+            <type>Select</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_SeguroPropiedadMonto__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId": "",
+  "accessibleInFutureSteps": false,
+  "allowNegative": false,
+  "conditionType": "Hide if False",
+  "controlWidth": 3,
+  "debounceValue": 0,
+  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_SeguroPropiedadMonto__c%",
+  "disOnTplt": false,
+  "displayCurrencyCode": false,
+  "help": false,
+  "helpText": "",
+  "hide": false,
+  "hideGroupSep": false,
+  "inputWidth": 12,
+  "label": "SEGURO DE PROPIEDAD (SI APLICA)",
+  "mask": null,
+  "max": null,
+  "min": null,
+  "placeholder": "",
+  "readOnly": false,
+  "repeat": false,
+  "repeatClone": false,
+  "repeatLimit": null,
+  "required": false,
+  "show": null,
+  "showInputWidth": false
+}</propertySetConfig>
+            <sequenceNumber>33.0</sequenceNumber>
+            <type>Currency</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_SubAplicacion__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId": "",
+  "accessibleInFutureSteps": false,
+  "conditionType": "Hide if False",
+  "controlWidth": 3,
+  "controllingField": {
+    "element": "",
+    "source": "",
+    "type": ""
+  },
+  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_subAplicacion__c%",
+  "disOnTplt": false,
+  "help": false,
+  "helpText": "",
+  "hide": false,
+  "inputWidth": 12,
+  "label": "SUB - APLICACION",
+  "optionSource": {
+    "source": "FSC_Solicitud_Desembolso_Prestamo__mdt.FSC_Sub_Aplicacion__c",
+    "type": "SObject"
+  },
+  "options": [],
+  "readOnly": false,
+  "repeat": false,
+  "repeatClone": false,
+  "repeatLimit": null,
+  "required": true,
+  "show": null,
+  "showInputWidth": false
+}</propertySetConfig>
+            <sequenceNumber>19.0</sequenceNumber>
+            <type>Select</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_Subestado__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 12,
+  "dataType" : "Text",
+  "dateFormat" : "dd-MM-yyyy",
+  "disOnTplt" : false,
+  "expression" : "'Creación de crédito'",
+  "hide" : true,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "FSC_Subestado__c ResidentialLoanApplication",
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>3.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_TasaFijaPorMeses__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId": "",
+  "accessibleInFutureSteps": false,
+  "conditionType": "Hide if False",
+  "controlWidth": 2,
+  "debounceValue": 0,
+  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_TasaFijaPorMeses__c%",
+  "disOnTplt": false,
+  "help": false,
+  "helpText": "",
+  "hide": false,
+  "inputWidth": 12,
+  "label": "TASA FIJA POR",
+  "mask": null,
+  "pattern": "",
+  "placeholder": "Indicar meses",
+  "ptrnErrText": "",
+  "readOnly": false,
+  "repeat": false,
+  "repeatClone": false,
+  "repeatLimit": null,
+  "required": true,
+  "show": null,
+  "showInputWidth": false
+}</propertySetConfig>
+            <sequenceNumber>46.0</sequenceNumber>
+            <type>Number</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_TasaInteresAprobada__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 2,
+  "dateFormat" : "MM-dd-yyyy",
+  "disOnTplt" : false,
+  "expression" : "%IP_ObtenerDatosRLA:RLA|1:FSC_TasaInteresAprobada__c%",
+  "hide" : true,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "TASA DE INTERES",
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>44.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_TasasServicios__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "allowNegative" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 6,
+  "debounceValue" : 0,
+  "disOnTplt" : false,
+  "displayCurrencyCode" : false,
+  "help" : false,
+  "helpText" : "",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "TASAS POR SERVICIOS",
+  "placeholder" : "",
+  "readOnly" : false,
+  "repeat" : false,
+  "repeatClone" : false,
+  "required" : false,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>64.0</sequenceNumber>
+            <type>Currency</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_Tipo_de_Garantia__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 6,
+  "dataType" : null,
+  "dateFormat" : "MM-dd-yyyy",
+  "disOnTplt" : false,
+  "expression" : "%IP_ObtenerDatosRLA:RLA|1:FSC_Tipo_de_Garantia__c%",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "TIPO DE GARANTIA",
+  "mask" : null,
+  "show" : null,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>59.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_TipoCredito__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 3,
+  "dataType" : "Text",
+  "dateFormat" : "MM-dd-yyyy",
+  "disOnTplt" : false,
+  "expression" : "IF(\n  %IP_ObtenerDatosRLA:RLA|1:RecordType:DeveloperName% == \"FSC_Solicitud_Credito_PYME\",\n  \"06 - MIPYMES\",\n  IF(\n    %IP_ObtenerDatosRLA:RLA|1:RecordType:DeveloperName% == \"FSC_Solicitud_Credito_Consumo\",\n    \"01 - CONSUMO\",\n    IF(\n      %IP_ObtenerDatosRLA:RLA|1:RecordType:DeveloperName% == \"FSC_Solicitud_Credito_Hipotecario\",\n      \"04 - CONSUMO CON GARANTIA HIPOTECARIA\",\n      IF(\n        %IP_ObtenerDatosRLA:RLA|1:RecordType:DeveloperName% == \"FSC_Solicitud_Credito_Vehiculo\",\n        \"05 - CONSUMO CON GARANTIA DE VEHICULO\",\n        \"\"\n      )\n    )\n  )\n)",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "TIPO DE CREDITO",
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>12.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_TipoDesembolsoSolicitado__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId": "",
+  "accessibleInFutureSteps": false,
+  "conditionType": "Hide if False",
+  "controlWidth": 5,
+  "controllingField": {
+    "element": "",
+    "source": "",
+    "type": ""
+  },
+  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_TipoDesembolsoSolicitado__c%",
+  "disOnTplt": false,
+  "help": false,
+  "helpText": "",
+  "hide": false,
+  "inputWidth": 12,
+  "label": "TIPO DE DESEMBOLSO SOLICITADO",
+  "optionSource": {
+    "source": "FSC_Solicitud_Desembolso_Prestamo__mdt.FSC_Tipo_de_Desembolso_Solicitado__c",
+    "type": "SObject"
+  },
+  "options": [],
+  "readOnly": false,
+  "repeat": false,
+  "repeatClone": false,
+  "repeatLimit": null,
+  "required": true,
+  "show": null,
+  "showInputWidth": false
+}</propertySetConfig>
+            <sequenceNumber>22.0</sequenceNumber>
+            <type>Select</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_TipoFrecuenciaRevision__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 2,
+  "debounceValue" : 0,
+  "defaultValue" : "%IP_ObtenerDatosRLA:RLA|1:FSC_TipoFrecuenciaRevision__c%",
+  "disOnTplt" : false,
+  "help" : false,
+  "helpText" : "",
+  "hide" : false,
+  "inputWidth" : 12,
+  "label" : "TIPO FRECUENCIA REVISIÓN",
+  "mask" : null,
+  "pattern" : "",
+  "placeholder" : "",
+  "ptrnErrText" : "",
+  "readOnly" : true,
+  "repeat" : false,
+  "repeatClone" : false,
+  "repeatLimit" : null,
+  "required" : false,
+  "show" : null,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>48.0</sequenceNumber>
+            <type>Number</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_TipoTasa__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 2,
+  "debounceValue" : 0,
+  "defaultValue" : "%IP_ObtenerDatosRLA:RLA|1:FSC_TipoTasa__c%",
+  "disOnTplt" : false,
+  "help" : false,
+  "helpText" : "",
+  "hide" : false,
+  "inputWidth" : 12,
+  "label" : "TIPO TASA",
+  "mask" : null,
+  "pattern" : "",
+  "placeholder" : "",
+  "ptrnErrText" : "",
+  "readOnly" : true,
+  "repeat" : false,
+  "repeatClone" : false,
+  "repeatLimit" : null,
+  "required" : false,
+  "show" : null,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>47.0</sequenceNumber>
+            <type>Number</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_TotalDescuentos__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 6,
+  "dataType" : "Currency",
+  "dateFormat" : "MM-dd-yyyy",
+  "disOnTplt" : false,
+  "expression" : "%FSC_GastosTramitacion__c% +\n%FSC_TransferenciaInmobiliaria__c% +\n%FSC_InscripcionHipoteca__c% +\n%FSC_ComisionEndosoPoliza__c% +\n%FSC_HonorariosLegalizacion__c% +\n%FSC_TasasServicios__c% +\n%FSC_AyuntamientoRegistroCivil__c% +\n%FSC_OtrosGastosLegales__c% +\n%FSC_ConfeccionCheque__c%",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "TOTAL DESCUENTOS",
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>75.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_TransferenciaInmobiliaria__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "allowNegative" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 6,
+  "debounceValue" : 0,
+  "disOnTplt" : false,
+  "displayCurrencyCode" : false,
+  "help" : false,
+  "helpText" : "",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "3% TRANSFERENCIA INMOBILIARIA",
+  "placeholder" : "",
+  "readOnly" : false,
+  "repeat" : false,
+  "repeatClone" : false,
+  "required" : false,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>42.0</sequenceNumber>
+            <type>Currency</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>GarantiasLWC</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "bStandalone" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 12,
+  "customAttributes" : [ {
+    "name" : "context-id",
+    "source" : "%ContextId%"
+  } ],
+  "hide" : false,
+  "label" : "CustomLWC1",
+  "lwcName" : "fsc_RlaGarantiasTabla",
+  "show" : null
+}</propertySetConfig>
+            <sequenceNumber>79.0</sequenceNumber>
+            <type>Custom Lightning Web Component</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>Id</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 12,
+  "dataType" : "Text",
+  "dateFormat" : "dd-MM-yyyy",
+  "disOnTplt" : false,
+  "expression" : "%ContextId%",
+  "hide" : true,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "Id ResidentialLoanApplication",
+  "show" : null,
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>1.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>LineBreak1</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "label" : "LineBreak1",
+  "padding" : 0,
+  "show" : null
+}</propertySetConfig>
+            <sequenceNumber>21.0</sequenceNumber>
+            <type>Line Break</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>LineBreak10</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "label" : "LineBreak4",
+  "padding" : 0
+}</propertySetConfig>
+            <sequenceNumber>57.0</sequenceNumber>
+            <type>Line Break</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>LineBreak11</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "label" : "LineBreak4",
+  "padding" : 0
+}</propertySetConfig>
+            <sequenceNumber>71.0</sequenceNumber>
+            <type>Line Break</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>LineBreak12</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "label" : "LineBreak4",
+  "padding" : 0
+}</propertySetConfig>
+            <sequenceNumber>78.0</sequenceNumber>
+            <type>Line Break</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>LineBreak2</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "label" : "LineBreak2",
+  "padding" : 0,
+  "show" : null
+}</propertySetConfig>
+            <sequenceNumber>36.0</sequenceNumber>
+            <type>Line Break</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>LineBreak3</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "label" : "LineBreak4",
+  "padding" : 0
+}</propertySetConfig>
+            <sequenceNumber>67.0</sequenceNumber>
+            <type>Line Break</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>LineBreak4</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "label" : "LineBreak4",
+  "padding" : 0
+}</propertySetConfig>
+            <sequenceNumber>68.0</sequenceNumber>
+            <type>Line Break</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>LineBreak5</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "label" : "LineBreak5",
+  "padding" : 0,
+  "show" : null
+}</propertySetConfig>
+            <sequenceNumber>72.0</sequenceNumber>
+            <type>Line Break</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>LineBreak6</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "label" : "LineBreak6",
+  "padding" : 0,
+  "show" : null
+}</propertySetConfig>
+            <sequenceNumber>74.0</sequenceNumber>
+            <type>Line Break</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>LineBreak7</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "label" : "LineBreak7",
+  "padding" : 0,
+  "show" : null
+}</propertySetConfig>
+            <sequenceNumber>76.0</sequenceNumber>
+            <type>Line Break</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>LineBreak8</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "label" : "LineBreak4",
+  "padding" : 0
+}</propertySetConfig>
+            <sequenceNumber>60.0</sequenceNumber>
+            <type>Line Break</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>LineBreak9</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "label" : "LineBreak4",
+  "padding" : 0
+}</propertySetConfig>
+            <sequenceNumber>63.0</sequenceNumber>
+            <type>Line Break</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>LWCGastosTramitacion</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "bStandalone" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 6,
+  "customAttributes" : [ {
+    "name" : "gastos-tramitacion",
+    "source" : "%SetValuesGastosTramitacion%"
+  }, {
+    "name" : "field-to-show",
+    "source" : "gastosTramitacion"
+  } ],
+  "hide" : false,
+  "label" : "LWCGastosTramitacion",
+  "lwcName" : "fsc_ShowDynamicFieldsOmni",
+  "show" : null
+}</propertySetConfig>
+            <sequenceNumber>39.0</sequenceNumber>
+            <type>Custom Lightning Web Component</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>LWCMontoCuotaRegular</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "bStandalone" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 2,
+  "customAttributes" : [ {
+    "name" : "field-to-show",
+    "source" : "montoCuotaRegular"
+  }, {
+    "name" : "esquema-amortizacion",
+    "source" : "%PasoSolicitud:FSC_FormaPago__c%"
+  }, {
+    "name" : "tasa-interes",
+    "source" : "%PasoSolicitud:FSC_TasaInteresAprobada__c%"
+  }, {
+    "name" : "plazo-meses",
+    "source" : "%PasoSolicitud:FSC_PlazoMeses__c%"
+  }, {
+    "name" : "monto-aprobado",
+    "source" : "%PasoSolicitud:FSC_MontoDesembolsar__c%"
+  } ],
+  "hide" : false,
+  "label" : "LWCMontoCuotaRegular",
+  "lwcName" : "fsc_ShowDynamicFieldsOmni",
+  "show" : null
+}</propertySetConfig>
+            <sequenceNumber>27.0</sequenceNumber>
+            <type>Custom Lightning Web Component</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>LWCSeguroDeVida</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "bStandalone" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 2,
+  "customAttributes" : [ {
+    "name" : "field-to-show",
+    "source" : "seguroDeVida"
+  }, {
+    "name" : "seguro-de-vida",
+    "source" : "%PasoSolicitud:FormulaSeguroDeVida%"
+  } ],
+  "hide" : false,
+  "label" : "LWCSeguroDeVida",
+  "lwcName" : "fsc_ShowDynamicFieldsOmni",
+  "show" : null
+}</propertySetConfig>
+            <sequenceNumber>29.0</sequenceNumber>
+            <type>Custom Lightning Web Component</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>LWCSucursal</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "bStandalone" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 6,
+  "customAttributes" : [ {
+    "name" : "field-to-show",
+    "source" : "sucursalUsuario"
+  }, {
+    "name" : "sucursal-usuario",
+    "source" : "%IP_ObtenerDatosUser:User|1:FSC_Sucursal__c%"
+  } ],
+  "hide" : false,
+  "label" : "CustomLWC1",
+  "lwcName" : "fsc_ShowDynamicFieldsOmni",
+  "show" : null
+}</propertySetConfig>
+            <sequenceNumber>6.0</sequenceNumber>
+            <type>Custom Lightning Web Component</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>primerPagoCapital</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "hide" : false,
+  "controlWidth" : 2,
+  "conditionType" : "Hide if False",
+  "label" : "FECHA PRIMER PAGO CAPITAL",
+  "bStandalone" : false,
+  "customAttributes" : [ {
+    "name" : "fieldApiName",
+    "source" : "FSC_FechaPrimerPagoCapital__c"
+  }, {
+    "name" : "label",
+    "source" : "FECHA PRIMER PAGO CAPITAL"
+  }, {
+    "name" : "defaultValue",
+    "source" : "%IP_ObtenerDatosRLA:RLA|1:FSC_FechaPrimerPagoCapital__c%"
+  }, {
+    "name" : "required",
+    "source" : "true"
+  }, {
+    "name" : "createdDate",
+    "source" : "%IP_ObtenerDatosRLA:RLA|1:CreatedDate%"
+  } ],
+  "lwcName" : "fsc_omniDateWithMinDate"
+}</propertySetConfig>
+            <sequenceNumber>53.0</sequenceNumber>
+            <type>Custom Lightning Web Component</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>primerPagoInteres</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "controlWidth" : 2,
+  "label" : "FECHA PRIMER PAGO INTERÉS",
+  "show" : null,
+  "conditionType" : "Hide if False",
+  "hide" : false,
+  "lwcName" : "fsc_omniDateWithMinDate",
+  "bStandalone" : false,
+  "customAttributes" : [ {
+    "name" : "fieldApiName",
+    "source" : "FSC_FechaPrimerPagoInteres__c"
+  }, {
+    "name" : "label",
+    "source" : "FECHA PRIMER PAGO INTERÉS"
+  }, {
+    "name" : "defaultValue",
+    "source" : "%IP_ObtenerDatosRLA:RLA|1:FSC_FechaPrimerPagoInteres__c%"
+  }, {
+    "name" : "required",
+    "source" : "true"
+  }, {
+    "name" : "createdDate",
+    "source" : "%IP_ObtenerDatosRLA:RLA|1:CreatedDate%"
+  } ]
+}</propertySetConfig>
+            <sequenceNumber>52.0</sequenceNumber>
+            <type>Custom Lightning Web Component</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>Status</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 12,
+  "dataType" : "Text",
+  "dateFormat" : "dd-MM-yyyy",
+  "disOnTplt" : false,
+  "expression" : "'En proceso'",
+  "hide" : true,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "Status ResidentialLoanApplication",
+  "showInputWidth" : false
+}</propertySetConfig>
+            <sequenceNumber>2.0</sequenceNumber>
+            <type>Formula</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>TextBlock1</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 6,
+  "dataJSON" : false,
+  "label" : "TextBlock1",
+  "sanitize" : false,
+  "show" : null,
+  "text" : "&lt;p style=\"text-align: center;\"&gt;&amp;nbsp;&lt;/p&gt;\n&lt;p style=\"text-align: center;\"&gt;&lt;strong&gt;DESCRIPCION DE LA GARANTIA&lt;/strong&gt;&lt;/p&gt;",
+  "textKey" : ""
+}</propertySetConfig>
+            <sequenceNumber>62.0</sequenceNumber>
+            <type>Text Block</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>TextBlock2</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 6,
+  "dataJSON" : false,
+  "label" : "TextBlock1",
+  "sanitize" : false,
+  "text" : "&lt;p style=\"text-align: center;\"&gt;&amp;nbsp;&lt;/p&gt;\n&lt;p style=\"text-align: center;\"&gt;&lt;strong&gt;DESCUENTOS APLICABLES AL PRESTAMO&lt;/strong&gt;&lt;/p&gt;",
+  "textKey" : ""
+}</propertySetConfig>
+            <sequenceNumber>37.0</sequenceNumber>
+            <type>Text Block</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>TextBlockImage</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 12,
+  "dataJSON" : false,
+  "label" : "TextBlock1",
+  "sanitize" : false,
+  "show" : null,
+  "text" : "&lt;p&gt;&lt;img style=\"display: block; margin-left: auto; margin-right: auto;\" src=\"../resource/VimencaLogo\" alt=\"\" width=\"280\" height=\"79\"&gt;&lt;/p&gt;",
+  "textKey" : ""
+}</propertySetConfig>
+            <sequenceNumber>0.0</sequenceNumber>
+            <type>Text Block</type>
+        </childElements>
+        <isActive>true</isActive>
+        <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+        <level>0.0</level>
+        <name>PasoSolicitud</name>
+        <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+        <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "allowSaveChanges" : false,
+  "allowSaveForLater" : false,
+  "businessCategory" : "",
+  "businessEvent" : "",
+  "cancelLabel" : "Cancel",
+  "cancelMessage" : "Are you sure?",
+  "chartLabel" : null,
+  "completeLabel" : "Complete",
+  "completeMessage" : "Are you sure you want to complete the script?",
+  "conditionType" : "Hide if False",
+  "errorMessage" : {
+    "custom" : [ ],
+    "default" : null
+  },
+  "instruction" : "",
+  "instructionKey" : "",
+  "knowledgeOptions" : {
+    "dataCategoryCriteria" : "",
+    "keyword" : "",
+    "language" : "English",
+    "publishStatus" : "Online",
+    "remoteTimeout" : 30000,
+    "typeFilter" : ""
+  },
+  "label" : "PLANILLA DE DESEMBOLSO DE PRESTAMO",
+  "message" : { },
+  "nextLabel" : "Siguiente",
+  "nextWidth" : 3,
+  "previousLabel" : "Volver",
+  "previousWidth" : 3,
+  "pubsub" : false,
+  "remoteClass" : "",
+  "remoteMethod" : "",
+  "remoteOptions" : { },
+  "remoteTimeout" : 30000,
+  "saveChangesLabel" : "Save Changes",
+  "saveLabel" : "Save for later",
+  "saveMessage" : "Are you sure you want to save it for later?",
+  "show" : null,
+  "showPersistentComponent" : [ true, false ],
+  "ssm" : false,
+  "validationRequired" : true,
+  "wpm" : false
+}</propertySetConfig>
+        <sequenceNumber>3.0</sequenceNumber>
+        <type>Step</type>
+    </omniProcessElements>
+    <omniProcessElements>
+        <isActive>true</isActive>
+        <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+        <level>0.0</level>
+        <name>SEPeriodoTasa</name>
+        <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+        <propertySetConfig>{
+  "controlWidth" : 12,
+  "label" : "SEPeriodoTasa",
+  "validationRequired" : "Step",
+  "elementErrorMap" : {
+    "FSC_PeriodoTasa__c" : "El período de tasa debe ser menor o igual al plazo en meses."
+  },
+  "showPersistentComponent" : [ true, false ],
+  "show" : {
+    "group" : {
+      "operator" : "AND",
+      "rules" : [ {
+        "data" : "%PasoSolicitud:FSC_PlazoMeses__c%",
+        "condition" : "&gt;",
+        "field" : "PasoSolicitud:FSC_PeriodoTasa__c"
+      } ]
+    }
+  },
+  "HTMLTemplateId" : "",
+  "wpm" : false,
+  "ssm" : false,
+  "message" : { },
+  "pubsub" : false
+}</propertySetConfig>
+        <sequenceNumber>4.0</sequenceNumber>
+        <type>Set Errors</type>
+    </omniProcessElements>
+    <omniProcessElements>
+        <isActive>true</isActive>
+        <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+        <level>0.0</level>
+        <name>SETasaFijaPorMeses</name>
+        <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+        <propertySetConfig>{
+  "controlWidth" : 12,
+  "label" : "SEPeriodoTasa",
+  "validationRequired" : "Step",
+  "elementErrorMap" : {
+    "FSC_TasaFijaPorMeses__c" : "Los meses de tasa fija deben ser menores o iguales al período de tasa y al plazo en meses."
+  },
+  "showPersistentComponent" : [ true, false ],
+  "show" : {
+    "group" : {
+      "operator" : "OR",
+      "rules" : [ {
+        "data" : "%PasoSolicitud:FSC_PeriodoTasa__c%",
+        "condition" : "&gt;",
+        "field" : "PasoSolicitud:FSC_TasaFijaPorMeses__c"
+      }, {
+        "field" : "PasoSolicitud:FSC_TasaFijaPorMeses__c",
+        "condition" : "&gt;",
+        "data" : "%PasoSolicitud:FSC_PlazoMeses__c%"
+      } ]
+    }
+  },
+  "HTMLTemplateId" : "",
+  "wpm" : false,
+  "ssm" : false,
+  "message" : { },
+  "pubsub" : false
+}</propertySetConfig>
+        <sequenceNumber>5.0</sequenceNumber>
+        <type>Set Errors</type>
+    </omniProcessElements>
+    <omniProcessElements>
+        <isActive>true</isActive>
+        <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+        <level>0.0</level>
+        <name>SetErrorsMontoDesembolsar</name>
+        <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+        <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 12,
+  "elementErrorMap" : {
+    "CurrencyMontoDesembolsar" : "El Monto a Desembolsar no puede ser mayor o igual al Monto Aprobado"
+  },
+  "label" : "SEMontoDesembolsar",
+  "message" : { },
+  "pubsub" : false,
+  "show" : {
+    "group" : {
+      "operator" : "AND",
+      "rules" : [ {
+        "condition" : "&gt;=",
+        "data" : "%FormulaMontoAprobado%",
+        "field" : "CurrencyMontoDesembolsar"
+      } ]
+    }
+  },
+  "showPersistentComponent" : [ true, false ],
+  "ssm" : false,
+  "validationRequired" : "Step",
+  "wpm" : false
+}</propertySetConfig>
+        <sequenceNumber>6.0</sequenceNumber>
+        <type>Set Errors</type>
+    </omniProcessElements>
+    <omniProcessElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>TextBlock4</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 12,
+  "dataJSON" : false,
+  "label" : "TextBlock3",
+  "sanitize" : false,
+  "text" : "&lt;p style=\"text-align: center;\"&gt;&lt;strong&gt;Ocurri&amp;oacute; un error al completar la planilla de desembolso.&lt;/strong&gt;&lt;br&gt;Intente nuevamente m&amp;aacute;s tarde&lt;/p&gt;",
+  "textKey" : ""
+}</propertySetConfig>
+            <sequenceNumber>1.0</sequenceNumber>
+            <type>Text Block</type>
+        </childElements>
+        <isActive>true</isActive>
+        <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+        <level>0.0</level>
+        <name>StepFailure</name>
+        <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+        <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "allowSaveChanges" : false,
+  "allowSaveForLater" : false,
+  "ariaLevel" : 2,
+  "businessCategory" : "",
+  "businessEvent" : "",
+  "cancelLabel" : "Cancel",
+  "cancelMessage" : "Are you sure?",
+  "completeLabel" : "Complete",
+  "completeMessage" : "Are you sure you want to complete the script?",
+  "conditionType" : "Hide if False",
+  "errorMessage" : {
+    "custom" : [ ]
+  },
+  "instruction" : "",
+  "instructionKey" : "",
+  "knowledgeOptions" : {
+    "dataCategoryCriteria" : "",
+    "keyword" : "",
+    "language" : "English",
+    "publishStatus" : "Online",
+    "remoteTimeout" : 30000,
+    "typeFilter" : ""
+  },
+  "label" : "Ocurrio un Error",
+  "message" : { },
+  "nextLabel" : "Ir al registro",
+  "nextWidth" : "3",
+  "previousLabel" : "Volver",
+  "previousWidth" : "0",
+  "pubsub" : false,
+  "remoteClass" : "",
+  "remoteMethod" : "",
+  "remoteOptions" : { },
+  "remoteTimeout" : 30000,
+  "saveChangesLabel" : "Save Changes",
+  "saveLabel" : "Save for later",
+  "saveMessage" : "Are you sure you want to save it for later?",
+  "show" : {
+    "group" : {
+      "operator" : "AND",
+      "rules" : [ {
+        "condition" : "&lt;&gt;",
+        "data" : "true",
+        "field" : "IP_CrearDocumentoDesembolso:success"
+      } ]
+    }
+  },
+  "showPersistentComponent" : [ true, false ],
+  "ssm" : false,
+  "validationRequired" : true,
+  "wpm" : false
+}</propertySetConfig>
+        <sequenceNumber>8.0</sequenceNumber>
+        <type>Step</type>
+    </omniProcessElements>
+    <omniProcessElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>TextBlock3</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 12,
+  "dataJSON" : false,
+  "label" : "TextBlock3",
+  "sanitize" : false,
+  "show" : null,
+  "text" : "&lt;p style=\"text-align: center;\"&gt;&lt;strong&gt;Planilla de desembolso completada con &amp;eacute;xito.&lt;/strong&gt;&lt;br&gt;El PDF se gener&amp;oacute; correctamente, lo encontrar&amp;aacute; en la secci&amp;oacute;n de \"Archivos\"&lt;/p&gt;",
+  "textKey" : ""
+}</propertySetConfig>
+            <sequenceNumber>1.0</sequenceNumber>
+            <type>Text Block</type>
+        </childElements>
+        <isActive>true</isActive>
+        <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+        <level>0.0</level>
+        <name>StepSuccess</name>
+        <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+        <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "allowSaveChanges" : false,
+  "allowSaveForLater" : false,
+  "ariaLevel" : 2,
+  "businessCategory" : "",
+  "businessEvent" : "",
+  "cancelLabel" : "Cancel",
+  "cancelMessage" : "Are you sure?",
+  "completeLabel" : "Complete",
+  "completeMessage" : "Are you sure you want to complete the script?",
+  "conditionType" : "Hide if False",
+  "errorMessage" : {
+    "custom" : [ ]
+  },
+  "instruction" : "",
+  "instructionKey" : "",
+  "knowledgeOptions" : {
+    "dataCategoryCriteria" : "",
+    "keyword" : "",
+    "language" : "English",
+    "publishStatus" : "Online",
+    "remoteTimeout" : 30000,
+    "typeFilter" : ""
+  },
+  "label" : "Resultado Exitoso",
+  "message" : { },
+  "nextLabel" : "Ir al registro",
+  "nextWidth" : "3",
+  "previousLabel" : "Volver",
+  "previousWidth" : "0",
+  "pubsub" : false,
+  "remoteClass" : "",
+  "remoteMethod" : "",
+  "remoteOptions" : { },
+  "remoteTimeout" : 30000,
+  "saveChangesLabel" : "Save Changes",
+  "saveLabel" : "Save for later",
+  "saveMessage" : "Are you sure you want to save it for later?",
+  "show" : {
+    "group" : {
+      "operator" : "AND",
+      "rules" : [ {
+        "condition" : "=",
+        "data" : "true",
+        "field" : "IP_CrearDocumentoDesembolso:success"
+      } ]
+    }
+  },
+  "showPersistentComponent" : [ true, false ],
+  "ssm" : false,
+  "validationRequired" : true,
+  "wpm" : false
+}</propertySetConfig>
+        <sequenceNumber>9.0</sequenceNumber>
+        <type>Step</type>
+    </omniProcessElements>
+    <omniProcessElements>
+        <isActive>true</isActive>
+        <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+        <level>0.0</level>
+        <name>SVHelper</name>
+        <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+        <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "controlWidth" : 12,
+  "elementValueMap" : {
+    "SetValuesGastosTramitacion" : "=IF((%FSC_MontoDesembolsar__c% * 0.0115) &lt; 1000, 1000,%FSC_MontoDesembolsar__c% * 0.0115 )"
+  },
+  "label" : "SVHelper",
+  "message" : { },
+  "pubsub" : false,
+  "show" : null,
+  "showPersistentComponent" : [ true, false ],
+  "ssm" : false,
+  "wpm" : false
+}</propertySetConfig>
+        <sequenceNumber>2.0</sequenceNumber>
+        <type>Set Values</type>
+    </omniProcessElements>
+    <omniProcessType>OmniScript</omniProcessType>
+    <propertySetConfig>{"accessibilityToggle":true,"allowCancel":true,"allowSaveChanges":false,"allowSaveForLater":true,"autoFocus":false,"autoSaveOnStepNext":false,"bLK":false,"cancelRedirectPageName":"OmniScriptCancelled","cancelRedirectTemplateUrl":"vlcCancelled.html","cancelSource":"%ContextId%","cancelType":"SObject","consoleTabIcon":"custom:custom18","consoleTabLabel":"","consoleTabTitle":null,"currencyCode":"","currentLanguage":"en_US","disableUnloadWarn":true,"elementTypeToHTMLTemplateMapping":{},"enableKnowledge":false,"errorMessage":{"custom":[]},"hideStepChart":true,"knowledgeArticleTypeQueryFieldsMap":{},"lkObjName":null,"mergeSavedData":false,"message":{},"persistentComponent":[{"id":"vlcCart","itemsKey":"cartItems","label":"","modalConfigurationSetting":{"modalController":"ModalProductCtrl","modalHTMLTemplateId":"vlcProductConfig.html","modalSize":"lg"},"postTransformBundle":"","preTransformBundle":"","remoteClass":"","remoteMethod":"","remoteOptions":{"postTransformBundle":"","preTransformBundle":""},"remoteTimeout":30000,"render":false,"responseJSONNode":"","responseJSONPath":"","sendJSONNode":"","sendJSONPath":""},{"dispOutsideOmni":false,"id":"vlcKnowledge","itemsKey":"knowledgeItems","label":"","modalConfigurationSetting":{"modalController":"","modalHTMLTemplateId":"","modalSize":"lg"},"postTransformBundle":"","preTransformBundle":"","remoteClass":"","remoteMethod":"","remoteOptions":{"postTransformBundle":"","preTransformBundle":""},"remoteTimeout":30000,"render":false}],"pubsub":false,"rtpSeed":false,"saveContentEncoded":false,"saveExpireInDays":null,"saveForLaterRedirectPageName":"sflRedirect","saveForLaterRedirectTemplateUrl":"vlcSaveForLaterAcknowledge.html","saveNameTemplate":null,"saveObjectId":"%ContextId%","saveURLPatterns":{},"scrollBehavior":"auto","seedDataJSON":{},"showInputWidth":false,"ssm":false,"stepChartPlacement":"right","stylesheet":{"lightning":"","lightningRtl":"","newport":"","newportRtl":""},"timeTracking":false,"trackingCustomData":{},"visualforcePagesAvailableInPreview":{},"wpm":false}</propertySetConfig>
+    <subType>PlanillaDesembolso</subType>
+    <type>FSC</type>
+    <uniqueName>FSC_PlanillaDesembolso_Spanish_13</uniqueName>
+    <versionNumber>13.0</versionNumber>
+</OmniScript>
