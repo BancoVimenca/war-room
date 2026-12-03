@@ -345,43 +345,41 @@
             <name>CurrencyMontoDesembolsar</name>
             <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
             <propertySetConfig>{
-  "HTMLTemplateId": "",
-  "accessibleInFutureSteps": false,
-  "allowNegative": false,
-  "conditionType": "Hide if False",
-  "controlWidth": 3,
-  "debounceValue": 0,
-  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c%",
-  "disOnTplt": false,
-  "displayCurrencyCode": false,
-  "help": false,
-  "helpText": "",
-  "hide": false,
-  "hideGroupSep": false,
-  "inputWidth": 12,
-  "label": "MONTO A DESEMBOLSAR",
-  "mask": null,
-  "max": null,
-  "min": null,
-  "placeholder": "",
-  "readOnly": false,
-  "repeat": false,
-  "repeatClone": false,
-  "repeatLimit": null,
-  "required": true,
-  "show": {
-    "group": {
-      "operator": "AND",
-      "rules": [
-        {
-          "condition": "&lt;&gt;",
-          "data": "TOTAL",
-          "field": "FSC_TipoDesembolsoSolicitado__c"
-        }
-      ]
+  "HTMLTemplateId" : "",
+  "accessibleInFutureSteps" : false,
+  "allowNegative" : false,
+  "conditionType" : "Hide if False",
+  "controlWidth" : 3,
+  "debounceValue" : 0,
+  "defaultValue" : "%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c%",
+  "disOnTplt" : false,
+  "displayCurrencyCode" : false,
+  "help" : false,
+  "helpText" : "",
+  "hide" : false,
+  "hideGroupSep" : false,
+  "inputWidth" : 12,
+  "label" : "MONTO A DESEMBOLSAR",
+  "mask" : null,
+  "max" : null,
+  "min" : null,
+  "placeholder" : "",
+  "readOnly" : false,
+  "repeat" : false,
+  "repeatClone" : false,
+  "repeatLimit" : null,
+  "required" : true,
+  "show" : {
+    "group" : {
+      "operator" : "AND",
+      "rules" : [ {
+        "condition" : "&lt;&gt;",
+        "data" : "TOTAL",
+        "field" : "FSC_TipoDesembolsoSolicitado__c"
+      } ]
     }
   },
-  "showInputWidth": false
+  "showInputWidth" : false
 }</propertySetConfig>
             <sequenceNumber>24.0</sequenceNumber>
             <type>Currency</type>
@@ -1898,17 +1896,17 @@
             <name>FSC_TotalDescuentos__c</name>
             <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
             <propertySetConfig>{
-  "HTMLTemplateId" : "",
-  "controlWidth" : 6,
-  "dataType" : "Currency",
-  "dateFormat" : "MM-dd-yyyy",
-  "disOnTplt" : false,
-  "expression" : "%FSC_GastosTramitacion__c% +\n%FSC_TransferenciaInmobiliaria__c% +\n%FSC_InscripcionHipoteca__c% +\n%FSC_ComisionEndosoPoliza__c% +\n%FSC_HonorariosLegalizacion__c% +\n%FSC_TasasServicios__c% +\n%FSC_AyuntamientoRegistroCivil__c% +\n%FSC_OtrosGastosLegales__c% +\n%FSC_ConfeccionCheque__c%",
-  "hide" : false,
-  "hideGroupSep" : false,
-  "inputWidth" : 12,
-  "label" : "TOTAL DESCUENTOS",
-  "showInputWidth" : false
+  "HTMLTemplateId": "",
+  "controlWidth": 6,
+  "dataType": "Currency",
+  "dateFormat": "MM-dd-yyyy",
+  "disOnTplt": false,
+  "expression": "SUM(%FSC_GastosTramitacion__c%, %FSC_TransferenciaInmobiliaria__c%, %FSC_InscripcionHipoteca__c%, %FSC_ComisionEndosoPoliza__c%, %FSC_HonorariosLegalizacion__c%, %FSC_TasasServicios__c%, %FSC_AyuntamientoRegistroCivil__c%, %FSC_OtrosGastosLegales__c%, %FSC_ConfeccionCheque__c%)",
+  "hide": false,
+  "hideGroupSep": false,
+  "inputWidth": 12,
+  "label": "TOTAL DESCUENTOS",
+  "showInputWidth": false
 }</propertySetConfig>
             <sequenceNumber>75.0</sequenceNumber>
             <type>Formula</type>
@@ -2743,23 +2741,20 @@
         <name>SVHelper</name>
         <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
         <propertySetConfig>{
-  "HTMLTemplateId": "",
-  "controlWidth": 12,
-  "elementValueMap": {
-    "SetValuesGastosTramitacion": "=IF((%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115) &lt; 1000, 1000, %IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115)",
-    "PasoSolicitud:FSC_GastosTramitacion__c": "=IF((%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115) &lt; 1000, 1000, %IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115)",
-    "PasoSolicitud:CurrencyMontoDesembolsar": "%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c%"
+  "HTMLTemplateId" : "",
+  "controlWidth" : 12,
+  "elementValueMap" : {
+    "SetValuesGastosTramitacion" : "=IF((%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115) &lt; 1000, 1000, %IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115)",
+    "PasoSolicitud:FSC_GastosTramitacion__c" : "=IF((%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115) &lt; 1000, 1000, %IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115)",
+    "PasoSolicitud:CurrencyMontoDesembolsar" : "%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c%"
   },
-  "label": "SVHelper",
-  "message": {},
-  "pubsub": false,
-  "show": null,
-  "showPersistentComponent": [
-    true,
-    false
-  ],
-  "ssm": false,
-  "wpm": false
+  "label" : "SVHelper",
+  "message" : { },
+  "pubsub" : false,
+  "show" : null,
+  "showPersistentComponent" : [ true, false ],
+  "ssm" : false,
+  "wpm" : false
 }</propertySetConfig>
         <sequenceNumber>2.0</sequenceNumber>
         <type>Set Values</type>

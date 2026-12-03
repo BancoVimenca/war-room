@@ -4,5 +4,9 @@
         <members>fsc_ShowDynamicFieldsOmni</members>
         <name>LightningComponentBundle</name>
     </types>
+    <types>
+        <members>FSC_PlanillaDesembolso_Spanish_13</members>
+        <name>OmniScript</name>
+    </types>
     <version>62.0</version>
 </Package>
