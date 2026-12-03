@@ -182,7 +182,7 @@
             <lightning-tabset active-tab-value={activeTab} class="stage-tabset">
 
                 <!-- Tab 1: Mis Aprobaciones Pendientes (Centro de Dictamen Directo) -->
-                <lightning-tab label="⚡ Mis Aprobaciones Pendientes" value="aprobaciones" onactive={handleTabActive}>
+                <lightning-tab label="⚡ Comité de Aprobación" value="aprobaciones" onactive={handleTabActive}>
                     <template if:true={isLoading}>
                         <lightning-spinner alternative-text="Cargando aprobaciones..." size="medium"></lightning-spinner>
                     </template>
@@ -202,7 +202,7 @@
                 </lightning-tab>
 
                 <!-- Tab 2: Recepción & Buró -->
-                <lightning-tab label="📩 Recepción & Buró" value="recepcion" onactive={handleTabActive}>
+                <lightning-tab label="📩 Solicitudes de Negocios" value="recepcion" onactive={handleTabActive}>
                     <template if:true={isLoading}>
                         <lightning-spinner alternative-text="Cargando solicitudes..." size="medium"></lightning-spinner>
                     </template>
@@ -222,7 +222,7 @@
                 </lightning-tab>
 
                 <!-- Tab 3: Análisis de Riesgo -->
-                <lightning-tab label="🔍 Análisis de Riesgo" value="analisis" onactive={handleTabActive}>
+                <lightning-tab label="🔍 Analista de Crédito" value="analisis" onactive={handleTabActive}>
                     <template if:true={isLoading}>
                         <lightning-spinner alternative-text="Cargando solicitudes..." size="medium"></lightning-spinner>
                     </template>
@@ -242,7 +242,7 @@
                 </lightning-tab>
 
                 <!-- Tab 4: Excepciones & Comités -->
-                <lightning-tab label="🏛️ Excepciones & Comités" value="comite" onactive={handleTabActive}>
+                <lightning-tab label="🏛️ Aprobación de excepciones" value="comite" onactive={handleTabActive}>
                     <template if:true={isLoading}>
                         <lightning-spinner alternative-text="Cargando solicitudes..." size="medium"></lightning-spinner>
                     </template>
