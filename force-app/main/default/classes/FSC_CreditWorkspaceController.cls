@@ -39,6 +39,7 @@ public with sharing class FSC_CreditWorkspaceController {
 		@AuraEnabled public Decimal monto { get; set; }
 		@AuraEnabled public String status { get; set; }
 		@AuraEnabled public String subestado { get; set; }
+		@AuraEnabled public String subetapaAnalisis { get; set; }
 		@AuraEnabled public String ownerName { get; set; }
 		@AuraEnabled public Datetime createdDate { get; set; }
 		@AuraEnabled public Datetime fechaSubestado { get; set; }
@@ -194,7 +195,7 @@ public with sharing class FSC_CreditWorkspaceController {
 					isDirectActionable = true;
 				} else if (targetActorIds.contains(rla.FSC_UsuarioFormalizacion__c) && (sub == 'Gestionar firmas' || sub == 'Formalización')) {
 					isDirectActionable = true;
-				} else if (targetActorIds.contains(rla.FSC_UsuarioGestionPlanilla__c) && (sub == 'Recepción Docs Desembolso' || sub == 'Archivo y custodia')) {
+				} else if (targetActorIds.contains(rla.FSC_UsuarioGestionPlanilla__c) && (sub == 'Recepción Docs Desembolso' || sub == 'Pendiente planilla de desembolso' || sub == 'Archivo y custodia')) {
 					isDirectActionable = true;
 				}
 			}
@@ -348,7 +349,7 @@ public with sharing class FSC_CreditWorkspaceController {
 		}
 
 		String query = 'SELECT Id, Name, FSC_NumeroSolicitud__c, AccountId, Account.Name, RecordType.Name, FSC_Monto__c, ' +
-		               'Status, FSC_Subestado__c, OwnerId, Owner.Name, CreatedDate, ' +
+		               'Status, FSC_Subestado__c, FSC_SubetapaAnalisis__c, OwnerId, Owner.Name, CreatedDate, ' +
 		               'FSC_SolicitaExcepcionParaRechazoDeBuro__c, FSC_DebeRevisarComite__c, FSC_DebeRevisarSupervisor__c, ' +
 		               'FSC_UsuarioAnalista__c, FSC_UsuarioAnalista__r.Name, ' +
 		               'FSC_UsuarioSupervisor__c, FSC_UsuarioSupervisor__r.Name, ' +
@@ -394,7 +395,7 @@ public with sharing class FSC_CreditWorkspaceController {
 					'OR (FSC_UsuarioComite__c IN :targetActorIds AND FSC_DebeRevisarComite__c = true) ' +
 					'OR (FSC_UsuarioPagaresYContratos__c IN :targetActorIds AND FSC_Subestado__c IN (\'Generación de pagarés y plantillas\', \'Generación de contrato\', \'Documentación para contratos\')) ' +
 					'OR (FSC_UsuarioFormalizacion__c IN :targetActorIds AND FSC_Subestado__c IN (\'Gestionar firmas\', \'Formalización\')) ' +
-					'OR (FSC_UsuarioGestionPlanilla__c IN :targetActorIds AND FSC_Subestado__c IN (\'Recepción Docs Desembolso\', \'Archivo y custodia\'))' +
+					'OR (FSC_UsuarioGestionPlanilla__c IN :targetActorIds AND FSC_Subestado__c IN (\'Recepción Docs Desembolso\', \'Pendiente planilla de desembolso\', \'Archivo y custodia\'))' +
 				'))) ';
 			}
 		}
@@ -449,6 +450,7 @@ public with sharing class FSC_CreditWorkspaceController {
 			row.monto = rla.FSC_Monto__c != null ? rla.FSC_Monto__c : 0.0;
 			row.status = rla.Status;
 			row.subestado = rla.FSC_Subestado__c;
+			row.subetapaAnalisis = rla.FSC_SubetapaAnalisis__c;
 			row.ownerName = rla.Owner != null ? rla.Owner.Name : '-';
 			row.createdDate = rla.CreatedDate;
 
@@ -621,7 +623,7 @@ public with sharing class FSC_CreditWorkspaceController {
 				esAccionable = (effectiveRole == 'ADMIN_ALL' || rla.OwnerId == currentUserId);
 			}
 		}
-		else if (sub == 'Recepción Docs Desembolso' || sub == 'Archivo y custodia') {
+		else if (sub == 'Recepción Docs Desembolso' || sub == 'Pendiente planilla de desembolso' || sub == 'Archivo y custodia') {
 			if (rla.FSC_UsuarioGestionPlanilla__c != null && rla.FSC_UsuarioGestionPlanilla__r != null) {
 				turno = rla.FSC_UsuarioGestionPlanilla__r.Name;
 				esAccionable = (effectiveRole == 'ADMIN_ALL' || targetActorIds.contains(rla.FSC_UsuarioGestionPlanilla__c));
