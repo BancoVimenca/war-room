@@ -1171,6 +1171,9 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get showEnviarRevisionSupervisor() {
+		if (this.subetapaAnalisis === 'Comité o Instancia de Aprobación') {
+			return false;
+		}
 		return this.showAnalystDecisionStage && !this.isSupervisorReplacement && !this.isAnalistaGerenciaAnalystDecisionStage;
 	}
 
@@ -1202,7 +1205,11 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get showEdicionDocumentosAnalisis() {
-		if (this.approvalContext.isCommitteeStage || (this.isCreditInstanceApproval && !this.approvalContext.isAnalystStage)) {
+		if (
+			this.subetapaAnalisis === 'Comité o Instancia de Aprobación' ||
+			this.approvalContext.isCommitteeStage ||
+			(this.isCreditInstanceApproval && !this.approvalContext.isAnalystStage)
+		) {
 			return false;
 		}
 		return (
@@ -1319,6 +1326,9 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get showAccionesComite() {
+		if (this.showAnalystValidationStage || this.isSupervisorReplacement) {
+			return false;
+		}
 		if (this.isCreditInstanceApproval) {
 			const permiso = this.approvalContext.isAnalystStage ? this.allowInitialCreditApprover : this.allowComiteOrAdmins;
 			return this.approvalContext.canApproveWithConditions === true && permiso && this.canActOnApproval;
@@ -1335,6 +1345,9 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get approvalLabels() {
+		if (this.showAnalystDecisionStage && !this.isSupervisorReplacement && this.subetapaAnalisis !== 'Comité o Instancia de Aprobación') {
+			return { mensaje: 'Recomendar', boton: 'Recomendar' };
+		}
 		if (this.isCreditInstanceApproval) {
 			const label = this.approvalContext.approvalActionLabel || 'Aprobar';
 			return { mensaje: label, boton: label };
@@ -1397,7 +1410,9 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get approveWithConditionLabel() {
-		return this.approvalContext.isAnalystStage ? 'Recomendar con condición' : 'Aprobar con condición';
+		return this.approvalContext.isAnalystStage && this.subetapaAnalisis !== 'Comité o Instancia de Aprobación'
+			? 'Recomendar con condición'
+			: 'Aprobar con condición';
 	}
 
 	get rejectButtonLabel() {
@@ -1784,7 +1799,10 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get showDevolverAOficial() {
-		if (this.isAnalistaGerenciaAnalystDecisionStage) {
+		if (this.subetapaAnalisis === 'Comité o Instancia de Aprobación') {
+			return false;
+		}
+		if (this.isAnalistaGerenciaAnalystDecisionStage || this.isSupervisorReplacement) {
 			return false;
 		}
 		if (this.isCreditInstanceApproval && !this.approvalContext.isAnalystStage) {
@@ -1983,6 +2001,9 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get showApproveRejectButtons() {
+		if (this.isSupervisorReplacement) {
+			return false;
+		}
 		if (this.isCreditInstanceApproval) {
 			const permiso = this.approvalContext.isCommitteeStage ? this.allowComiteOrAdmins : this.allowInitialCreditApprover;
 			return this.hasActiveApproval && this.canActOnApproval && permiso;
@@ -2006,6 +2027,9 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get showReassignButton() {
+		if (this.showAnalystValidationStage || this.showAnalystDecisionStage) {
+			return false;
+		}
 		return this.hasActiveApproval && this.allowReassignApproval && !this.showClienteAceptaCondicion && !this.isValidacionAbanksApproval;
 	}
 
@@ -2869,6 +2893,31 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 				visible: true,
 				campos: (section.campos || []).map((field) => this.prepareGenerationField(field, { visible: true })),
 			}));
+			let domicilioClienteValor = '';
+			for (const sec of contractSections) {
+				for (const f of sec.campos || []) {
+					const etq = this.normalize(f.etiqueta || f.label || '');
+					const clv = this.normalize(f.clave || '');
+					if (etq === 'placa' || etq === 'matricula' || clv.includes('placa') || clv.includes('matricula')) {
+						f.requerido = false;
+						f.required = false;
+					}
+					if (!domicilioClienteValor && (etq.includes('domicilio del cliente') || clv.includes('domicilio')) && f.valor) {
+						domicilioClienteValor = f.valor;
+					}
+				}
+			}
+			if (domicilioClienteValor) {
+				for (const sec of contractSections) {
+					for (const f of sec.campos || []) {
+						const etq = this.normalize(f.etiqueta || f.label || '');
+						const clv = this.normalize(f.clave || '');
+						if ((etq.includes('ubicacion del vehiculo') || clv.includes('ubicacionvehiculo')) && !f.valor) {
+							f.valor = domicilioClienteValor;
+						}
+					}
+				}
+			}
 			this.seccionesGastosHipotecarios = contractSections.filter((section) =>
 				(section.campos || []).some((field) => field.clave === 'gastosLegalesContratos')
 			);
@@ -2959,7 +3008,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		return `${year}-${month}-${day}`;
 	}
 
-	closeModalDatosPagare() {
+	resetModalDatosPagare() {
 		this.showModalDatosPagare = false;
 		this.numeroPrestamoPagareInput = '';
 		this.seccionesContratoGeneracion = [];
@@ -2970,6 +3019,13 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		this.erroresConfiguracionContrato = [];
 		this.erroresConfiguracionActo = [];
 		this.generacionSoloActoGarantia = false;
+	}
+
+	closeModalDatosPagare() {
+		if (this.loading) {
+			return;
+		}
+		this.resetModalDatosPagare();
 	}
 
 	get mostrarDatosContratoGeneracion() {
@@ -3054,7 +3110,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get deshabilitarGuardarGeneracion() {
-		return this.generacionSoloActoGarantia ? this.tieneErroresConfiguracionActo : this.tieneErroresConfiguracionContrato;
+		return this.loading || (this.generacionSoloActoGarantia ? this.tieneErroresConfiguracionActo : this.tieneErroresConfiguracionContrato);
 	}
 
 	sanitizeDigitsOnlyInput(event) {
@@ -3078,7 +3134,10 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 	handleDatoContratoChange(event) {
 		const fieldKey = event.target.dataset.clave;
-		const fieldValue = event.detail?.value ?? event.target.value;
+		const fieldValue =
+			event.target.dataset.soloDigitos !== undefined
+				? this.sanitizeDigitsOnlyInput(event)
+				: (event.detail?.value ?? event.target.value);
 		if (NON_FUTURE_DATE_ERROR_BY_FIELD_KEY[fieldKey]) {
 			event.target.reportValidity();
 		}
@@ -3178,7 +3237,10 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		if (!nonFutureDateInputsAreValid) {
 			return;
 		}
-		const numericInputsAreValid = [...this.template.querySelectorAll('lightning-input[type="number"]')].every((input) => input.reportValidity());
+		const numericInputsAreValid = [
+			...this.template.querySelectorAll('lightning-input[type="number"]'),
+			...this.template.querySelectorAll('lightning-input[data-solo-digitos]'),
+		].every((input) => input.reportValidity());
 		if (!numericInputsAreValid) {
 			return;
 		}
@@ -3214,7 +3276,6 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			return;
 		}
 
-		this.showModalDatosPagare = false;
 		this.loading = true;
 		try {
 			await guardarDatosYPrepararGeneracion({
@@ -3232,6 +3293,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			if (!this.generacionSoloActoGarantia) {
 				await generarPagare({ residentialLoanApplicationId: this.recordId });
 			}
+			this.resetModalDatosPagare();
 			this.showToast(
 				'Actualizado',
 				this.generacionSoloActoGarantia ? 'Acto de garantía solidaria generado correctamente.' : 'Documentos generados correctamente.',
@@ -3240,8 +3302,9 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			await this.refreshAll();
 		} catch (e) {
 			this.showToast('Error', this.getErrorMessage(e, 'No se pudo generar el pagare.'), 'error');
+		} finally {
+			this.loading = false;
 		}
-		this.loading = false;
 	}
 
 	handlePlanillaDesembolsoLegacy() {
