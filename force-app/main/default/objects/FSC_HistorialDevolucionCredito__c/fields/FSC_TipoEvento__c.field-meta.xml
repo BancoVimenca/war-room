@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FSC_TipoEvento__c</fullName>
+    <label>Tipo de Evento</label>
+    <required>true</required>
+    <trackTrending>false</trackTrending>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Devolución</fullName>
+                <default>true</default>
+                <label>Devolución</label>
+            </value>
+            <value>
+                <fullName>Devolución a Oficial de Negocio</fullName>
+                <default>false</default>
+                <label>Devolución a Oficial de Negocio</label>
+            </value>
+            <value>
+                <fullName>Reenvío Oficial</fullName>
+                <default>false</default>
+                <label>Reenvío Oficial</label>
+            </value>
+            <value>
+                <fullName>Validación de Documentos</fullName>
+                <default>false</default>
+                <label>Validación de Documentos</label>
+            </value>
+            <value>
+                <fullName>Recomendación</fullName>
+                <default>false</default>
+                <label>Recomendación</label>
+            </value>
+            <value>
+                <fullName>Recomendación con Condición</fullName>
+                <default>false</default>
+                <label>Recomendación con Condición</label>
+            </value>
+            <value>
+                <fullName>Envío a Supervisor</fullName>
+                <default>false</default>
+                <label>Envío a Supervisor</label>
+            </value>
+            <value>
+                <fullName>Devolución Supervisor → Analista</fullName>
+                <default>false</default>
+                <label>Devolución Supervisor → Analista</label>
+            </value>
+            <value>
+                <fullName>Aprobación</fullName>
+                <default>false</default>
+                <label>Aprobación</label>
+            </value>
+            <value>
+                <fullName>Aprobación con Condición</fullName>
+                <default>false</default>
+                <label>Aprobación con Condición</label>
+            </value>
+            <value>
+                <fullName>Rechazo</fullName>
+                <default>false</default>
+                <label>Rechazo</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

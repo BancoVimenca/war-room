@@ -1,0 +1,73 @@
+<template>
+	<lightning-card class="returnAuditCard">
+		<div class="header">
+			<div class="headerLeft">
+				<div class="iconWrap">
+					<lightning-icon
+						icon-name="utility:undo"
+						size="small"
+						alternative-text="Auditoría de devoluciones">
+					</lightning-icon>
+				</div>
+				<div>
+					<div class="title">{title}</div>
+					<div class="subtitle">Trazabilidad de acciones y devoluciones</div>
+				</div>
+			</div>
+			<div class="counterBadge" title="Cantidad total de devoluciones a Oficial de Negocio">{totalDevoluciones}</div>
+		</div>
+
+		<div class="container">
+			<template if:true={ultimaDevolucionFormatted}>
+				<div class="summaryBanner">
+					Última devolución registrada: <strong>{ultimaDevolucionFormatted}</strong>
+				</div>
+			</template>
+
+			<template if:true={hasItems}>
+				<template for:each={visibleItems} for:item="item">
+					<div key={item.id} class="auditItem">
+						<div class="itemHeader">
+							<span class="stepName">{item.tituloEvento}</span>
+							<span class={item.badgeClass}>{item.badgeLabel}</span>
+						</div>
+						<div class="detailLine">
+							<span class="label">Fecha y hora:&nbsp;</span><span>{item.fechaHoraFormatted}</span>
+						</div>
+						<div class="detailLine">
+							<span class="label">Ejecutado por:&nbsp;</span>
+							<span>
+								{item.usuarioNombre}
+								<template if:true={item.rolOrigen}> ({item.rolOrigen})</template>
+							</span>
+						</div>
+						<div class="detailLine commentsLine">
+							<span class="label">Comentarios:&nbsp;</span>
+							<lightning-formatted-text value={item.comentarios}></lightning-formatted-text>
+						</div>
+						<template if:true={item.hasDocumentos}>
+							<div class="docsBox">
+								<div class="docsBoxTitle">Documentos pendientes u observados al devolver:</div>
+								<lightning-formatted-text value={item.documentosPendientes}></lightning-formatted-text>
+							</div>
+						</template>
+					</div>
+				</template>
+			</template>
+
+			<template if:true={showEmpty}>
+				<div class="emptyState">Sin devoluciones registradas entre Analista y Oficial de Negocio.</div>
+			</template>
+
+			<template if:true={error}>
+				<div class="errorState">{errorMessage}</div>
+			</template>
+		</div>
+
+		<template if:true={showViewMore}>
+			<div class="footer">
+				<button class="viewMoreButton" onclick={handleViewMore}>Ver más</button>
+			</div>
+		</template>
+	</lightning-card>
+</template>
