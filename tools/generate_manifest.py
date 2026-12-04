@@ -25,6 +25,7 @@ from collections import defaultdict
 
 FOLDER_TO_METADATA = {
     'classes': 'ApexClass',
+    'pages': 'ApexPage',
     'triggers': 'ApexTrigger',
     'lwc': 'LightningComponentBundle',
     'aura': 'AuraDefinitionBundle',
