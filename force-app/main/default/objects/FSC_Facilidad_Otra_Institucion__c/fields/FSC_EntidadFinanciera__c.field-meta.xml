@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='utf-8'?>
 <CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>FSC_EntidadFinanciera__c</fullName>
     <label>Entidad Financiera</label>
@@ -1000,6 +1000,16 @@
                 <label>Cooperativa San Miguel</label>
             </value>
             <value>
+                <fullName>INVERSIONES BIENES MUEBLES E INMUEBLES CEGARDI</fullName>
+                <default>false</default>
+                <label>INVERSIONES BIENES MUEBLES E INMUEBLES CEGARDI</label>
+            </value>
+            <value>
+                <fullName>DELIVERY HERO</fullName>
+                <default>false</default>
+                <label>DELIVERY HERO</label>
+            </value>
+            <value>
                 <fullName>INMOBILIARIA E INVERSIONES ANABEL, S.R.L. (CARRETERA MELLA LENERNA)”</fullName>
                 <default>false</default>
                 <isActive>false</isActive>
@@ -1018,14 +1028,9 @@
                 <label>“COOPERATIVA FAMILIAR SERVICIOS MULTIPLES ELADIO FELIZ(VIVITO), INC.</label>
             </value>
                     <value>
-                <fullName>INVERSIONES BIENES MUEBLES E INMUEBLES CEGARDI</fullName>
+                <fullName>MUEBLES DEL ESTE</fullName>
                 <default>false</default>
-                <label>INVERSIONES BIENES MUEBLES E INMUEBLES CEGARDI</label>
-            </value>
-            <value>
-                <fullName>DELIVERY HERO</fullName>
-                <default>false</default>
-                <label>DELIVERY HERO</label>
+                <label>MUEBLES DEL ESTE</label>
             </value>
         </valueSetDefinition>
     </valueSet>
