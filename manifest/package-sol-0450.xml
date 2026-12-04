@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>FSC_ContratoConsumoHipotecario</members>
+        <members>FSC_ContratoHipFideicomisoBajoCosto</members>
+        <members>FSC_ContratoHipFideicomisoNormal</members>
+        <members>FSC_ContratoHipotecarioEmpresa</members>
+        <members>FSC_ContratoHipotecarioEmpresaLey158</members>
+        <members>FSC_ContratoHipotecarioPersonaFisica</members>
+        <members>FSC_ContratoPrestamoComercialCH</members>
+        <members>FSC_ContratoPrestamoComercialGMSP</members>
+        <members>FSC_ContratoPrestamoComercialGS</members>
+        <members>FSC_ContratoPrestamoComercialGarantiaCD</members>
+        <members>FSC_ContratoPrestamoComercialSF</members>
+        <members>FSC_ContratoPrestamoConsumoVehiculo</members>
+        <name>ApexPage</name>
+    </types>
+    <version>62.0</version>
+</Package>
