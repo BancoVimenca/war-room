@@ -373,10 +373,7 @@ public without sharing class FSC_RlaAccionesController {
 				result.put('isCommitteeStage', new Set<String>{ 'VPEjecutivo', 'VPBanca', 'ComiteII', 'ComiteSuperior' }.contains(paso));
 				result.put(
 					'canApproveWithConditions',
-					new Set<String>{ 'SubgerenteOGerente', 'VPEjecutivo', 'VPBanca', 'ComiteII', 'ComiteSuperior' }.contains(paso) ||
-						(paso == 'Analista' &&
-						(solicitud.FSC_InstanciaAprobacion__c == FSC_InstanciasCreditoService.ANALISTA ||
-						solicitud.FSC_InstanciaAprobacion__c == FSC_InstanciasCreditoService.ANALISTA_GERENCIA))
+					new Set<String>{ 'Analista', 'Subgerente', 'Gerente', 'SubgerenteOGerente', 'VPEjecutivo', 'VPBanca', 'ComiteII', 'ComiteSuperior' }.contains(paso)
 				);
 				result.put(
 					'isAnalistaGerenciaInstance',
@@ -642,6 +639,7 @@ public without sharing class FSC_RlaAccionesController {
 			SELECT
 				Id,
 				FSC_Subestado__c,
+				FSC_SubetapaAnalisis__c,
 				FSC_DebeRevisarComite__c,
 				FSC_DebeRevisarSupervisor__c,
 				FSC_Aprobado_con_Condiciones__c,
@@ -681,14 +679,22 @@ public without sharing class FSC_RlaAccionesController {
 			rlaAntesAprobacion.FSC_Aprobado_con_Condiciones__c != true &&
 			normalize(rlaAntesAprobacion.FSC_Subestado__c) == SUBESTADO_ANALISIS_CREDITO_NORM;
 
-		if (esProcesoAnalista && esInstanciasCredito) {
+		if (esProcesoAnalista && esInstanciasCredito && rlaAntesAprobacion.FSC_SubetapaAnalisis__c != 'Comité o Instancia de Aprobación') {
 			ResidentialLoanApplication actualizacion = new ResidentialLoanApplication(
 				Id = residentialLoanApplicationId,
-				FSC_Recomendaciones__c = comentario.trim()
+				FSC_Recomendaciones__c = comentario.trim(),
+				FSC_SubetapaAnalisis__c = 'Comité o Instancia de Aprobación'
 			);
 			if (exigirHistorialAnalista)
 				actualizacion.FSC_HistorialPago__c = historialPago.trim();
 			update actualizacion;
+			FSC_DevolucionesCreditoAuditController.registrarEventoAuditoria(
+				residentialLoanApplicationId,
+				'Recomendación',
+				'Analista de crédito',
+				comentario.trim()
+			);
+			return;
 		}
 		List<Approval.ProcessWorkitemRequest> requests = new List<Approval.ProcessWorkitemRequest>();
 		for (ProcessInstanceWorkitem wi : workItems) {
@@ -746,6 +752,12 @@ public without sharing class FSC_RlaAccionesController {
 				FSC_CreditoAprobadoLockService.finalizarDecisionComite();
 			}
 		}
+		FSC_DevolucionesCreditoAuditController.registrarEventoAuditoria(
+			residentialLoanApplicationId,
+			esProcesoAnalista ? 'Recomendación' : 'Aprobación',
+			esProcesoAnalista ? 'Analista de crédito' : 'Comité / Gerencia',
+			comentario.trim()
+		);
 	}
 
 	@AuraEnabled
@@ -1253,8 +1265,11 @@ public without sharing class FSC_RlaAccionesController {
 		if (otrasCondicionesComite != null && otrasCondicionesComite.length() > 2000) {
 			throw new AuraHandledException('Otras condiciones máximo 2000 caracteres.');
 		}
-		validateCurrentUserCanActOnApproval(residentialLoanApplicationId, 'FSC_ComiteDeCredito');
 		List<ProcessInstanceWorkitem> pendientesCondicion = getActiveWorkItems(residentialLoanApplicationId);
+		if (pendientesCondicion.isEmpty()) {
+			throw new AuraHandledException('No hay un proceso de aprobación activo para esta acción.');
+		}
+		validateCurrentUserCanActOnWorkItems(pendientesCondicion);
 		Boolean esInstancia =
 			!pendientesCondicion.isEmpty() &&
 			pendientesCondicion[0].ProcessInstance.ProcessDefinition.DeveloperName == FSC_InstanciasCreditoService.PROCESO;
@@ -1262,7 +1277,7 @@ public without sharing class FSC_RlaAccionesController {
 		Boolean esPasoAnalista = pasoActual == 'Analista';
 		if (
 			esInstancia &&
-			!new Set<String>{ 'Analista', 'SubgerenteOGerente', 'VPEjecutivo', 'VPBanca', 'ComiteII', 'ComiteSuperior' }.contains(pasoActual)
+			!new Set<String>{ 'Analista', 'Subgerente', 'Gerente', 'SubgerenteOGerente', 'VPEjecutivo', 'VPBanca', 'ComiteII', 'ComiteSuperior' }.contains(pasoActual)
 		) {
 			throw new AuraHandledException('Las condiciones no pueden registrarse en esta etapa del proceso.');
 		}
@@ -1274,6 +1289,7 @@ public without sharing class FSC_RlaAccionesController {
 			FSC_TasaInteresAprobada__c = tasaInteresAprobada,
 			FSC_OtrasCondicionesComite__c = otrasCondicionesComite,
 			FSC_Aprobado_con_Condiciones__c = !esPasoAnalista,
+			FSC_SubetapaAnalisis__c = esPasoAnalista ? 'Comité o Instancia de Aprobación' : 'Aprobación de Cliente',
 			FSC_SolicitudAprobadaPorComite__c = !esInstancia,
 			FSC_FechaYHoraAprobacionComite__c = esInstancia ? null : System.now()
 		);
@@ -1285,6 +1301,12 @@ public without sharing class FSC_RlaAccionesController {
 				: 'Aprobado con condiciones. Pendiente de aceptación del cliente.';
 			aprobarProcesoActualInterno(residentialLoanApplicationId, msgCondicion, null, false);
 		}
+		FSC_DevolucionesCreditoAuditController.registrarEventoAuditoria(
+			residentialLoanApplicationId,
+			esPasoAnalista ? 'Recomendación con Condición' : 'Aprobación con Condición',
+			esPasoAnalista ? 'Analista de crédito' : 'Comité / Gerencia',
+			otrasCondicionesComite
+		);
 	}
 
 	@AuraEnabled
@@ -1334,18 +1356,14 @@ public without sharing class FSC_RlaAccionesController {
 			}
 			if (!FeatureManagement.checkPermission(PERMISO_ADMINISTRADOR)) {
 				FSC_RlaApprovalAdminClient.returnToAnalyst(residentialLoanApplicationId, motivo);
-				return;
+			} else {
+				FSC_RlaApprovalAdminService.returnToAnalyst(residentialLoanApplicationId, motivo);
 			}
-			FSC_RlaApprovalAdminService.returnToAnalyst(residentialLoanApplicationId, motivo);
-			return;
-		}
-
-		if (shouldUsePrivilegedSupervisorFallback(residentialLoanApplicationId)) {
+		} else if (shouldUsePrivilegedSupervisorFallback(residentialLoanApplicationId)) {
 			FSC_RlaApprovalAdminClient.returnToAnalyst(residentialLoanApplicationId, motivo);
-			return;
+		} else {
+			FSC_RlaApprovalAdminService.returnToAnalyst(residentialLoanApplicationId, motivo);
 		}
-
-		FSC_RlaApprovalAdminService.returnToAnalyst(residentialLoanApplicationId, motivo);
 		update new ResidentialLoanApplication(Id = residentialLoanApplicationId, FSC_SubetapaAnalisis__c = 'Realizar Evaluación');
 		FSC_DevolucionesCreditoAuditController.registrarEventoAuditoria(
 			residentialLoanApplicationId,
@@ -1373,18 +1391,14 @@ public without sharing class FSC_RlaAccionesController {
 				throw new AuraHandledException('La decisión ya está en revisión de Supervisor.');
 			if (!FeatureManagement.checkPermission(PERMISO_ADMINISTRADOR)) {
 				FSC_RlaApprovalAdminClient.sendToSupervisor(residentialLoanApplicationId);
-				return;
+			} else {
+				FSC_RlaApprovalAdminService.sendToSupervisor(residentialLoanApplicationId);
 			}
-			FSC_RlaApprovalAdminService.sendToSupervisor(residentialLoanApplicationId);
-			return;
-		}
-
-		if (shouldUsePrivilegedSupervisorFallback(residentialLoanApplicationId)) {
+		} else if (shouldUsePrivilegedSupervisorFallback(residentialLoanApplicationId)) {
 			FSC_RlaApprovalAdminClient.sendToSupervisor(residentialLoanApplicationId);
-			return;
+		} else {
+			FSC_RlaApprovalAdminService.sendToSupervisor(residentialLoanApplicationId);
 		}
-
-		FSC_RlaApprovalAdminService.sendToSupervisor(residentialLoanApplicationId);
 		update new ResidentialLoanApplication(Id = residentialLoanApplicationId, FSC_SubetapaAnalisis__c = 'En Revisión Supervisor');
 		FSC_DevolucionesCreditoAuditController.registrarEventoAuditoria(
 			residentialLoanApplicationId,
@@ -1779,6 +1793,34 @@ public without sharing class FSC_RlaAccionesController {
 	}
 
 	@AuraEnabled
+	public static String enviarDocumentacionAnalisis(Id residentialLoanApplicationId, String comentarioOficial) {
+		if (residentialLoanApplicationId == null) {
+			throw new AuraHandledException('Solicitud requerida.');
+		}
+		if (!testBypassPermissions && !FeatureManagement.checkPermission(PERMISO_ADMINISTRADOR)) {
+			List<UserRecordAccess> accesos = [
+				SELECT RecordId, HasEditAccess FROM UserRecordAccess
+				WHERE UserId = :UserInfo.getUserId() AND RecordId = :residentialLoanApplicationId
+			];
+			if (!FeatureManagement.checkPermission(PERMISO_OFICIAL_NEGOCIO) || accesos.isEmpty() || !accesos[0].HasEditAccess) {
+				throw new AuraHandledException('Necesita permiso de Oficial de Negocio y acceso de edición a la solicitud.');
+			}
+		}
+		ResidentialLoanApplication solicitud = [
+			SELECT FSC_Subestado__c, FSC_Doc_Completa_Analisis__c
+			FROM ResidentialLoanApplication WHERE Id = :residentialLoanApplicationId FOR UPDATE
+		];
+		if (solicitud.FSC_Subestado__c != SUBESTADO_RECEPCION_ANALISIS || solicitud.FSC_Doc_Completa_Analisis__c == true) {
+			throw new AuraHandledException('El envío está disponible en Recepción de documentos – Análisis con documentación pendiente.');
+		}
+		String aviso = validateChecklistUploadCompletenessInternal(residentialLoanApplicationId, true);
+		if (aviso != null) return aviso;
+
+		registrarDocumentacionCompletaAnalisis(residentialLoanApplicationId, comentarioOficial);
+		return null;
+	}
+
+	@AuraEnabled
 	public static void marcarDocCompletaAnalisis(Id residentialLoanApplicationId) {
 		marcarDocCompletaAnalisisConComentario(residentialLoanApplicationId, null);
 	}
@@ -1790,11 +1832,28 @@ public without sharing class FSC_RlaAccionesController {
 		}
 
 		validateChecklistUploadCompletenessInternal(residentialLoanApplicationId);
+		registrarDocumentacionCompletaAnalisis(residentialLoanApplicationId, comentarioOficial);
+	}
 
+	private static void registrarDocumentacionCompletaAnalisis(Id residentialLoanApplicationId, String comentarioOficial) {
 		ResidentialLoanApplication upd = new ResidentialLoanApplication(Id = residentialLoanApplicationId, FSC_Doc_Completa_Analisis__c = true);
 
 		update upd;
-		FSC_DevolucionesCreditoAuditController.registrarReenvioSiTuvoDevoluciones(residentialLoanApplicationId, comentarioOficial);
+		Integer historialCount = [
+			SELECT COUNT()
+			FROM FSC_HistorialDevolucionCredito__c
+			WHERE FSC_SolicitudDeCredito__c = :residentialLoanApplicationId
+		];
+		if (historialCount == 0) {
+			FSC_DevolucionesCreditoAuditController.registrarEventoAuditoria(
+				residentialLoanApplicationId,
+				'Reenvío a Análisis de Crédito',
+				'Oficial de negocio',
+				String.isBlank(comentarioOficial) ? 'Documentación completada y enviada a Análisis de Crédito.' : comentarioOficial
+			);
+		} else {
+			FSC_DevolucionesCreditoAuditController.registrarReenvioSiTuvoDevoluciones(residentialLoanApplicationId, comentarioOficial);
+		}
 	}
 
 	@AuraEnabled
@@ -1965,6 +2024,7 @@ public without sharing class FSC_RlaAccionesController {
 			String message = (outputItem == null || String.isBlank(outputItem.message)) ? 'No se pudo generar el pagare.' : outputItem.message;
 			throw new AuraHandledException(message);
 		}
+		FSC_DocumentoLegalService.notificarOficialPagareNoNotarial(residentialLoanApplicationId);
 	}
 
 	@AuraEnabled
@@ -1985,6 +2045,16 @@ public without sharing class FSC_RlaAccionesController {
 	@AuraEnabled
 	public static void validarDocumentosLegales(Id residentialLoanApplicationId) {
 		FSC_DocumentoLegalService.validar(residentialLoanApplicationId);
+	}
+
+	@AuraEnabled
+	public static Map<String, Object> validarPagareLegal(Id residentialLoanApplicationId) {
+		return FSC_DocumentoLegalService.validarPagare(residentialLoanApplicationId);
+	}
+
+	@AuraEnabled
+	public static Map<String, Object> validarContratoLegal(Id residentialLoanApplicationId) {
+		return FSC_DocumentoLegalService.validarContrato(residentialLoanApplicationId);
 	}
 
 	@AuraEnabled
@@ -2747,6 +2817,10 @@ public without sharing class FSC_RlaAccionesController {
 				);
 			}
 
+			if (row.estadoRevision == ESTADO_APROBADO && !tieneRespaldoChecklist(row)) {
+				throw new AuraHandledException('El documento aprobado ' + row.nombreDocumento +
+					' ya no tiene adjunto. Reábralo para completar el respaldo.');
+			}
 			if (row.estadoRevision == ESTADO_OBSERVADO && String.isBlank(row.comentario)) {
 				throw new AuraHandledException('Si un documento queda con estado "Observado", debe ingresar un comentario antes de aprobar.');
 			}
@@ -2754,6 +2828,10 @@ public without sharing class FSC_RlaAccionesController {
 	}
 
 	private static void validateChecklistUploadCompletenessInternal(Id residentialLoanApplicationId) {
+		validateChecklistUploadCompletenessInternal(residentialLoanApplicationId, false);
+	}
+
+	private static String validateChecklistUploadCompletenessInternal(Id residentialLoanApplicationId, Boolean reabrirFilas) {
 		ResidentialLoanApplication rla = [
 			SELECT Id, FSC_Subestado__c
 			FROM ResidentialLoanApplication
@@ -2763,7 +2841,7 @@ public without sharing class FSC_RlaAccionesController {
 
 		Set<String> relevantCategories = getRelevantChecklistCategories(rla.FSC_Subestado__c);
 		if (relevantCategories.isEmpty()) {
-			return;
+			return null;
 		}
 
 		List<FSC_ChecklistDocsController.RowDTO> rows = FSC_ChecklistDocsController.initAndGetRows(residentialLoanApplicationId);
@@ -2781,15 +2859,46 @@ public without sharing class FSC_RlaAccionesController {
 			);
 		}
 
+		List<String> faltantes = new List<String>();
+		Boolean hayAprobadosSinRespaldo = false;
 		for (FSC_ChecklistDocsController.RowDTO row : relevantRows) {
-			Boolean hasFile = row.files != null && !row.files.isEmpty();
-			Boolean isApproved = row.estadoRevision != null && row.estadoRevision.trim().equalsIgnoreCase('Aprobado');
-			if (row.noAplica != true && !hasFile && !isApproved) {
-				throw new AuraHandledException(
-					'Debe cargar o marcar como "No aplica" todos los documentos de la categoria correspondiente antes de enviar a revision.'
-				);
+			if (!tieneRespaldoChecklist(row)) {
+				String documento = etiquetaChecklist(row);
+				if (row.estadoRevision == ESTADO_APROBADO) {
+					hayAprobadosSinRespaldo = true;
+					faltantes.add(documento + ' (requiere reapertura)');
+				} else {
+					faltantes.add(documento);
+				}
 			}
 		}
+		if (reabrirFilas && hayAprobadosSinRespaldo) {
+			Set<Id> idsReabiertos = FSC_ChecklistDocsController.observarAprobadosSinRespaldo(
+				residentialLoanApplicationId, 'Reabierto al intentar enviar a análisis porque la fila aprobada no tiene un archivo vinculado.'
+			);
+			if (!idsReabiertos.isEmpty()) {
+				List<String> reabiertos = new List<String>();
+				for (FSC_ChecklistDocsController.RowDTO row : relevantRows) {
+					if (idsReabiertos.contains(row.joinId)) reabiertos.add(etiquetaChecklist(row));
+				}
+				return 'Documentos reabiertos por falta de adjunto: ' + String.join(reabiertos, ' | ').abbreviate(850) +
+					'. La solicitud sigue en Recepción. Complete esas filas y vuelva a enviar.';
+			}
+		}
+		if (!faltantes.isEmpty()) {
+			throw new AuraHandledException('Faltan documentos antes de enviar a revisión: ' +
+				String.join(faltantes, ' | ').abbreviate(850) + '. Adjunte el archivo en cada fila o guarde No aplica si corresponde.');
+		}
+		return null;
+	}
+
+	private static String etiquetaChecklist(FSC_ChecklistDocsController.RowDTO row) {
+		String documento = String.isBlank(row.nombreDocumento) ? 'Documento del checklist' : row.nombreDocumento;
+		return row.nroDocumento == null ? documento : row.nroDocumento + '. ' + documento;
+	}
+
+	private static Boolean tieneRespaldoChecklist(FSC_ChecklistDocsController.RowDTO row) {
+		return FSC_ChecklistDocsController.tieneRespaldo(row.noAplica, row.files != null && !row.files.isEmpty());
 	}
 
 	private static Set<String> getRelevantChecklistCategories(String subestado) {

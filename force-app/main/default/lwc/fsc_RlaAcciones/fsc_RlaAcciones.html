@@ -47,11 +47,29 @@
 						<span class="text">Responsable de {contextoManual.etapa}: <strong>{responsableManual}</strong></span>
 					</div>
 				</template>
+				<template if:true={isSubstatusDocumentacionContratos}>
+					<div class="banner warning">
+						<span class="icon">⚠️</span>
+						<span class="text">
+							Proceso activo asignado al Oficial de Negocio: <strong>{oficialResponsableName}</strong>
+						</span>
+					</div>
+				</template>
 				<template if:true={showEnviarDocumentacionContratos}>
 					<div class="banner warning">
+						<span class="icon">⚠️</span>
 						<span class="text"
 							>Debe cargar documentación para confección de contrato en pestaña Checklist de Documentos, luego presionar el botón para
 							enviar a revisión.</span
+						>
+					</div>
+				</template>
+				<template if:true={showDocumentacionContratosEspera}>
+					<div class="banner warning">
+						<span class="icon">ℹ️</span>
+						<span class="text"
+							>Pendiente que el Oficial de Negocio (<strong>{oficialResponsableName}</strong>) cargue o marque "No aplica" en los
+							Documentos para confección de contrato en la pestaña Checklist de Documentos y envíe la solicitud a revisión.</span
 						>
 					</div>
 				</template>
@@ -406,6 +424,16 @@
 					<div class="banner warning">
 						<span class="icon">⚠️</span>
 						<span class="text">La excepción fue aprobada con condición. Registre la respuesta del cliente.</span>
+					</div>
+				</template>
+
+				<template if:true={showTurnoInformativoBanner}>
+					<div class="banner warning">
+						<span class="icon">⚠️</span>
+						<span class="text">
+							Proceso activo asignado a: <strong>{turnoInformativoResponsable}</strong>
+							<br />{turnoInformativoDetalle}
+						</span>
 					</div>
 				</template>
 
@@ -832,17 +860,34 @@
 						</template>
 
 						<template if:true={showRevisionDocumentosButtons}>
+							<div class="slds-text-body_small slds-text-align_center slds-m-bottom_x-small">
+								<span><strong>Pagaré:</strong> {estadoValidacionPagareLabel}</span>
+								<template if:true={revisionDocumentos.requiereAdicional}>
+									<span class="slds-m-left_small"><strong>Contrato:</strong> {estadoValidacionContratoLabel}</span>
+								</template>
+							</div>
 							<div class="btnRow center">
-								<lightning-button
-									variant="brand"
-									label="Validado"
-									onclick={handleValidarDocumentosLegales}
-									disabled={disableValidarDocumentos}></lightning-button>
-								<template if:true={showEditarDocumentosLegales}>
+								<template if:true={showValidarPagareButton}>
+									<lightning-button
+										variant="brand"
+										label="Validar pagaré"
+										onclick={handleValidarPagareLegal}
+										disabled={disableValidarPagare}></lightning-button>
+								</template>
+								<template if:true={showValidarContratoButton}>
+									<lightning-button
+										variant="brand"
+										label="Validar contrato"
+										onclick={handleValidarContratoLegal}
+										disabled={disableValidarContrato}></lightning-button>
+								</template>
+								<template if:true={showEditarPagareButton}>
 									<lightning-button
 										label="Editar pagaré"
 										onclick={handleEditarPagare}
 										disabled={loading}></lightning-button>
+								</template>
+								<template if:true={showEditarContratoButton}>
 									<lightning-button
 										label="Editar contrato"
 										onclick={handleEditarContrato}
@@ -1274,10 +1319,7 @@
 					<h2 class="slds-text-heading_medium">{tituloModalGeneracion}</h2>
 				</header>
 
-				<div class="slds-modal__content slds-p-around_medium slds-is-relative">
-					<template if:true={loading}>
-						<lightning-spinner alternative-text="Procesando"></lightning-spinner>
-					</template>
+				<div class="slds-modal__content slds-p-around_medium">
 					<template if:true={mostrarSeccionPagareGeneracion}>
 						<h3 class="slds-text-heading_small">Datos obligatorios para pagaré</h3>
 						<p class="slds-text-body_small slds-text-color_weak slds-m-bottom_small">{tipoPagareGeneracion}</p>
@@ -1374,19 +1416,6 @@
 													value={campo.valor}
 													onchange={handleDatoContratoChange}
 													required={campo.requerido}></lightning-input>
-												<lightning-input
-													if:true={campo.esSoloDigitos}
-													type="text"
-													inputmode="numeric"
-													pattern="[0-9]*"
-													maxlength={campo.longitudMaxima}
-													data-clave={campo.clave}
-													data-solo-digitos
-													label={campo.etiqueta}
-													value={campo.valor}
-													onchange={handleDatoContratoChange}
-													message-when-pattern-mismatch="Ingrese únicamente números."
-													required={campo.requerido}></lightning-input>
 												<lightning-combobox
 													if:true={campo.esLista}
 													data-clave={campo.clave}
@@ -1476,20 +1505,6 @@
 												label={campo.etiqueta}
 												value={campo.valor}
 												onchange={handleDatoContratoChange}
-												required={campo.requerido}>
-											</lightning-input>
-											<lightning-input
-												if:true={campo.esSoloDigitos}
-												type="text"
-												inputmode="numeric"
-												pattern="[0-9]*"
-												maxlength={campo.longitudMaxima}
-												data-clave={campo.clave}
-												data-solo-digitos
-												label={campo.etiqueta}
-												value={campo.valor}
-												onchange={handleDatoContratoChange}
-												message-when-pattern-mismatch="Ingrese únicamente números."
 												required={campo.requerido}>
 											</lightning-input>
 											<lightning-combobox
@@ -1611,19 +1626,6 @@
 												value={campo.valor}
 												onchange={handleDatoContratoChange}
 												required={campo.requerido}></lightning-input>
-											<lightning-input
-												if:true={campo.esSoloDigitos}
-												type="text"
-												inputmode="numeric"
-												pattern="[0-9]*"
-												maxlength={campo.longitudMaxima}
-												data-clave={campo.clave}
-												data-solo-digitos
-												label={campo.etiqueta}
-												value={campo.valor}
-												onchange={handleDatoContratoChange}
-												message-when-pattern-mismatch="Ingrese únicamente números."
-												required={campo.requerido}></lightning-input>
 											<lightning-combobox
 												if:true={campo.esLista}
 												data-clave={campo.clave}
@@ -1695,19 +1697,6 @@
 												value={campo.valor}
 												onchange={handleDatoContratoChange}
 												required={campo.requerido}></lightning-input>
-											<lightning-input
-												if:true={campo.esSoloDigitos}
-												type="text"
-												inputmode="numeric"
-												pattern="[0-9]*"
-												maxlength={campo.longitudMaxima}
-												data-clave={campo.clave}
-												data-solo-digitos
-												label={campo.etiqueta}
-												value={campo.valor}
-												onchange={handleDatoContratoChange}
-												message-when-pattern-mismatch="Ingrese únicamente números."
-												required={campo.requerido}></lightning-input>
 											<lightning-combobox
 												if:true={campo.esLista}
 												data-clave={campo.clave}
@@ -1729,7 +1718,6 @@
 					<lightning-button
 						variant="neutral"
 						label="Cancelar"
-						disabled={loading}
 						onclick={closeModalDatosPagare}>
 					</lightning-button>
 					<lightning-button

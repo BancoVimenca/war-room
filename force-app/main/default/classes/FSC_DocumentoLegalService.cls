@@ -243,13 +243,22 @@ public with sharing class FSC_DocumentoLegalService {
     Id solicitudId,
     Boolean bloquear
   ) {
+    return solicitud(solicitudId, bloquear, false);
+  }
+
+  private static ResidentialLoanApplication solicitud(
+    Id solicitudId,
+    Boolean bloquear,
+    Boolean permitirOficialNoNotarial
+  ) {
     if (solicitudId == null)
       throw new AuraHandledException('Solicitud requerida.');
     String consulta =
-      'SELECT Id, Status, RecordType.DeveloperName, FSC_Subestado__c, FSC_UsuarioPagaresYContratos__c, ' +
+      'SELECT Id, Name, OwnerId, Status, RecordType.DeveloperName, FSC_Subestado__c, FSC_UsuarioPagaresYContratos__c, ' +
       'FSC_Pagares_y_Plantillas_Generados__c, FSC_Contrato_Generado__c, FSC_Pignoracion_Generada__c, ' +
       'FSC_RequiereContratoPagareNotarial__c, FSC_Excepcion_Contrato_Notarial__c, ' +
-      'FSC_Requiere_Acto_Garantia__c, FSC_Acto_Garantia_Generado__c ' +
+      'FSC_Requiere_Acto_Garantia__c, FSC_Acto_Garantia_Generado__c, ' +
+      'FSC_PagareValidado__c, FSC_ContratoValidado__c ' +
       'FROM ResidentialLoanApplication WHERE Id = :solicitudId';
     if (bloquear)
       consulta += ' FOR UPDATE';
@@ -257,11 +266,17 @@ public with sharing class FSC_DocumentoLegalService {
     if (solicitudes.isEmpty())
       throw new AuraHandledException('No tiene acceso a la solicitud.');
     ResidentialLoanApplication rla = solicitudes[0];
+    Boolean esLegalOAdmin = FSC_RoleAuthorizationService.canManagePagares(
+      rla.FSC_UsuarioPagaresYContratos__c
+    );
+    Boolean esOficialPermitido =
+      permitirOficialNoNotarial &&
+      !esPagareNotarial(rla) &&
+      rla.OwnerId == UserInfo.getUserId();
     if (
       !(Test.isRunningTest() && bypassAuthorization) &&
-      !FSC_RoleAuthorizationService.canManagePagares(
-        rla.FSC_UsuarioPagaresYContratos__c
-      )
+      !esLegalOAdmin &&
+      !esOficialPermitido
     ) {
       throw new AuraHandledException(
         'Solo el responsable de pagarés y contratos o un administrador puede realizar esta acción.'
@@ -277,6 +292,26 @@ public with sharing class FSC_DocumentoLegalService {
       );
     }
     return rla;
+  }
+
+  public static Boolean esPagareNotarial(ResidentialLoanApplication rla) {
+    if (rla == null)
+      return true;
+    String rt = rla.RecordType?.DeveloperName;
+    if (rt == 'FSC_Solicitud_Credito_Consumo') {
+      return FSC_ConsumoDocumentoResolver.resolve(rla.Id).codigoPagare ==
+        FSC_ConsumoDocumentoResolver.PAGARE_NOTARIAL;
+    }
+    if (rt == 'FSC_Solicitud_Credito_PYME') {
+      return rla.FSC_RequiereContratoPagareNotarial__c == true;
+    }
+    if (
+      rt == 'FSC_Solicitud_Credito_Vehiculo' ||
+      rt == 'FSC_Solicitud_Credito_Hipotecario'
+    ) {
+      return rla.FSC_Excepcion_Contrato_Notarial__c == true;
+    }
+    return true;
   }
 
   /** Replica las reglas actuales que deciden si se necesita un segundo documento. */
@@ -362,7 +397,7 @@ public with sharing class FSC_DocumentoLegalService {
   }
 
   public static Map<String, Object> contexto(Id solicitudId) {
-    ResidentialLoanApplication rla = solicitud(solicitudId, false);
+    ResidentialLoanApplication rla = solicitud(solicitudId, false, true);
     Map<String, ContentVersion> documentos = archivos(solicitudId);
     String adicional = documentoAdicional(rla);
     Boolean listo =
@@ -370,6 +405,21 @@ public with sharing class FSC_DocumentoLegalService {
       (adicional == null || documentos.containsKey(adicional)) &&
       (rla.FSC_Requiere_Acto_Garantia__c != true ||
       rla.FSC_Acto_Garantia_Generado__c == true);
+    Boolean notarial = esPagareNotarial(rla);
+    Boolean esLegalOAdmin =
+      (Test.isRunningTest() && bypassAuthorization) ||
+      FSC_RoleAuthorizationService.canManagePagares(
+        rla.FSC_UsuarioPagaresYContratos__c
+      );
+    Boolean esOficial = rla.OwnerId == UserInfo.getUserId();
+    Boolean puedeEditarPagare = notarial
+      ? esLegalOAdmin
+      : (esOficial || esLegalOAdmin);
+    Boolean puedeValidarPagare = notarial
+      ? esLegalOAdmin
+      : (esOficial || (Test.isRunningTest() && bypassAuthorization));
+    Boolean puedeEditarContrato = adicional != null && esLegalOAdmin;
+    Boolean puedeValidarContrato = adicional != null && esLegalOAdmin;
     return new Map<String, Object>{
       'pagareId' => documentos.get(PAGARE)?.Id,
       'contratoId' => documentos.get(
@@ -378,6 +428,13 @@ public with sharing class FSC_DocumentoLegalService {
         ?.Id,
       'listo' => listo,
       'requiereAdicional' => adicional != null,
+      'esPagareNotarial' => notarial,
+      'pagareValidado' => rla.FSC_PagareValidado__c == true,
+      'contratoValidado' => rla.FSC_ContratoValidado__c == true,
+      'puedeEditarPagare' => puedeEditarPagare,
+      'puedeValidarPagare' => puedeValidarPagare,
+      'puedeEditarContrato' => puedeEditarContrato,
+      'puedeValidarContrato' => puedeValidarContrato,
       'mensajePendiente' => listo
         ? ''
         : 'Espere la generación de todos los documentos requeridos. Puede actualizar su disponibilidad o reintentar la generación.'
@@ -409,9 +466,20 @@ public with sharing class FSC_DocumentoLegalService {
     Id solicitudId,
     Id versionId
   ) {
-    solicitud(solicitudId, false);
+    ResidentialLoanApplication rla = solicitud(solicitudId, false, true);
     ContentVersion version = versionEditable(solicitudId, versionId);
     Fuente fuente = leerFuente(version.FSC_ContenidoLegal__c);
+    if (
+      !(Test.isRunningTest() && bypassAuthorization) &&
+      !FSC_RoleAuthorizationService.canManagePagares(
+        rla.FSC_UsuarioPagaresYContratos__c
+      ) &&
+      fuente.tipo != PAGARE
+    ) {
+      throw new AuraHandledException(
+        'Solo el área Legal puede editar este documento.'
+      );
+    }
     return new Map<String, Object>{
       'titulo' => version.Title,
       'bloques' => bloques(fuente.html)
@@ -419,9 +487,20 @@ public with sharing class FSC_DocumentoLegalService {
   }
 
   public static Id guardar(Id solicitudId, Id versionId, String cambiosJson) {
-    solicitud(solicitudId, false);
+    ResidentialLoanApplication rla = solicitud(solicitudId, false, true);
     ContentVersion anterior = versionEditable(solicitudId, versionId);
     Fuente fuente = leerFuente(anterior.FSC_ContenidoLegal__c);
+    if (
+      !(Test.isRunningTest() && bypassAuthorization) &&
+      !FSC_RoleAuthorizationService.canManagePagares(
+        rla.FSC_UsuarioPagaresYContratos__c
+      ) &&
+      fuente.tipo != PAGARE
+    ) {
+      throw new AuraHandledException(
+        'Solo el área Legal puede editar este documento.'
+      );
+    }
     Map<String, Object> cambios;
     try {
       cambios = (Map<String, Object>) JSON.deserializeUntyped(cambiosJson);
@@ -448,7 +527,7 @@ public with sharing class FSC_DocumentoLegalService {
       : Blob.toPDF(fuente.html);
     if (pdf == null || pdf.size() == 0)
       throw new AuraHandledException('No fue posible generar el PDF editado.');
-    solicitud(solicitudId, true);
+    solicitud(solicitudId, true, true);
     versionEditable(solicitudId, versionId);
     Blob docx = FSC_DocumentoLegalWordBuilder.generarDocx(
       fuente.html,
@@ -624,6 +703,10 @@ public with sharing class FSC_DocumentoLegalService {
       return registros.isEmpty() ? null : registros[0];
     }
 
+    public void actualizarSolicitud(ResidentialLoanApplication rla) {
+      update rla;
+    }
+
     public Id reemplazar(ContentVersion anterior, String fuenteJson, Blob pdf) {
       List<ContentDocumentLink> enlaces = [
         SELECT LinkedEntityId, ShareType, Visibility
@@ -682,12 +765,145 @@ public with sharing class FSC_DocumentoLegalService {
       );
     update new ResidentialLoanApplication(
       Id = solicitudId,
+      FSC_PagareValidado__c = true,
+      FSC_ContratoValidado__c = true,
       FSC_Subestado__c = 'Gestionar firmas'
     );
   }
 
+  public static Map<String, Object> validarPagare(Id solicitudId) {
+    ResidentialLoanApplication rla = solicitud(solicitudId, true, true);
+    if (contexto(solicitudId).get('listo') != true) {
+      throw new AuraHandledException(
+        'Debe esperar a que se generen todos los documentos requeridos antes de validar.'
+      );
+    }
+    Boolean requiereContrato = documentoAdicional(rla) != null;
+    Boolean avanzar = !requiereContrato || rla.FSC_ContratoValidado__c == true;
+    ResidentialLoanApplication upd = new ResidentialLoanApplication(
+      Id = solicitudId,
+      FSC_PagareValidado__c = true
+    );
+    if (avanzar) {
+      upd.FSC_Subestado__c = 'Gestionar firmas';
+    }
+    new ArchivosAutorizados().actualizarSolicitud(upd);
+    return new Map<String, Object>{
+      'avanzar' => avanzar,
+      'pagareValidado' => true,
+      'contratoValidado' => rla.FSC_ContratoValidado__c == true
+    };
+  }
+
+  public static Map<String, Object> validarContrato(Id solicitudId) {
+    ResidentialLoanApplication rla = solicitud(solicitudId, true, false);
+    if (contexto(solicitudId).get('listo') != true) {
+      throw new AuraHandledException(
+        'Debe esperar a que se generen todos los documentos requeridos antes de validar.'
+      );
+    }
+    Boolean avanzar = rla.FSC_PagareValidado__c == true;
+    ResidentialLoanApplication upd = new ResidentialLoanApplication(
+      Id = solicitudId,
+      FSC_ContratoValidado__c = true
+    );
+    if (avanzar) {
+      upd.FSC_Subestado__c = 'Gestionar firmas';
+    }
+    new ArchivosAutorizados().actualizarSolicitud(upd);
+    return new Map<String, Object>{
+      'avanzar' => avanzar,
+      'pagareValidado' => rla.FSC_PagareValidado__c == true,
+      'contratoValidado' => true
+    };
+  }
+
+  public static void notificarOficialPagareNoNotarial(Id solicitudId) {
+    if (solicitudId == null) {
+      return;
+    }
+    List<ResidentialLoanApplication> rlas = [
+      SELECT
+        Id,
+        Name,
+        OwnerId,
+        Owner.Email,
+        Owner.Name,
+        RecordType.DeveloperName,
+        FSC_RequiereContratoPagareNotarial__c,
+        FSC_Excepcion_Contrato_Notarial__c
+      FROM ResidentialLoanApplication
+      WHERE Id = :solicitudId
+      LIMIT 1
+    ];
+    if (rlas.isEmpty()) {
+      return;
+    }
+    ResidentialLoanApplication rla = rlas[0];
+    new ArchivosAutorizados()
+      .actualizarSolicitud(
+        new ResidentialLoanApplication(
+          Id = solicitudId,
+          FSC_PagareValidado__c = false,
+          FSC_ContratoValidado__c = false
+        )
+      );
+    if (esPagareNotarial(rla) || rla.OwnerId == null) {
+      return;
+    }
+    try {
+      List<CustomNotificationType> tipos = [
+        SELECT Id
+        FROM CustomNotificationType
+        WHERE DeveloperName IN ('FSC_DevolucionNegocio', 'Notificacion_Asignacion_Casos')
+        LIMIT 1
+      ];
+      if (!tipos.isEmpty()) {
+        Messaging.CustomNotification notif = new Messaging.CustomNotification();
+        notif.setTitle('Validación de pagaré pendiente');
+        notif.setBody(
+          'Se generó el pagaré de la solicitud ' +
+            rla.Name +
+            '. Ingrese al crédito para revisarlo, editarlo si aplica y validarlo.'
+        );
+        notif.setNotificationTypeId(tipos[0].Id);
+        notif.setTargetId(rla.Id);
+        notif.send(new Set<String>{ String.valueOf(rla.OwnerId) });
+      }
+    } catch (Exception e) {
+      System.debug(LoggingLevel.WARN, 'CustomNotification error: ' + e.getMessage());
+    }
+    if (!String.isBlank(rla.Owner?.Email)) {
+      try {
+        String enlace =
+          URL.getOrgDomainUrl().toExternalForm() +
+          '/lightning/r/ResidentialLoanApplication/' +
+          rla.Id +
+          '/view';
+        Messaging.SingleEmailMessage mail = new Messaging.SingleEmailMessage();
+        mail.setToAddresses(new List<String>{ rla.Owner.Email });
+        mail.setSaveAsActivity(false);
+        mail.setSubject('Validación de pagaré pendiente - ' + rla.Name);
+        mail.setHtmlBody(
+          '<p>Estimado/a <strong>' +
+            (rla.Owner.Name != null ? rla.Owner.Name.escapeHtml4() : '') +
+            '</strong>,</p>' +
+            '<p>Se ha generado el pagaré (no notarial) para la solicitud <a href="' +
+            enlace.escapeHtml4() +
+            '">' +
+            rla.Name.escapeHtml4() +
+            '</a>.</p>' +
+            '<p>Por favor ingrese al crédito para revisar el pagaré, editarlo si es necesario y presionar <strong>Validar pagaré</strong>.</p>'
+        );
+        Messaging.sendEmail(new List<Messaging.SingleEmailMessage>{ mail }, false);
+      } catch (Exception e) {
+        System.debug(LoggingLevel.WARN, 'Email error: ' + e.getMessage());
+      }
+    }
+  }
+
   public static void reintentar(Id solicitudId) {
-    solicitud(solicitudId, true);
+    solicitud(solicitudId, true, true);
     System.enqueueJob(
       new FSC_GenerarContratoPDFQueueable(new List<Id>{ solicitudId }, true)
     );
