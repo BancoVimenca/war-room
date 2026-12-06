@@ -463,6 +463,13 @@ private class FSC_DocumentoLegalServiceTest {
     FSC_DocumentoLegalService.bypassAuthorization = false;
     FSC_RoleAuthorizationService.testAdministratorPermission = false;
     FSC_RoleAuthorizationService.testPagaresPermission = false;
+    User otroUsuario = [
+      SELECT Id
+      FROM User
+      WHERE IsActive = TRUE AND Id != :UserInfo.getUserId()
+      LIMIT 1
+    ];
+    update new ResidentialLoanApplication(Id = rla.Id, OwnerId = otroUsuario.Id);
     try {
       FSC_DocumentoLegalService.contexto(rla.Id);
       System.assert(false);
@@ -736,6 +743,70 @@ private class FSC_DocumentoLegalServiceTest {
         FROM ContentDocumentLink
         WHERE LinkedEntityId = :rla.Id
       ]
+    );
+  }
+
+  @IsTest
+  static void validacionDesacopladaPagareOficialYContratoLegal() {
+    ResidentialLoanApplication rla = crear(
+      'FSC_Solicitud_Credito_Vehiculo',
+      true
+    );
+    User otroLegal = [
+      SELECT Id
+      FROM User
+      WHERE IsActive = TRUE AND Id != :UserInfo.getUserId()
+      LIMIT 1
+    ];
+    update new ResidentialLoanApplication(
+      Id = rla.Id,
+      FSC_UsuarioPagaresYContratos__c = otroLegal.Id,
+      FSC_Excepcion_Contrato_Notarial__c = false
+    );
+    ContentVersion pagare = archivo(rla.Id, 'PAGARE');
+    ContentVersion contrato = archivo(rla.Id, 'CONTRATO');
+
+    FSC_DocumentoLegalService.notificarOficialPagareNoNotarial(rla.Id);
+
+    FSC_DocumentoLegalService.bypassAuthorization = false;
+    FSC_RoleAuthorizationService.testAdministratorPermission = false;
+    FSC_RoleAuthorizationService.testPagaresPermission = false;
+
+    Map<String, Object> ctxOficial = FSC_RlaAccionesController.getRevisionDocumentosLegales(
+      rla.Id
+    );
+    System.assertEquals(false, ctxOficial.get('esPagareNotarial'));
+    System.assertEquals(true, ctxOficial.get('puedeEditarPagare'));
+    System.assertEquals(true, ctxOficial.get('puedeValidarPagare'));
+    System.assertEquals(false, ctxOficial.get('puedeEditarContrato'));
+    System.assertEquals(false, ctxOficial.get('puedeValidarContrato'));
+
+    try {
+      FSC_DocumentoLegalService.obtenerDocumento(rla.Id, contrato.Id);
+      System.assert(false, 'Oficial no debe editar contrato');
+    } catch (AuraHandledException e) {
+      System.assertNotEquals(null, e);
+    }
+
+    Map<String, Object> resPagare = FSC_RlaAccionesController.validarPagareLegal(
+      rla.Id
+    );
+    System.assertEquals(false, resPagare.get('avanzar'));
+    System.assertEquals(true, resPagare.get('pagareValidado'));
+
+    FSC_DocumentoLegalService.bypassAuthorization = true;
+    Map<String, Object> resContrato = FSC_RlaAccionesController.validarContratoLegal(
+      rla.Id
+    );
+    System.assertEquals(true, resContrato.get('avanzar'));
+    System.assertEquals(
+      'Gestionar firmas',
+      [
+        SELECT FSC_Subestado__c
+        FROM ResidentialLoanApplication
+        WHERE Id = :rla.Id
+      ]
+      .FSC_Subestado__c
     );
   }
 }

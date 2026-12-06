@@ -74,6 +74,8 @@ import consultarEstadoFirma from '@salesforce/apex/FSC_RlaAccionesController.con
 import generarPagare from '@salesforce/apex/FSC_RlaAccionesController.generarPagare';
 import getRevisionDocumentosLegales from '@salesforce/apex/FSC_RlaAccionesController.getRevisionDocumentosLegales';
 import validarDocumentosLegales from '@salesforce/apex/FSC_RlaAccionesController.validarDocumentosLegales';
+import validarPagareLegal from '@salesforce/apex/FSC_RlaAccionesController.validarPagareLegal';
+import validarContratoLegal from '@salesforce/apex/FSC_RlaAccionesController.validarContratoLegal';
 import reintentarDocumentosLegales from '@salesforce/apex/FSC_RlaAccionesController.reintentarDocumentosLegales';
 import generarActoGarantiaSolidaria from '@salesforce/apex/FSC_GenerarActoGarantiaSolidaria.generar';
 import marcarDocumentosFirmadosFisicamente from '@salesforce/apex/FSC_RlaAccionesController.marcarDocumentosFirmadosFisicamente';
@@ -565,6 +567,18 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 	get showEnviarDocumentacionContratos() {
 		return this.status === 'En proceso' && this.substatus === 'Documentación para contratos' && this.documentacionContratos.puedeCargar === true;
+	}
+
+	get oficialResponsableName() {
+		return this.creatorName || this.ownerName || 'Oficial de Negocio';
+	}
+
+	get isSubstatusDocumentacionContratos() {
+		return this.status === 'En proceso' && this.substatus === 'Documentación para contratos';
+	}
+
+	get showDocumentacionContratosEspera() {
+		return this.isSubstatusDocumentacionContratos && !this.showEnviarDocumentacionContratos;
 	}
 
 	get showSolicitarDocumentacionContratos() {
@@ -1681,11 +1695,66 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get showRevisionDocumentosButtons() {
-		return this.showRevisionDocumentos && this.canCurrentUserGeneratePagare;
+		return (
+			this.showRevisionDocumentos &&
+			(this.canCurrentUserGeneratePagare ||
+				this.revisionDocumentos.puedeEditarPagare === true ||
+				this.revisionDocumentos.puedeValidarPagare === true ||
+				this.revisionDocumentos.puedeEditarContrato === true ||
+				this.revisionDocumentos.puedeValidarContrato === true)
+		);
+	}
+
+	get showValidarPagareButton() {
+		return (
+			this.showRevisionDocumentosButtons &&
+			this.revisionDocumentos.puedeValidarPagare === true &&
+			this.revisionDocumentos.pagareValidado !== true
+		);
+	}
+
+	get showValidarContratoButton() {
+		return (
+			this.showRevisionDocumentosButtons &&
+			this.revisionDocumentos.puedeValidarContrato === true &&
+			this.revisionDocumentos.contratoValidado !== true
+		);
+	}
+
+	get showEditarPagareButton() {
+		return (
+			this.showRevisionDocumentosButtons &&
+			!!this.revisionDocumentos.pagareId &&
+			this.revisionDocumentos.puedeEditarPagare === true
+		);
+	}
+
+	get showEditarContratoButton() {
+		return (
+			this.showRevisionDocumentosButtons &&
+			this.revisionDocumentos.requiereAdicional === true &&
+			this.revisionDocumentos.puedeEditarContrato === true
+		);
+	}
+
+	get disableValidarPagare() {
+		return this.loading || this.cargandoRevisionDocumentos || this.revisionDocumentos.listo !== true;
+	}
+
+	get disableValidarContrato() {
+		return this.loading || this.cargandoRevisionDocumentos || this.revisionDocumentos.listo !== true;
+	}
+
+	get estadoValidacionPagareLabel() {
+		return this.revisionDocumentos.pagareValidado ? 'Validado' : 'Pendiente de validación';
+	}
+
+	get estadoValidacionContratoLabel() {
+		return this.revisionDocumentos.contratoValidado ? 'Validado' : 'Pendiente de validación';
 	}
 
 	get showEditarDocumentosLegales() {
-		return this.showRevisionDocumentosButtons && !!this.revisionDocumentos.pagareId;
+		return this.showEditarPagareButton || this.showEditarContratoButton;
 	}
 
 	get disableValidarDocumentos() {
@@ -1697,7 +1766,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get showDocumentosPendientes() {
-		return this.showRevisionDocumentosButtons && this.revisionDocumentos.listo !== true;
+		return this.showRevisionDocumentosButtons && this.revisionDocumentos.listo !== true && this.canCurrentUserGeneratePagare;
 	}
 
 	get mensajeRevisionDocumentosPendiente() {
@@ -1708,7 +1777,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 	async loadRevisionDocumentos() {
 		clearTimeout(this.revisionTimer);
-		if (!this.componentConnected || !this.showRevisionDocumentosButtons) return;
+		if (!this.componentConnected || !this.showRevisionDocumentos) return;
 		const recordId = this.recordId;
 		const request = ++this.revisionRequest;
 		this.cargandoRevisionDocumentos = true;
@@ -1724,7 +1793,10 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			}
 		} catch (error) {
 			if (request !== this.revisionRequest) return;
-			this.revisionDocumentosError = this.getErrorMessage(error, 'No fue posible consultar los documentos.');
+			this.revisionDocumentos = {};
+			this.revisionDocumentosError = this.canCurrentUserGeneratePagare
+				? this.getErrorMessage(error, 'No fue posible consultar los documentos.')
+				: '';
 		} finally {
 			if (request === this.revisionRequest) this.cargandoRevisionDocumentos = false;
 		}
@@ -1759,6 +1831,46 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			await this.refreshAll();
 		} catch (error) {
 			this.showToast('Error', this.getErrorMessage(error, 'No fue posible validar los documentos.'), 'error');
+		} finally {
+			this.loading = false;
+		}
+	}
+
+	async handleValidarPagareLegal() {
+		this.loading = true;
+		try {
+			const res = await validarPagareLegal({ residentialLoanApplicationId: this.recordId });
+			if (res?.avanzar) {
+				clearTimeout(this.revisionTimer);
+				this.showToast('Pagaré validado', 'Todos los documentos fueron validados. La solicitud avanzó a Gestionar firmas.', 'success');
+			} else {
+				this.showToast('Pagaré validado', 'Pagaré validado. Pendiente de validación de contrato por Área Legal.', 'info');
+			}
+			await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
+			await this.refreshAll();
+			await this.loadRevisionDocumentos();
+		} catch (error) {
+			this.showToast('Error', this.getErrorMessage(error, 'No fue posible validar el pagaré.'), 'error');
+		} finally {
+			this.loading = false;
+		}
+	}
+
+	async handleValidarContratoLegal() {
+		this.loading = true;
+		try {
+			const res = await validarContratoLegal({ residentialLoanApplicationId: this.recordId });
+			if (res?.avanzar) {
+				clearTimeout(this.revisionTimer);
+				this.showToast('Contrato validado', 'Todos los documentos fueron validados. La solicitud avanzó a Gestionar firmas.', 'success');
+			} else {
+				this.showToast('Contrato validado', 'Contrato validado. Pendiente de validación de pagaré por el Oficial de Negocio.', 'info');
+			}
+			await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
+			await this.refreshAll();
+			await this.loadRevisionDocumentos();
+		} catch (error) {
+			this.showToast('Error', this.getErrorMessage(error, 'No fue posible validar el contrato.'), 'error');
 		} finally {
 			this.loading = false;
 		}
@@ -2086,10 +2198,16 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		);
 	}
 
-	get hasMessages() {
+	get hasBaseMessages() {
 		return (
 			this.showRetomarSolicitud ||
 			this.showResponsableManual ||
+			this.isSubstatusDocumentacionContratos ||
+			this.showEnviarDocumentacionContratos ||
+			this.showDocumentacionContratosEspera ||
+			this.showRevisionDocumentacionContratos ||
+			this.showPedidoDocumentacionContratos ||
+			this.showErrorDocumentacionContratos ||
 			this.showEdicionDocumentosAnalisis ||
 			this.showSolicitarExcepcionCredito ||
 			this.showAccionesAprobacionExcepcion ||
@@ -2119,6 +2237,89 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			this.showDesembolsado ||
 			this.showMensajeArchivosDesembolso
 		);
+	}
+
+	get showTurnoInformativoBanner() {
+		return !!this.wiredRecordResult?.data && this.status === 'En proceso' && !this.hasActions && !this.hasBaseMessages;
+	}
+
+	get turnoInformativoResponsable() {
+		const sub = this.substatus || '';
+		if (
+			sub === 'Completando información' ||
+			sub === 'En Motor Buró' ||
+			sub === 'En validación PEP/Listas' ||
+			sub === 'Recepción de documentos – Análisis' ||
+			sub === 'Documentación para contratos' ||
+			sub === 'Documentación para desembolso y firmas' ||
+			(sub === 'Análisis de crédito' && (this.aprobadoConCond === true || this.subetapaAnalisis === 'Aprobación de Cliente'))
+		) {
+			return `${this.oficialResponsableName} (Oficial de Negocio)`;
+		}
+		if (sub === 'Análisis de crédito') {
+			return this.currentApproverName || 'Análisis de Crédito / Instancia de Aprobación';
+		}
+		if (sub === 'Banca Seguro') {
+			return this.currentApproverName || 'Banca Seguro';
+		}
+		if (sub === 'Generación de pagarés y plantillas' || sub === 'Generación de contrato') {
+			return this.usuarioPagaresYContratosName || 'Mesa de Pagarés y Contratos';
+		}
+		if (sub === 'Gestionar firmas') {
+			return this.usuarioFormalizacionName || `${this.oficialResponsableName} (Oficial de Negocio)`;
+		}
+		if (sub === 'Formalización') {
+			return this.usuarioFormalizacionName || 'Formalización de Créditos';
+		}
+		if (
+			sub === 'Recepción Docs Desembolso' ||
+			sub === 'Pendiente planilla de desembolso' ||
+			sub === 'Creación de crédito' ||
+			sub === 'Desembolso' ||
+			sub === 'Archivo y custodia'
+		) {
+			return this.usuarioGestionPlanillaName || this.responsableManual || 'Operaciones / Desembolso';
+		}
+		return this.oficialResponsableName;
+	}
+
+	get turnoInformativoDetalle() {
+		const sub = this.substatus || '';
+		if (sub === 'Completando información') {
+			return 'Pendiente que el Oficial de Negocio complete los datos de la solicitud.';
+		}
+		if (sub === 'En Motor Buró' || sub === 'En validación PEP/Listas') {
+			return 'Pendiente validación inicial de listas / buró o gestión por el Oficial de Negocio.';
+		}
+		if (sub === 'Recepción de documentos – Análisis') {
+			return 'Pendiente que el Oficial de Negocio cargue los documentos para análisis en Checklist de Documentos y envíe a revisión.';
+		}
+		if (sub === 'Análisis de crédito') {
+			if (this.aprobadoConCond === true || this.subetapaAnalisis === 'Aprobación de Cliente') {
+				return 'Pendiente que el Oficial de Negocio confirme si el cliente acepta o no acepta las condiciones aprobadas.';
+			}
+			return `En evaluación de Análisis de Crédito (${this.subetapaAnalisis}).`;
+		}
+		if (sub === 'Banca Seguro') {
+			return 'Pendiente revisión y aprobación de pólizas por Banca Seguro.';
+		}
+		if (sub === 'Generación de pagarés y plantillas' || sub === 'Generación de contrato') {
+			return 'Pendiente revisión de documentos para contrato y generación de pagarés / plantillas.';
+		}
+		if (sub === 'Gestionar firmas') {
+			return 'Pendiente gestionar la firma de los documentos legales con el cliente.';
+		}
+		if (sub === 'Formalización') {
+			return 'Pendiente completar la formalización de garantías.';
+		}
+		if (sub === 'Documentación para desembolso y firmas' || sub === 'Recepción Docs Desembolso') {
+			return 'Pendiente cargar o validar la documentación para desembolso y firmas.';
+		}
+		return `Solicitud en etapa "${sub || 'En proceso'}".`;
+	}
+
+	get hasMessages() {
+		return this.hasBaseMessages || this.showTurnoInformativoBanner;
 	}
 
 	get showEmpty() {
@@ -3008,7 +3209,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		return `${year}-${month}-${day}`;
 	}
 
-	resetModalDatosPagare() {
+	closeModalDatosPagare() {
 		this.showModalDatosPagare = false;
 		this.numeroPrestamoPagareInput = '';
 		this.seccionesContratoGeneracion = [];
@@ -3019,13 +3220,6 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		this.erroresConfiguracionContrato = [];
 		this.erroresConfiguracionActo = [];
 		this.generacionSoloActoGarantia = false;
-	}
-
-	closeModalDatosPagare() {
-		if (this.loading) {
-			return;
-		}
-		this.resetModalDatosPagare();
 	}
 
 	get mostrarDatosContratoGeneracion() {
@@ -3110,7 +3304,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get deshabilitarGuardarGeneracion() {
-		return this.loading || (this.generacionSoloActoGarantia ? this.tieneErroresConfiguracionActo : this.tieneErroresConfiguracionContrato);
+		return this.generacionSoloActoGarantia ? this.tieneErroresConfiguracionActo : this.tieneErroresConfiguracionContrato;
 	}
 
 	sanitizeDigitsOnlyInput(event) {
@@ -3134,10 +3328,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 	handleDatoContratoChange(event) {
 		const fieldKey = event.target.dataset.clave;
-		const fieldValue =
-			event.target.dataset.soloDigitos !== undefined
-				? this.sanitizeDigitsOnlyInput(event)
-				: (event.detail?.value ?? event.target.value);
+		const fieldValue = event.detail?.value ?? event.target.value;
 		if (NON_FUTURE_DATE_ERROR_BY_FIELD_KEY[fieldKey]) {
 			event.target.reportValidity();
 		}
@@ -3237,10 +3428,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		if (!nonFutureDateInputsAreValid) {
 			return;
 		}
-		const numericInputsAreValid = [
-			...this.template.querySelectorAll('lightning-input[type="number"]'),
-			...this.template.querySelectorAll('lightning-input[data-solo-digitos]'),
-		].every((input) => input.reportValidity());
+		const numericInputsAreValid = [...this.template.querySelectorAll('lightning-input[type="number"]')].every((input) => input.reportValidity());
 		if (!numericInputsAreValid) {
 			return;
 		}
@@ -3276,6 +3464,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			return;
 		}
 
+		this.showModalDatosPagare = false;
 		this.loading = true;
 		try {
 			await guardarDatosYPrepararGeneracion({
@@ -3293,7 +3482,6 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			if (!this.generacionSoloActoGarantia) {
 				await generarPagare({ residentialLoanApplicationId: this.recordId });
 			}
-			this.resetModalDatosPagare();
 			this.showToast(
 				'Actualizado',
 				this.generacionSoloActoGarantia ? 'Acto de garantía solidaria generado correctamente.' : 'Documentos generados correctamente.',
@@ -3302,9 +3490,8 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			await this.refreshAll();
 		} catch (e) {
 			this.showToast('Error', this.getErrorMessage(e, 'No se pudo generar el pagare.'), 'error');
-		} finally {
-			this.loading = false;
 		}
+		this.loading = false;
 	}
 
 	handlePlanillaDesembolsoLegacy() {
