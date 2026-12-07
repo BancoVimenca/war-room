@@ -294,6 +294,74 @@ public with sharing class FSC_DocumentoLegalService {
     return rla;
   }
 
+  public static void asignarOficialPagareNoNotarialConsumo(
+    List<ResidentialLoanApplication> nuevas,
+    Map<Id, ResidentialLoanApplication> anteriores
+  ) {
+    if (nuevas == null || nuevas.isEmpty()) {
+      return;
+    }
+    Id consumoRtId = Schema.SObjectType.ResidentialLoanApplication.getRecordTypeInfosByDeveloperName()
+      .get('FSC_Solicitud_Credito_Consumo')
+      ?.getRecordTypeId();
+    if (consumoRtId == null) {
+      return;
+    }
+    Set<Id> consumoIds = new Set<Id>();
+    for (ResidentialLoanApplication rla : nuevas) {
+      if (rla == null || rla.RecordTypeId != consumoRtId || rla.OwnerId == null) {
+        continue;
+      }
+      Boolean enEtapaPendiente =
+        rla.FSC_Subestado__c == ETAPA &&
+        rla.FSC_Pagares_y_Plantillas_Generados__c != true &&
+        rla.FSC_UsuarioPagaresYContratos__c != rla.OwnerId;
+      if (enEtapaPendiente) {
+        consumoIds.add(rla.Id);
+      }
+    }
+    if (consumoIds.isEmpty()) {
+      return;
+    }
+    Map<Id, Boolean> tieneSolaFirmaOCarta = new Map<Id, Boolean>();
+    for (FSC_Garantia__c g : [
+      SELECT FSC_Residential_Loan_Application__c, FSC_Clase_de_Garantia__c
+      FROM FSC_Garantia__c
+      WHERE FSC_Residential_Loan_Application__c IN :consumoIds
+    ]) {
+      String clase = g.FSC_Clase_de_Garantia__c == null ? '' : g.FSC_Clase_de_Garantia__c.trim().toUpperCase();
+      if (clase == 'A SOLA FIRMA' || clase == 'CARTA DE COMPROMISO') {
+        tieneSolaFirmaOCarta.put(g.FSC_Residential_Loan_Application__c, true);
+      }
+    }
+    for (ResidentialLoanApplication rla : nuevas) {
+      if (!consumoIds.contains(rla.Id)) {
+        continue;
+      }
+      Boolean asignarOficial = tieneSolaFirmaOCarta.get(rla.Id) == true;
+      if (!asignarOficial) {
+        try {
+          FSC_ConsumoDocumentoResolver.ResolucionDocumento res = FSC_ConsumoDocumentoResolver.resolve(
+            rla.Id
+          );
+          if (
+            res != null &&
+            res.codigoPagare != FSC_ConsumoDocumentoResolver.PAGARE_NOTARIAL &&
+            (res.codigoPagare == FSC_ConsumoDocumentoResolver.PAGARE_SIMPLE ||
+            res.codigoPagare == FSC_ConsumoDocumentoResolver.PAGARE_SIMPLE_FIADOR)
+          ) {
+            asignarOficial = true;
+          }
+        } catch (Exception ignored) {
+          // Si la garantía no está mapeada en el resolver, se respeta el resultado de FSC_Garantia__c.
+        }
+      }
+      if (asignarOficial) {
+        rla.FSC_UsuarioPagaresYContratos__c = rla.OwnerId;
+      }
+    }
+  }
+
   public static Boolean esPagareNotarial(ResidentialLoanApplication rla) {
     if (rla == null)
       return true;
@@ -415,9 +483,10 @@ public with sharing class FSC_DocumentoLegalService {
     Boolean puedeEditarPagare = notarial
       ? esLegalOAdmin
       : (esOficial || esLegalOAdmin);
+    Boolean esAdmin = FSC_RoleAuthorizationService.isAdmin();
     Boolean puedeValidarPagare = notarial
       ? esLegalOAdmin
-      : (esOficial || (Test.isRunningTest() && bypassAuthorization));
+      : (esOficial || esAdmin || (Test.isRunningTest() && bypassAuthorization));
     Boolean puedeEditarContrato = adicional != null && esLegalOAdmin;
     Boolean puedeValidarContrato = adicional != null && esLegalOAdmin;
     return new Map<String, Object>{
