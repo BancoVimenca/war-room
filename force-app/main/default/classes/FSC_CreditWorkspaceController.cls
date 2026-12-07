@@ -249,8 +249,16 @@ public with sharing class FSC_CreditWorkspaceController {
 		Decimal sumaMontoGanado = 0.0;
 		Decimal sumaMontoPerdido = 0.0;
 
+		Set<String> subestadosDesembolso = new Set<String>{
+			'Documentación para desembolso y firmas',
+			'Pendiente planilla de desembolso',
+			'Creación de crédito',
+			'Desembolso',
+			'Archivo y custodia'
+		};
+
 		List<ResidentialLoanApplication> todasSolicitudes = [
-			SELECT Id, FSC_Monto__c, Status
+			SELECT Id, FSC_Monto__c, Status, FSC_Subestado__c
 			FROM ResidentialLoanApplication
 			WITH USER_MODE
 			LIMIT 1000
@@ -258,10 +266,10 @@ public with sharing class FSC_CreditWorkspaceController {
 
 		for (ResidentialLoanApplication r : todasSolicitudes) {
 			Decimal m = r.FSC_Monto__c != null ? r.FSC_Monto__c : 0.0;
-			if (r.Status == 'En proceso') {
-				sumaMontoEnProceso += m;
-			} else if (r.Status == 'Cerrada Ganada') {
+			if (r.Status == 'Cerrada Ganada' || (r.Status == 'En proceso' && subestadosDesembolso.contains(r.FSC_Subestado__c))) {
 				sumaMontoGanado += m;
+			} else if (r.Status == 'En proceso') {
+				sumaMontoEnProceso += m;
 			} else if (r.Status == 'Cerrada Perdida') {
 				sumaMontoPerdido += m;
 			}
