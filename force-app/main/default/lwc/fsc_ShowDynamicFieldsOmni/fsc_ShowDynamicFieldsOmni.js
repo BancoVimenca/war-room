@@ -22,6 +22,7 @@ export default class Fsc_ShowDynamicFieldsOmni extends OmniscriptBaseMixin(Light
 
 	gastosTramitacionValue = null;
 	hasGastosTramitacionApiValue = false;
+	isGastosTramitacionFocused = false;
 	seguroDeVidaValue = null;
 	hasSeguroDeVidaApiValue = false;
 	esquemaAmortizacionValue = '';
@@ -192,6 +193,25 @@ export default class Fsc_ShowDynamicFieldsOmni extends OmniscriptBaseMixin(Light
 		return this.formatCurrency(this.montoCuotaRegularValue);
 	}
 
+	get gastosTramitacionDisplayValue() {
+		if (this.isGastosTramitacionFocused) {
+			return this.gastosTramitacionValue ?? '';
+		}
+		return this.formatDominicanCurrency(this.gastosTramitacionValue);
+	}
+
+	formatDominicanCurrency(value) {
+		const normalized = this.normalizeCurrencyValue(value);
+		if (normalized === null) {
+			return '';
+		}
+		const formattedNumber = new Intl.NumberFormat('en-US', {
+			minimumFractionDigits: 2,
+			maximumFractionDigits: 2,
+		}).format(normalized);
+		return `RD$${formattedNumber}`;
+	}
+
 	@api
 	checkValidity() {
 		return [...this.template.querySelectorAll('lightning-input')].every((input) => input.checkValidity());
@@ -255,14 +275,31 @@ export default class Fsc_ShowDynamicFieldsOmni extends OmniscriptBaseMixin(Light
 		this.syncOmniValidity();
 	}
 
-	handleGastosTramitacionChange(event) {
-		this.gastosTramitacionValue = this.normalizeCurrencyValue(event.detail.value);
-		this.updateGastosTramitacionOmniJson();
-		this.syncOmniValidity();
+	handleGastosTramitacionFocus(event) {
+		this.isGastosTramitacionFocused = true;
+		const normalized = this.normalizeCurrencyValue(this.gastosTramitacionValue);
+		const rawValue = normalized === null ? '' : String(normalized);
+		this.gastosTramitacionValue = rawValue;
+		if (event?.target) {
+			event.target.value = rawValue;
+		}
 	}
 
-	handleGastosTramitacionBlur() {
+	handleGastosTramitacionChange(event) {
+		if (!this.isGastosTramitacionFocused) {
+			return;
+		}
+		const sanitizedValue = this.sanitizeCurrencyInput(event.detail.value);
+		event.target.value = sanitizedValue;
+		this.setGastosTramitacionInputValue(sanitizedValue, event.target);
+	}
+
+	handleGastosTramitacionBlur(event) {
+		this.isGastosTramitacionFocused = false;
 		this.gastosTramitacionValue = this.normalizeCurrencyValue(this.gastosTramitacionValue);
+		if (event?.target) {
+			event.target.value = this.gastosTramitacionDisplayValue;
+		}
 		this.updateGastosTramitacionOmniJson();
 		this.syncOmniValidity();
 	}
