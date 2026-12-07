@@ -2746,7 +2746,8 @@
   &quot;elementValueMap&quot; : {
     &quot;SetValuesGastosTramitacion&quot; : &quot;=IF((%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115) &lt; 1000, 1000, %IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115)&quot;,
     &quot;PasoSolicitud:FSC_GastosTramitacion__c&quot; : &quot;=IF((%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115) &lt; 1000, 1000, %IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115)&quot;,
-    &quot;PasoSolicitud:CurrencyMontoDesembolsar&quot; : &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c%&quot;
+    &quot;PasoSolicitud:CurrencyMontoDesembolsar&quot; : &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c%&quot;,
+    &quot;PasoSolicitud:FSC_Mora__c&quot; : &quot;=IF(%IP_ObtenerDatosRLA:Garantia|1:FSC_Clase_de_Garantia__c% == 'CARTA DE COMPROMISO', 0, IF(%IP_ObtenerDatosRLA:Garantia|1:FSC_Clase_de_Garantia__c% == 'A SOLA FIRMA', 5, NULL))&quot;
   },
   &quot;label&quot; : &quot;SVHelper&quot;,
   &quot;message&quot; : { },
