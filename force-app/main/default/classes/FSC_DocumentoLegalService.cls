@@ -415,9 +415,10 @@ public with sharing class FSC_DocumentoLegalService {
     Boolean puedeEditarPagare = notarial
       ? esLegalOAdmin
       : (esOficial || esLegalOAdmin);
+    Boolean esAdmin = FSC_RoleAuthorizationService.isAdmin();
     Boolean puedeValidarPagare = notarial
       ? esLegalOAdmin
-      : (esOficial || (Test.isRunningTest() && bypassAuthorization));
+      : (esOficial || esAdmin || (Test.isRunningTest() && bypassAuthorization));
     Boolean puedeEditarContrato = adicional != null && esLegalOAdmin;
     Boolean puedeValidarContrato = adicional != null && esLegalOAdmin;
     return new Map<String, Object>{

@@ -10,6 +10,10 @@ public inherited sharing class FSC_RoleAuthorizationService {
 	@TestVisible
 	private static Boolean testDisbursementPermission = Test.isRunningTest() ? true : null;
 
+	public static Boolean isAdmin() {
+		return hasPermission(ADMINISTRATOR_PERMISSION, testAdministratorPermission);
+	}
+
 	public static Boolean canManagePagares(Id assignedUserId) {
 		return hasPermission(ADMINISTRATOR_PERMISSION, testAdministratorPermission) ||
 			(assignedUserId == UserInfo.getUserId() && hasPermission(PAGARES_PERMISSION, testPagaresPermission));

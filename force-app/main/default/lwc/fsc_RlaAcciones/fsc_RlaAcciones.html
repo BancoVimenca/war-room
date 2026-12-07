@@ -371,10 +371,20 @@
 				</template>
 
 				<template if:true={showRevisionDocumentos}>
+					<template if:true={showMensajeOficialValidarPagare}>
+						<div class="banner warning">
+							<span class="icon">⚠️</span>
+							<span class="text"
+								>El pagaré no es notarial: el Oficial de Negocio (<strong>{oficialResponsableName}</strong>) debe revisar y validar el
+								pagaré.</span
+							>
+						</div>
+					</template>
 					<div class="banner warning">
 						<span class="text"
-							>Debe revisar el pagaré y contrato generado y luego presionar el botón Validado. Si desea modificar los documentos puede
-							hacerlo con los botones que se encuentran debajo de este mensaje.</span
+							>Debe revisar el pagaré y contrato generado y luego presionar el botón <strong>Validar pagaré</strong> /
+							<strong>Validar contrato</strong> según corresponda. Si desea modificar los documentos puede hacerlo con los botones que se
+							encuentran debajo de este mensaje.</span
 						>
 					</div>
 					<template if:true={showDocumentosPendientes}>

@@ -1694,6 +1694,14 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		return this.status === 'En proceso' && this.isSubstatusGeneracionPagares && this.pagaresGenerados === true;
 	}
 
+	get showMensajeOficialValidarPagare() {
+		return (
+			this.showRevisionDocumentos &&
+			this.revisionDocumentos.esPagareNotarial === false &&
+			this.revisionDocumentos.pagareValidado !== true
+		);
+	}
+
 	get showRevisionDocumentosButtons() {
 		return (
 			this.showRevisionDocumentos &&
