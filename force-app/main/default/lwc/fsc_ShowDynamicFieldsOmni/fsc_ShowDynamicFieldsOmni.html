@@ -1,13 +1,15 @@
 <template>
 	<template if:true={showGastosTramitacion}>
 		<lightning-input
-			type="number"
-			formatter="currency"
+			type="text"
 			label="GASTOS TRAMITACION"
-			value={gastosTramitacionValue}
-			step="0.01"
-			min="0"
+			value={gastosTramitacionDisplayValue}
 			data-gastos-tramitacion-input
+			onfocus={handleGastosTramitacionFocus}
+			onkeydown={handleGastosTramitacionKeyDown}
+			onbeforeinput={handleGastosTramitacionBeforeInput}
+			oninput={handleGastosTramitacionInput}
+			onpaste={handleGastosTramitacionPaste}
 			onchange={handleGastosTramitacionChange}
 			onblur={handleGastosTramitacionBlur}>
 		</lightning-input>
