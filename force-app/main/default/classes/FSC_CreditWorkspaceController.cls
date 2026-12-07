@@ -383,7 +383,6 @@ public with sharing class FSC_CreditWorkspaceController {
 		               'FROM ResidentialLoanApplication WHERE Status != null ';
 
 		Set<Id> targetExceptionRlaIds = new Set<Id>(excepcionesBySolicitud.keySet());
-		targetExceptionRlaIds.addAll(pendingStepNodeRlaIds);
 
 		String filterCondition = '';
 		if (tabName == 'aprobaciones') {
