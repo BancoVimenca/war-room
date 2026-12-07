@@ -334,4 +334,37 @@ private class FSC_RLATriggerHandlerTest {
 		FSC_RLATriggerHandler.stampLostClosureDate(null, null);
 	}
 
+	@IsTest
+	static void testClearSubetapaAnalisisOnExit() {
+		Id fakeId = ResidentialLoanApplication.SObjectType.getDescribe().getKeyPrefix() + '000000000001AAA';
+		ResidentialLoanApplication oldRla = new ResidentialLoanApplication(
+			Id = fakeId,
+			FSC_Subestado__c = 'Análisis de crédito',
+			FSC_SubetapaAnalisis__c = 'Comité o Instancia de Aprobación'
+		);
+		ResidentialLoanApplication stillInAnalysis = new ResidentialLoanApplication(
+			Id = fakeId,
+			FSC_Subestado__c = 'Análisis de crédito',
+			FSC_SubetapaAnalisis__c = 'Aprobación de Cliente'
+		);
+		FSC_RLATriggerHandler.clearSubetapaAnalisisOnExit(
+			new List<ResidentialLoanApplication>{ stillInAnalysis },
+			new Map<Id, ResidentialLoanApplication>{ fakeId => oldRla }
+		);
+		Assert.areEqual('Aprobación de Cliente', stillInAnalysis.FSC_SubetapaAnalisis__c, 'Debe conservar Aprobación de Cliente mientras siga en Análisis de crédito.');
+
+		ResidentialLoanApplication exitedAnalysis = new ResidentialLoanApplication(
+			Id = fakeId,
+			FSC_Subestado__c = 'Documentación para contratos',
+			FSC_SubetapaAnalisis__c = 'Comité o Instancia de Aprobación'
+		);
+		FSC_RLATriggerHandler.clearSubetapaAnalisisOnExit(
+			new List<ResidentialLoanApplication>{ exitedAnalysis },
+			new Map<Id, ResidentialLoanApplication>{ fakeId => oldRla }
+		);
+		Assert.isNull(exitedAnalysis.FSC_SubetapaAnalisis__c, 'Debe limpiar FSC_SubetapaAnalisis__c al salir de Análisis de crédito.');
+
+		FSC_RLATriggerHandler.clearSubetapaAnalisisOnExit(null, null);
+	}
+
 }

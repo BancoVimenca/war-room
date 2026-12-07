@@ -107,9 +107,28 @@ public with sharing class FSC_RLATriggerHandler {
 		FSC_FormalizacionGarantiasService.encaminar(newRLA, oldRLA);
 		FSC_CapturaOperacionesService.asignarResponsables(newRLA);
 		FSC_DocumentacionContratosService.encaminarEntradas(newRLA, oldRLA);
+		clearSubetapaAnalisisOnExit(newRLA, oldRLA);
 		FSC_CreditoAprobadoLockService.validarCamposCriticosSolicitud(newRLA, oldRLA);
 		FSC_GarantiaFormalizacionService.validarCierre(newRLA, oldRLA);
 		validateUniquePagareFields(newRLA, oldRLA);
+	}
+
+	@TestVisible
+	private static void clearSubetapaAnalisisOnExit(List<ResidentialLoanApplication> newRLA, Map<Id, ResidentialLoanApplication> oldRLA) {
+		if (newRLA == null || newRLA.isEmpty() || oldRLA == null || oldRLA.isEmpty()) {
+			return;
+		}
+		for (ResidentialLoanApplication rla : newRLA) {
+			ResidentialLoanApplication oldRecord = rla == null ? null : oldRLA.get(rla.Id);
+			if (
+				oldRecord != null &&
+				oldRecord.FSC_Subestado__c == 'Análisis de crédito' &&
+				rla.FSC_Subestado__c != 'Análisis de crédito' &&
+				String.isNotBlank(rla.FSC_SubetapaAnalisis__c)
+			) {
+				rla.FSC_SubetapaAnalisis__c = null;
+			}
+		}
 	}
 
 	@TestVisible
