@@ -55,11 +55,11 @@ export default class Fsc_CreditApplicationsWorkspace extends NavigationMixin(Lig
         return [
             {
                 label: 'Código / Correlativo',
-                fieldName: 'recordUrl',
-                type: 'url',
+                type: 'button',
                 typeAttributes: {
                     label: { fieldName: 'numeroSolicitud' },
-                    target: '_blank'
+                    name: 'view_record',
+                    variant: 'base'
                 },
                 sortable: true,
                 initialWidth: 160
@@ -80,6 +80,13 @@ export default class Fsc_CreditApplicationsWorkspace extends NavigationMixin(Lig
                 type: 'text',
                 sortable: true,
                 initialWidth: 220
+            },
+            {
+                label: 'Sub-etapa Análisis',
+                fieldName: 'subetapaAnalisis',
+                type: 'text',
+                sortable: true,
+                initialWidth: 200
             },
             {
                 label: 'Fecha en Subestado',
