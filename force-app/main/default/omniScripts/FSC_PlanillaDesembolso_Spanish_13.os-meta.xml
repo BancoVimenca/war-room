@@ -1901,7 +1901,7 @@
   &quot;dataType&quot; : &quot;Currency&quot;,
   &quot;dateFormat&quot; : &quot;MM-dd-yyyy&quot;,
   &quot;disOnTplt&quot; : false,
-  &quot;expression&quot; : &quot;ROUND(IF(ISBLANK(%PasoSolicitud:FSC_GastosTramitacion__c%), 0, NUMBER(%PasoSolicitud:FSC_GastosTramitacion__c%)) + IF(ISBLANK(%FSC_TransferenciaInmobiliaria__c%), 0, NUMBER(%FSC_TransferenciaInmobiliaria__c%)) + IF(ISBLANK(%FSC_InscripcionHipoteca__c%), 0, NUMBER(%FSC_InscripcionHipoteca__c%)) + IF(ISBLANK(%FSC_ComisionEndosoPoliza__c%), 0, NUMBER(%FSC_ComisionEndosoPoliza__c%)) + IF(ISBLANK(%FSC_HonorariosLegalizacion__c%), 0, NUMBER(%FSC_HonorariosLegalizacion__c%)) + IF(ISBLANK(%FSC_TasasServicios__c%), 0, NUMBER(%FSC_TasasServicios__c%)) + IF(ISBLANK(%FSC_AyuntamientoRegistroCivil__c%), 0, NUMBER(%FSC_AyuntamientoRegistroCivil__c%)) + IF(ISBLANK(%FSC_OtrosGastosLegales__c%), 0, NUMBER(%FSC_OtrosGastosLegales__c%)) + IF(ISBLANK(%FSC_ConfeccionCheque__c%), 0, NUMBER(%FSC_ConfeccionCheque__c%)), 2)&quot;,
+  &quot;expression&quot; : &quot;SUM(%PasoSolicitud:FSC_GastosTramitacion__c%, %FSC_TransferenciaInmobiliaria__c%, %FSC_InscripcionHipoteca__c%, %FSC_ComisionEndosoPoliza__c%, %FSC_HonorariosLegalizacion__c%, %FSC_TasasServicios__c%, %FSC_AyuntamientoRegistroCivil__c%, %FSC_OtrosGastosLegales__c%, %FSC_ConfeccionCheque__c%)&quot;,
   &quot;hide&quot; : false,
   &quot;hideGroupSep&quot; : false,
   &quot;inputWidth&quot; : 12,
