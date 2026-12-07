@@ -155,8 +155,8 @@ public with sharing class FSC_CreditWorkspaceController {
 		// 3. Consultar Solicitudes activas para métricas
 		// Se evalúan 'En proceso' más aquellas con aprobaciones pendientes directas para el usuario (incluso en Borrador)
 		List<ResidentialLoanApplication> solicitudesActivas = [
-			SELECT Id, Status, FSC_Subestado__c, FSC_Monto__c, FSC_SolicitaExcepcionParaRechazoDeBuro__c,
-			       FSC_DebeRevisarComite__c, FSC_DebeRevisarSupervisor__c, OwnerId,
+			SELECT Id, Status, FSC_Subestado__c, FSC_SubetapaAnalisis__c, FSC_Monto__c, FSC_SolicitaExcepcionParaRechazoDeBuro__c,
+			       FSC_DebeRevisarComite__c, FSC_DebeRevisarSupervisor__c, OwnerId, CreatedById,
 			       FSC_UsuarioAnalista__c, FSC_UsuarioSupervisor__c, FSC_UsuarioComite__c,
 			       FSC_UsuarioFormalizacion__c, FSC_UsuarioPagaresYContratos__c, FSC_UsuarioGestionPlanilla__c
 			FROM ResidentialLoanApplication
@@ -181,17 +181,27 @@ public with sharing class FSC_CreditWorkspaceController {
 			Boolean isDirectActionable = userActionableRlaIds.contains(rla.Id);
 			if (!isDirectActionable) {
 				String sub = rla.FSC_Subestado__c;
+				Boolean isOfficialOwner = (rla.OwnerId == currentUserId || rla.CreatedById == currentUserId);
 				if (effectiveRole == 'ADMIN_ALL') {
 					isDirectActionable = true;
-				} else if (rla.OwnerId == currentUserId && (sub == 'En Motor Buró' || sub == 'En validación PEP/Listas' || sub == 'Recepción de documentos – Análisis' || sub == 'Gestionar firmas')) {
+				} else if (
+					isOfficialOwner &&
+					(sub == 'En Motor Buró' ||
+					sub == 'En validación PEP/Listas' ||
+					sub == 'Recepción de documentos – Análisis' ||
+					sub == 'Documentación para contratos' ||
+					sub == 'Documentación para desembolso y firmas' ||
+					sub == 'Gestionar firmas' ||
+					(sub == 'Análisis de crédito' && rla.FSC_SubetapaAnalisis__c == 'Aprobación de Cliente'))
+				) {
 					isDirectActionable = true;
-				} else if (targetActorIds.contains(rla.FSC_UsuarioAnalista__c) && sub == 'Análisis de crédito') {
+				} else if (targetActorIds.contains(rla.FSC_UsuarioAnalista__c) && sub == 'Análisis de crédito' && rla.FSC_SubetapaAnalisis__c != 'Aprobación de Cliente') {
 					isDirectActionable = true;
-				} else if (targetActorIds.contains(rla.FSC_UsuarioSupervisor__c) && rla.FSC_DebeRevisarSupervisor__c == true) {
+				} else if (targetActorIds.contains(rla.FSC_UsuarioSupervisor__c) && sub == 'Análisis de crédito' && rla.FSC_DebeRevisarSupervisor__c == true) {
 					isDirectActionable = true;
-				} else if (targetActorIds.contains(rla.FSC_UsuarioComite__c) && rla.FSC_DebeRevisarComite__c == true) {
+				} else if (targetActorIds.contains(rla.FSC_UsuarioComite__c) && sub == 'Análisis de crédito' && rla.FSC_DebeRevisarComite__c == true) {
 					isDirectActionable = true;
-				} else if (targetActorIds.contains(rla.FSC_UsuarioPagaresYContratos__c) && (sub == 'Generación de pagarés y plantillas' || sub == 'Generación de contrato' || sub == 'Documentación para contratos')) {
+				} else if (targetActorIds.contains(rla.FSC_UsuarioPagaresYContratos__c) && (sub == 'Generación de pagarés y plantillas' || sub == 'Generación de contrato')) {
 					isDirectActionable = true;
 				} else if (targetActorIds.contains(rla.FSC_UsuarioFormalizacion__c) && (sub == 'Gestionar firmas' || sub == 'Formalización')) {
 					isDirectActionable = true;
@@ -216,13 +226,18 @@ public with sharing class FSC_CreditWorkspaceController {
 				metrics.enAnalisis++;
 			}
 
-			// Comité / Supervisión (incluye instancias modernas activas de Gerencia/Comité)
-			if (rla.FSC_DebeRevisarComite__c == true || rla.FSC_DebeRevisarSupervisor__c == true || pendingCommitteeRlaIds.contains(rla.Id)) {
+			// Comité / Supervisión (incluye instancias modernas activas de Gerencia/Comité solo mientras esté en Análisis de crédito)
+			if (
+				pendingCommitteeRlaIds.contains(rla.Id) ||
+				(rla.FSC_Subestado__c == 'Análisis de crédito' &&
+				(rla.FSC_DebeRevisarComite__c == true || rla.FSC_DebeRevisarSupervisor__c == true))
+			) {
 				metrics.comiteSupervision++;
 			}
 
 			// Formalización y Custodia
-			if (rla.FSC_Subestado__c == 'Generación de pagarés y plantillas' ||
+			if (rla.FSC_Subestado__c == 'Documentación para contratos' ||
+			    rla.FSC_Subestado__c == 'Generación de pagarés y plantillas' ||
 			    rla.FSC_Subestado__c == 'Gestionar firmas' ||
 			    rla.FSC_Subestado__c == 'Archivo y custodia') {
 				metrics.formalizacionCustodia++;
@@ -349,7 +364,7 @@ public with sharing class FSC_CreditWorkspaceController {
 		}
 
 		String query = 'SELECT Id, Name, FSC_NumeroSolicitud__c, AccountId, Account.Name, RecordType.Name, FSC_Monto__c, ' +
-		               'Status, FSC_Subestado__c, FSC_SubetapaAnalisis__c, OwnerId, Owner.Name, CreatedDate, ' +
+		               'Status, FSC_Subestado__c, FSC_SubetapaAnalisis__c, OwnerId, Owner.Name, CreatedById, CreatedBy.Name, CreatedDate, ' +
 		               'FSC_SolicitaExcepcionParaRechazoDeBuro__c, FSC_DebeRevisarComite__c, FSC_DebeRevisarSupervisor__c, ' +
 		               'FSC_UsuarioAnalista__c, FSC_UsuarioAnalista__r.Name, ' +
 		               'FSC_UsuarioSupervisor__c, FSC_UsuarioSupervisor__r.Name, ' +
@@ -371,11 +386,11 @@ public with sharing class FSC_CreditWorkspaceController {
 				filterCondition = 'AND Id IN :userCommitteeApprovalRlaIds ';
 			}
 		} else if (tabName == 'recepcion') {
-			filterCondition = 'AND FSC_Subestado__c IN (\'Recepción de documentos – Análisis\', \'En validación PEP/Listas\', \'En Motor Buró\') ';
+			filterCondition = 'AND Id NOT IN :targetExceptionRlaIds AND FSC_SolicitaExcepcionParaRechazoDeBuro__c = false AND (FSC_Subestado__c IN (\'Recepción de documentos – Análisis\', \'En validación PEP/Listas\', \'En Motor Buró\', \'Documentación para contratos\') OR (FSC_Subestado__c = \'Análisis de crédito\' AND FSC_SubetapaAnalisis__c = \'Aprobación de Cliente\')) ';
 		} else if (tabName == 'analisis') {
 			filterCondition = 'AND FSC_Subestado__c IN (\'Análisis de crédito\', \'Banca Seguro\') ';
 		} else if (tabName == 'comite' || tabName == 'excepciones') {
-			filterCondition = 'AND Status = \'En proceso\' AND (Id IN :targetExceptionRlaIds OR FSC_SolicitaExcepcionParaRechazoDeBuro__c = true OR FSC_DebeRevisarComite__c = true OR FSC_DebeRevisarSupervisor__c = true) ';
+			filterCondition = 'AND Status = \'En proceso\' AND (Id IN :targetExceptionRlaIds OR FSC_SolicitaExcepcionParaRechazoDeBuro__c = true) ';
 		} else if (tabName == 'pagares') {
 			filterCondition = 'AND FSC_Subestado__c IN (\'Generación de pagarés y plantillas\', \'Generación de contrato\', \'Documentación para contratos\') ';
 		} else if (tabName == 'firmas') {
@@ -389,11 +404,11 @@ public with sharing class FSC_CreditWorkspaceController {
 				filterCondition = 'AND Status = \'En proceso\' ';
 			} else {
 				filterCondition = 'AND (Id IN :userActionableRlaIds OR (Status = \'En proceso\' AND (' +
-					'(OwnerId = :currentUserId AND FSC_Subestado__c IN (\'En Motor Buró\', \'En validación PEP/Listas\', \'Recepción de documentos – Análisis\', \'Gestionar firmas\')) ' +
-					'OR (FSC_UsuarioAnalista__c IN :targetActorIds AND FSC_Subestado__c = \'Análisis de crédito\') ' +
-					'OR (FSC_UsuarioSupervisor__c IN :targetActorIds AND FSC_DebeRevisarSupervisor__c = true) ' +
-					'OR (FSC_UsuarioComite__c IN :targetActorIds AND FSC_DebeRevisarComite__c = true) ' +
-					'OR (FSC_UsuarioPagaresYContratos__c IN :targetActorIds AND FSC_Subestado__c IN (\'Generación de pagarés y plantillas\', \'Generación de contrato\', \'Documentación para contratos\')) ' +
+					'((OwnerId = :currentUserId OR CreatedById = :currentUserId) AND (FSC_Subestado__c IN (\'En Motor Buró\', \'En validación PEP/Listas\', \'Recepción de documentos – Análisis\', \'Documentación para contratos\', \'Documentación para desembolso y firmas\', \'Gestionar firmas\') OR (FSC_Subestado__c = \'Análisis de crédito\' AND FSC_SubetapaAnalisis__c = \'Aprobación de Cliente\'))) ' +
+					'OR (FSC_UsuarioAnalista__c IN :targetActorIds AND FSC_Subestado__c = \'Análisis de crédito\' AND FSC_SubetapaAnalisis__c != \'Aprobación de Cliente\') ' +
+					'OR (FSC_UsuarioSupervisor__c IN :targetActorIds AND FSC_Subestado__c = \'Análisis de crédito\' AND FSC_DebeRevisarSupervisor__c = true) ' +
+					'OR (FSC_UsuarioComite__c IN :targetActorIds AND FSC_Subestado__c = \'Análisis de crédito\' AND FSC_DebeRevisarComite__c = true) ' +
+					'OR (FSC_UsuarioPagaresYContratos__c IN :targetActorIds AND FSC_Subestado__c IN (\'Generación de pagarés y plantillas\', \'Generación de contrato\')) ' +
 					'OR (FSC_UsuarioFormalizacion__c IN :targetActorIds AND FSC_Subestado__c IN (\'Gestionar firmas\', \'Formalización\')) ' +
 					'OR (FSC_UsuarioGestionPlanilla__c IN :targetActorIds AND FSC_Subestado__c IN (\'Recepción Docs Desembolso\', \'Pendiente planilla de desembolso\'))' +
 				'))) ';
@@ -596,7 +611,23 @@ public with sharing class FSC_CreditWorkspaceController {
 			}
 		}
 		else if (sub == 'Análisis de crédito') {
-			if (rla.FSC_UsuarioAnalista__c != null && rla.FSC_UsuarioAnalista__r != null) {
+			if (rla.FSC_SubetapaAnalisis__c == 'Aprobación de Cliente') {
+				String oficialName = rla.CreatedBy != null ? rla.CreatedBy.Name : (rla.Owner != null ? rla.Owner.Name : 'Oficial de Negocio');
+				turno = oficialName;
+				esAccionable = (
+					effectiveRole == 'ADMIN_ALL' ||
+					rla.OwnerId == currentUserId ||
+					rla.CreatedById == currentUserId ||
+					effectiveRole == 'OFICIAL' ||
+					effectiveRole == 'OFICIAL_NEGOCIO'
+				);
+			} else if (rla.FSC_DebeRevisarComite__c == true && rla.FSC_UsuarioComite__c != null && rla.FSC_UsuarioComite__r != null) {
+				turno = rla.FSC_UsuarioComite__r.Name;
+				esAccionable = (effectiveRole == 'ADMIN_ALL' || targetActorIds.contains(rla.FSC_UsuarioComite__c));
+			} else if (rla.FSC_DebeRevisarSupervisor__c == true && rla.FSC_UsuarioSupervisor__c != null && rla.FSC_UsuarioSupervisor__r != null) {
+				turno = rla.FSC_UsuarioSupervisor__r.Name;
+				esAccionable = (effectiveRole == 'ADMIN_ALL' || targetActorIds.contains(rla.FSC_UsuarioSupervisor__c));
+			} else if (rla.FSC_UsuarioAnalista__c != null && rla.FSC_UsuarioAnalista__r != null) {
 				turno = rla.FSC_UsuarioAnalista__r.Name;
 				esAccionable = (effectiveRole == 'ADMIN_ALL' || targetActorIds.contains(rla.FSC_UsuarioAnalista__c));
 			} else {
@@ -604,7 +635,19 @@ public with sharing class FSC_CreditWorkspaceController {
 				esAccionable = (effectiveRole == 'ADMIN_ALL' || effectiveRole == 'ANALISTA');
 			}
 		}
-		else if (sub == 'Generación de pagarés y plantillas') {
+		else if (sub == 'Documentación para contratos' || sub == 'Documentación para desembolso y firmas') {
+			// El Oficial de Negocio (creador / propietario) debe cargar la documentación requerida en el Checklist y enviarla a revisión
+			String oficialName = rla.CreatedBy != null ? rla.CreatedBy.Name : (rla.Owner != null ? rla.Owner.Name : 'Oficial de Negocio');
+			turno = oficialName;
+			esAccionable = (
+				effectiveRole == 'ADMIN_ALL' ||
+				rla.OwnerId == currentUserId ||
+				rla.CreatedById == currentUserId ||
+				effectiveRole == 'OFICIAL' ||
+				effectiveRole == 'OFICIAL_NEGOCIO'
+			);
+		}
+		else if (sub == 'Generación de pagarés y plantillas' || sub == 'Generación de contrato') {
 			if (rla.FSC_UsuarioPagaresYContratos__c != null && rla.FSC_UsuarioPagaresYContratos__r != null) {
 				turno = rla.FSC_UsuarioPagaresYContratos__r.Name;
 				esAccionable = (effectiveRole == 'ADMIN_ALL' || targetActorIds.contains(rla.FSC_UsuarioPagaresYContratos__c));
@@ -623,6 +666,15 @@ public with sharing class FSC_CreditWorkspaceController {
 				esAccionable = (effectiveRole == 'ADMIN_ALL' || rla.OwnerId == currentUserId);
 			}
 		}
+		else if (sub == 'Formalización') {
+			if (rla.FSC_UsuarioFormalizacion__c != null && rla.FSC_UsuarioFormalizacion__r != null) {
+				turno = rla.FSC_UsuarioFormalizacion__r.Name;
+				esAccionable = (effectiveRole == 'ADMIN_ALL' || targetActorIds.contains(rla.FSC_UsuarioFormalizacion__c));
+			} else {
+				turno = 'Formalización de Créditos';
+				esAccionable = (effectiveRole == 'ADMIN_ALL' || effectiveRole == 'FORMALIZACION');
+			}
+		}
 		else if (sub == 'Recepción Docs Desembolso' || sub == 'Pendiente planilla de desembolso' || sub == 'Archivo y custodia') {
 			if (rla.FSC_UsuarioGestionPlanilla__c != null && rla.FSC_UsuarioGestionPlanilla__r != null) {
 				turno = rla.FSC_UsuarioGestionPlanilla__r.Name;
@@ -633,18 +685,10 @@ public with sharing class FSC_CreditWorkspaceController {
 			}
 		}
 
-		// 3. Fallback a Supervisor / Comité si están marcados
+		// 3. Fallback general al propietario (sin arrastrar banderas históricas de Comité/Supervisor fuera de Análisis de crédito)
 		if (turno == null) {
-			if (rla.FSC_DebeRevisarComite__c == true && rla.FSC_UsuarioComite__c != null && rla.FSC_UsuarioComite__r != null) {
-				turno = rla.FSC_UsuarioComite__r.Name;
-				esAccionable = (effectiveRole == 'ADMIN_ALL' || targetActorIds.contains(rla.FSC_UsuarioComite__c));
-			} else if (rla.FSC_DebeRevisarSupervisor__c == true && rla.FSC_UsuarioSupervisor__c != null && rla.FSC_UsuarioSupervisor__r != null) {
-				turno = rla.FSC_UsuarioSupervisor__r.Name;
-				esAccionable = (effectiveRole == 'ADMIN_ALL' || targetActorIds.contains(rla.FSC_UsuarioSupervisor__c));
-			} else {
-				turno = rla.Owner != null ? rla.Owner.Name : '-';
-				esAccionable = (effectiveRole == 'ADMIN_ALL' || rla.OwnerId == currentUserId);
-			}
+			turno = rla.Owner != null ? rla.Owner.Name : '-';
+			esAccionable = (effectiveRole == 'ADMIN_ALL' || rla.OwnerId == currentUserId);
 		}
 
 		row.turnoActual = turno;
