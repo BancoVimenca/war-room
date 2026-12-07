@@ -469,7 +469,11 @@ private class FSC_DocumentoLegalServiceTest {
       WHERE IsActive = TRUE AND Id != :UserInfo.getUserId()
       LIMIT 1
     ];
-    update new ResidentialLoanApplication(Id = rla.Id, OwnerId = otroUsuario.Id);
+    update new ResidentialLoanApplication(
+      Id = rla.Id,
+      OwnerId = otroUsuario.Id,
+      FSC_UsuarioPagaresYContratos__c = otroUsuario.Id
+    );
     try {
       FSC_DocumentoLegalService.contexto(rla.Id);
       System.assert(false);
@@ -807,6 +811,47 @@ private class FSC_DocumentoLegalServiceTest {
         WHERE Id = :rla.Id
       ]
       .FSC_Subestado__c
+    );
+  }
+
+  @IsTest
+  static void consumoSolaFirmaOCartaCompromisoAsignaOficialEnPagares() {
+    User otroLegal = [
+      SELECT Id
+      FROM User
+      WHERE IsActive = TRUE AND Id != :UserInfo.getUserId()
+      LIMIT 1
+    ];
+    ResidentialLoanApplication rla = crear(
+      'FSC_Solicitud_Credito_Consumo',
+      false
+    );
+    update new ResidentialLoanApplication(
+      Id = rla.Id,
+      FSC_Subestado__c = 'Análisis de crédito',
+      FSC_UsuarioPagaresYContratos__c = otroLegal.Id
+    );
+    insert new FSC_Garantia__c(
+      Name = 'Carta compromiso',
+      FSC_Residential_Loan_Application__c = rla.Id,
+      FSC_Clase_de_Garantia__c = 'CARTA DE COMPROMISO',
+      FSC_Tipo_de_Garantia__c = 'CARTA DE COMPROMISO'
+    );
+
+    update new ResidentialLoanApplication(
+      Id = rla.Id,
+      FSC_Subestado__c = FSC_DocumentoLegalService.ETAPA
+    );
+
+    ResidentialLoanApplication actualizado = [
+      SELECT OwnerId, FSC_UsuarioPagaresYContratos__c
+      FROM ResidentialLoanApplication
+      WHERE Id = :rla.Id
+    ];
+    System.assertEquals(
+      actualizado.OwnerId,
+      actualizado.FSC_UsuarioPagaresYContratos__c,
+      'Consumo con Carta de Compromiso y pagaré no notarial debe quedar asignado al Oficial (OwnerId)'
     );
   }
 }
