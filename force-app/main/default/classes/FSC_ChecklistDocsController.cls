@@ -6,6 +6,8 @@ public without sharing class FSC_ChecklistDocsController {
 	private static final String PERMISO_ADMINISTRADOR = 'FSC_CP_Administrador';
 	private static final String PERMISO_CONTROL_DOCUMENTOS = 'FSC_CP_Recepcion_Control_Documentos';
 	private static final String PERMISO_OFICIAL_NEGOCIO = 'FSC_CP_Oficial_Negocio';
+	private static final String PERMISO_SUPERVISOR = 'FSC_CP_Supervisor';
+	private static final String PERMISO_COMITE_CREDITO = 'FSC_CP_Comite_Credito';
 
 	private static final String ESTADO_PENDIENTE = 'Pendiente';
 	private static final String ESTADO_APROBADO = 'Aprobado';
@@ -366,15 +368,14 @@ public without sharing class FSC_ChecklistDocsController {
 				nuevoEstado == actual.FSC_EstadoRevision__c &&
 				nuevoComentarioOficial == actual.FSC_ComentarioOficialNegocio__c;
 
-			// SOL-0391: El Analista / Revisor en "Análisis de crédito" puede revertir un documento previamente
-			// "Aprobado" hacia "Pendiente" u "Observado" para solicitar más documentación al Oficial de Negocio,
-			// exigiendo siempre que incorpore observaciones en el campo de comentario de validación.
+			// SOL-0391 / SOL-0462: El Analista / Revisor en "Análisis de crédito" puede revertir un documento previamente
+			// "Aprobado" (incluso si tenía No aplica = true) hacia "Pendiente" u "Observado" para solicitar más documentación
+			// al Oficial de Negocio. Solo "Observado" exige comentario obligatorio; "Pendiente" puede guardarse directamente.
 			Boolean canReviewerRevertApprovedInAnalisis =
 				puedeRevisar &&
 				actual.FSC_EstadoRevision__c == ESTADO_APROBADO &&
 				subestado == 'Análisis de crédito' &&
 				(nuevoEstado == ESTADO_PENDIENTE || nuevoEstado == ESTADO_OBSERVADO) &&
-				nuevoNoAplica == actual.FSC_NoAplica__c &&
 				nuevoComentarioOficial == actual.FSC_ComentarioOficialNegocio__c;
 
 			if (
@@ -386,12 +387,6 @@ public without sharing class FSC_ChecklistDocsController {
 				throw new AuraHandledException('No puedes modificar documentos con estado de revisión "Aprobado".');
 			}
 
-			if (canReviewerRevertApprovedInAnalisis && String.isBlank(nuevoComentario)) {
-				throw new AuraHandledException(
-					'Al cambiar un documento aprobado a "Pendiente" u "Observado" para devolver al Oficial de Negocio, debes ingresar observaciones en Comentario validación.'
-				);
-			}
-
 			if (puedeRevisar && nuevoEstado == ESTADO_OBSERVADO && String.isBlank(nuevoComentario)) {
 				throw new AuraHandledException('Si el estado de revisión es "Observado", debes ingresar un comentario.');
 			}
@@ -401,6 +396,9 @@ public without sharing class FSC_ChecklistDocsController {
 			if (puedeRevisar) {
 				rowToUpdate.FSC_Comentario__c = nuevoComentario;
 				rowToUpdate.FSC_EstadoRevision__c = nuevoEstado;
+				if ((nuevoEstado == ESTADO_PENDIENTE || nuevoEstado == ESTADO_OBSERVADO) && actual.FSC_NoAplica__c == true) {
+					rowToUpdate.FSC_NoAplica__c = false;
+				}
 			}
 			if (puedeEditarComoOficial) {
 				rowToUpdate.FSC_NoAplica__c = nuevoNoAplica;
@@ -441,6 +439,56 @@ public without sharing class FSC_ChecklistDocsController {
 		resetAnalystValidation(new Set<Id>{ row.FSC_SolicitudDeCredito__c });
 	}
 
+	@AuraEnabled
+	public static Integer reabrirDocumentosParaDevolucion(
+		Id residentialLoanApplicationId,
+		List<Id> joinIds,
+		String comentario
+	) {
+		if (residentialLoanApplicationId == null) {
+			throw new AuraHandledException('Solicitud requerida.');
+		}
+		if (joinIds == null || joinIds.isEmpty()) {
+			return 0;
+		}
+		Boolean autorizado =
+			testBypassPermissions ||
+			FeatureManagement.checkPermission(PERMISO_ADMINISTRADOR) ||
+			tienePermisoRevisor() ||
+			FeatureManagement.checkPermission(PERMISO_SUPERVISOR) ||
+			FeatureManagement.checkPermission(PERMISO_COMITE_CREDITO);
+		if (!autorizado) {
+			throw new AuraHandledException('No tienes permisos para reabrir documentos del checklist.');
+		}
+
+		List<FSC_SolicitudDeCreditoYChecklistDeDocs__c> filas = [
+			SELECT Id, FSC_EstadoRevision__c, FSC_NoAplica__c, FSC_Comentario__c
+			FROM FSC_SolicitudDeCreditoYChecklistDeDocs__c
+			WHERE
+				Id IN :joinIds
+				AND FSC_SolicitudDeCredito__c = :residentialLoanApplicationId
+				AND FSC_Documento__r.FSC_CategoriaDelDocumento__c = 'Documentos para análisis'
+				AND FSC_SolicitudDeCredito__r.FSC_Subestado__c = 'Análisis de crédito'
+		];
+		if (filas.isEmpty()) {
+			return 0;
+		}
+
+		Integer maxComentarioLength = FSC_SolicitudDeCreditoYChecklistDeDocs__c.FSC_Comentario__c.getDescribe().getLength();
+		String comentarioLimpio = String.isBlank(comentario) ? null : comentario.trim().abbreviate(maxComentarioLength);
+		for (FSC_SolicitudDeCreditoYChecklistDeDocs__c fila : filas) {
+			fila.FSC_EstadoRevision__c = ESTADO_PENDIENTE;
+			fila.FSC_NoAplica__c = false;
+			if (String.isBlank(fila.FSC_Comentario__c) && !String.isBlank(comentarioLimpio)) {
+				fila.FSC_Comentario__c = comentarioLimpio;
+			}
+		}
+
+		update filas;
+		resetAnalystValidation(new Set<Id>{ residentialLoanApplicationId });
+		return filas.size();
+	}
+
 	private static void resetAnalystValidation(Set<Id> residentialLoanApplicationIds) {
 		residentialLoanApplicationIds.remove(null);
 		if (residentialLoanApplicationIds.isEmpty()) {
@@ -448,17 +496,31 @@ public without sharing class FSC_ChecklistDocsController {
 		}
 
 		List<ResidentialLoanApplication> solicitudes = [
-			SELECT Id, FSC_DocumentacionValidadaAnalista__c
+			SELECT Id, FSC_DocumentacionValidadaAnalista__c, FSC_SubetapaAnalisis__c
 			FROM ResidentialLoanApplication
 			WHERE Id IN :residentialLoanApplicationIds AND FSC_DocumentacionValidadaAnalista__c = TRUE AND FSC_Subestado__c = 'Análisis de crédito'
 		];
 
 		for (ResidentialLoanApplication solicitud : solicitudes) {
 			solicitud.FSC_DocumentacionValidadaAnalista__c = false;
+			solicitud.FSC_SubetapaAnalisis__c = 'Validación de Documentos';
 		}
 
 		if (!solicitudes.isEmpty()) {
-			update solicitudes;
+			try {
+				update solicitudes;
+			} catch (DmlException ex) {
+				Boolean soloLock = true;
+				for (Integer i = 0; i < ex.getNumDml(); i++) {
+					if (ex.getDmlType(i) != StatusCode.ENTITY_IS_LOCKED) {
+						soloLock = false;
+						break;
+					}
+				}
+				if (!soloLock) {
+					throw ex;
+				}
+			}
 		}
 	}
 

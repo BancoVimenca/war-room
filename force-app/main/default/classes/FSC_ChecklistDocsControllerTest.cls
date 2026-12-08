@@ -1121,31 +1121,33 @@ private class FSC_ChecklistDocsControllerTest {
 		update new ResidentialLoanApplication(
 			Id = rla.Id,
 			FSC_Subestado__c = 'Análisis de crédito',
-			FSC_DocumentacionValidadaAnalista__c = true
+			FSC_DocumentacionValidadaAnalista__c = true,
+			FSC_SubetapaAnalisis__c = 'Realizar Evaluación'
 		);
 		List<FSC_ChecklistDocumentos__c> docs = createChecklistDocs(1);
 		FSC_SolicitudDeCreditoYChecklistDeDocs__c joinRec = createJoin(rla.Id, docs[0].Id, false, 'OK inicial', 'Aprobado');
 
 		System.runAs(analistaUser) {
-			Boolean thrownWithoutComment = false;
+			Boolean thrownObservadoWithoutComment = false;
 			try {
 				FSC_ChecklistDocsController.saveRows(
 					new List<Id>{ joinRec.Id },
 					new List<Boolean>{ null },
 					new List<String>{ '' },
 					new List<String>{ null },
-					new List<String>{ 'Pendiente' }
+					new List<String>{ 'Observado' }
 				);
 			} catch (AuraHandledException ex) {
-				thrownWithoutComment = true;
+				thrownObservadoWithoutComment = true;
 			}
-			Assert.isTrue(thrownWithoutComment, 'Debe exigir comentario al revertir un documento Aprobado a Pendiente.');
+			Assert.isTrue(thrownObservadoWithoutComment, 'Debe exigir comentario al pasar un documento a Observado.');
 
 			Test.startTest();
+			// SOL-0462: Pasar de Aprobado a Pendiente en Análisis de crédito debe guardarse sin exigir comentario obligatorio.
 			FSC_ChecklistDocsController.saveRows(
 				new List<Id>{ joinRec.Id },
-				new List<Boolean>{ null },
-				new List<String>{ 'Favor adjuntar estados financieros auditados del último cierre.' },
+				new List<Boolean>{ false },
+				new List<String>{ '' },
 				new List<String>{ null },
 				new List<String>{ 'Pendiente' }
 			);
@@ -1153,26 +1155,145 @@ private class FSC_ChecklistDocsControllerTest {
 		}
 
 		FSC_SolicitudDeCreditoYChecklistDeDocs__c updatedJoin = [
-			SELECT FSC_EstadoRevision__c, FSC_Comentario__c
+			SELECT FSC_EstadoRevision__c, FSC_Comentario__c, FSC_NoAplica__c
 			FROM FSC_SolicitudDeCreditoYChecklistDeDocs__c
 			WHERE Id = :joinRec.Id
 		];
 		ResidentialLoanApplication updatedRla = [
-			SELECT FSC_DocumentacionValidadaAnalista__c
+			SELECT FSC_DocumentacionValidadaAnalista__c, FSC_SubetapaAnalisis__c
 			FROM ResidentialLoanApplication
 			WHERE Id = :rla.Id
 		];
 
-		Assert.areEqual('Pendiente', updatedJoin.FSC_EstadoRevision__c, 'El analista debe poder bajar el documento a Pendiente.');
-		Assert.areEqual(
-			'Favor adjuntar estados financieros auditados del último cierre.',
-			updatedJoin.FSC_Comentario__c,
-			'Debe guardar las observaciones ingresadas para el Oficial.'
-		);
+		Assert.areEqual('Pendiente', updatedJoin.FSC_EstadoRevision__c, 'El analista debe poder bajar el documento a Pendiente sin comentario obligatorio.');
+		Assert.isFalse(updatedJoin.FSC_NoAplica__c, 'No aplica debe permanecer en false.');
 		Assert.isFalse(
 			updatedRla.FSC_DocumentacionValidadaAnalista__c,
 			'Debe reiniciar la bandera de documentación validada al revertir un documento.'
 		);
+		Assert.areEqual(
+			'Validación de Documentos',
+			updatedRla.FSC_SubetapaAnalisis__c,
+			'Debe restablecer la subetapa de análisis a Validación de Documentos.'
+		);
+	}
+
+	@IsTest
+	static void testSaveRows_AnalistaEnAnalisisCredito_RevierteNoAplicaAprobadoAPendienteYHabilitaCargaOficial() {
+		Id pymeRtId = getRecordTypeId(RT_PYME);
+		if (pymeRtId == null) {
+			System.assert(true);
+			return;
+		}
+
+		User analistaUser = createUserWithPermissionSet('FSC_PS_Analista_Credito', 'analna1');
+
+		ResidentialLoanApplication rla = createRla(RT_PYME);
+		update new ResidentialLoanApplication(
+			Id = rla.Id,
+			FSC_Subestado__c = 'Análisis de crédito',
+			FSC_DocumentacionValidadaAnalista__c = true,
+			FSC_SubetapaAnalisis__c = 'Realizar Evaluación'
+		);
+		List<FSC_ChecklistDocumentos__c> docs = createChecklistDocs(1);
+		FSC_SolicitudDeCreditoYChecklistDeDocs__c joinRec = createJoin(rla.Id, docs[0].Id, true, null, 'Aprobado');
+
+		Test.startTest();
+		System.runAs(analistaUser) {
+			FSC_ChecklistDocsController.saveRows(
+				new List<Id>{ joinRec.Id },
+				new List<Boolean>{ false },
+				new List<String>{ null },
+				new List<String>{ null },
+				new List<String>{ 'Pendiente' }
+			);
+		}
+		Test.stopTest();
+
+		FSC_SolicitudDeCreditoYChecklistDeDocs__c updatedJoin = [
+			SELECT FSC_EstadoRevision__c, FSC_NoAplica__c
+			FROM FSC_SolicitudDeCreditoYChecklistDeDocs__c
+			WHERE Id = :joinRec.Id
+		];
+		Assert.areEqual('Pendiente', updatedJoin.FSC_EstadoRevision__c, 'Debe revertir documento No aplica aprobado a Pendiente.');
+		Assert.isFalse(updatedJoin.FSC_NoAplica__c, 'Debe desmarcar No aplica para permitir la carga al Oficial.');
+	}
+
+	@IsTest
+	static void testReabrirDocumentosParaDevolucion_AnalistaYValidaciones() {
+		Id pymeRtId = getRecordTypeId(RT_PYME);
+		if (pymeRtId == null) {
+			System.assert(true);
+			return;
+		}
+
+		User analistaUser = createUserWithPermissionSet('FSC_PS_Analista_Credito', 'analdev1');
+		User oficialUser = createUserWithPermissionSet('FSC_PS_Oficial_Negocio', 'ofidev1');
+
+		ResidentialLoanApplication rla = createRla(RT_PYME);
+		update new ResidentialLoanApplication(
+			Id = rla.Id,
+			FSC_Subestado__c = 'Análisis de crédito',
+			FSC_DocumentacionValidadaAnalista__c = true,
+			FSC_SubetapaAnalisis__c = 'Realizar Evaluación'
+		);
+		List<FSC_ChecklistDocumentos__c> docs = createChecklistDocs(2);
+		FSC_SolicitudDeCreditoYChecklistDeDocs__c joinSinCom = createJoin(rla.Id, docs[0].Id, true, null, 'Aprobado');
+		FSC_SolicitudDeCreditoYChecklistDeDocs__c joinConCom = createJoin(rla.Id, docs[1].Id, false, 'Comentario previo', 'Aprobado');
+
+		Test.startTest();
+		Boolean nullIdThrown = false;
+		try {
+			FSC_ChecklistDocsController.reabrirDocumentosParaDevolucion(null, new List<Id>{ joinSinCom.Id }, 'Motivo');
+		} catch (AuraHandledException ex) {
+			nullIdThrown = true;
+		}
+		Assert.isTrue(nullIdThrown, 'Debe validar solicitud requerida.');
+
+		Integer vacio = FSC_ChecklistDocsController.reabrirDocumentosParaDevolucion(rla.Id, new List<Id>(), 'Motivo');
+		Assert.areEqual(0, vacio, 'Lista vacía debe retornar 0.');
+
+		Boolean oficialThrown = false;
+		System.runAs(oficialUser) {
+			try {
+				FSC_ChecklistDocsController.reabrirDocumentosParaDevolucion(rla.Id, new List<Id>{ joinSinCom.Id }, 'Motivo');
+			} catch (AuraHandledException ex) {
+				oficialThrown = true;
+			}
+		}
+		Assert.isTrue(oficialThrown, 'Un oficial sin permiso revisor no debe poder reabrir documentos.');
+
+		Integer actualizados;
+		System.runAs(analistaUser) {
+			actualizados = FSC_ChecklistDocsController.reabrirDocumentosParaDevolucion(
+				rla.Id,
+				new List<Id>{ joinSinCom.Id, joinConCom.Id },
+				'Favor actualizar estados financieros.'
+			);
+		}
+		Test.stopTest();
+
+		Assert.areEqual(2, actualizados, 'Debe reabrir los 2 documentos seleccionados.');
+		Map<Id, FSC_SolicitudDeCreditoYChecklistDeDocs__c> resultById = new Map<Id, FSC_SolicitudDeCreditoYChecklistDeDocs__c>(
+			[
+				SELECT FSC_EstadoRevision__c, FSC_NoAplica__c, FSC_Comentario__c
+				FROM FSC_SolicitudDeCreditoYChecklistDeDocs__c
+				WHERE Id IN :new List<Id>{ joinSinCom.Id, joinConCom.Id }
+			]
+		);
+		Assert.areEqual('Pendiente', resultById.get(joinSinCom.Id).FSC_EstadoRevision__c);
+		Assert.isFalse(resultById.get(joinSinCom.Id).FSC_NoAplica__c);
+		Assert.areEqual('Favor actualizar estados financieros.', resultById.get(joinSinCom.Id).FSC_Comentario__c);
+		Assert.areEqual('Pendiente', resultById.get(joinConCom.Id).FSC_EstadoRevision__c);
+		Assert.areEqual('Comentario previo', resultById.get(joinConCom.Id).FSC_Comentario__c, 'Debe preservar comentario previo.');
+
+		ResidentialLoanApplication updatedRla = [
+			SELECT FSC_DocumentacionValidadaAnalista__c, FSC_SubetapaAnalisis__c
+			FROM ResidentialLoanApplication
+			WHERE Id = :rla.Id
+		];
+		Assert.isFalse(updatedRla.FSC_DocumentacionValidadaAnalista__c);
+		Assert.areEqual('Validación de Documentos', updatedRla.FSC_SubetapaAnalisis__c);
 	}
 
 	// La org exige Oficina, Codigo y Canal de Atencion en todo usuario (regla Validar_Campos_Obligatorios_Usuario).

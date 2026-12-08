@@ -2153,6 +2153,19 @@
 							</div>
 						</div>
 					</template>
+					<template if:true={showDevolverDocumentosSelector}>
+						<div
+							class="slds-box slds-box_x-small slds-m-bottom_medium"
+							style="max-height: 170px; overflow-y: auto">
+							<lightning-checkbox-group
+								name="documentosReabrir"
+								label="Reabrir documentos aprobados a «Pendiente» para que el Oficial pueda subir/reemplazar archivos (opcional)"
+								options={devolverDocumentosAprobadosOptions}
+								value={devolverDocumentosSeleccionados}
+								onchange={handleDevolverDocumentosChange}>
+							</lightning-checkbox-group>
+						</div>
+					</template>
 					<lightning-textarea
 						label={motivoDevolverLabel}
 						value={motivoDevolver}

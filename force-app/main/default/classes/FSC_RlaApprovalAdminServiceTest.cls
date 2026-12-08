@@ -84,6 +84,7 @@ private class FSC_RlaApprovalAdminServiceTest {
 				FSC_DebeRevisarComite__c,
 				FSC_Doc_Completa_Analisis__c,
 				FSC_Subestado__c,
+				FSC_SubetapaAnalisis__c,
 				FSC_ObservacionSupervisor__c
 			FROM ResidentialLoanApplication
 			WHERE Id = :rla.Id
@@ -93,6 +94,7 @@ private class FSC_RlaApprovalAdminServiceTest {
 		System.assertEquals(false, refreshed.FSC_DebeRevisarComite__c);
 		System.assertEquals(false, refreshed.FSC_Doc_Completa_Analisis__c);
 		System.assertEquals('Recepción de documentos – Análisis', refreshed.FSC_Subestado__c);
+		System.assertEquals('Validación de Documentos', refreshed.FSC_SubetapaAnalisis__c);
 		System.assertEquals('devolver a oficial', refreshed.FSC_ObservacionSupervisor__c);
 	}
 

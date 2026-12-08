@@ -329,6 +329,7 @@ public without sharing class FSC_RlaApprovalAdminService {
 			FSC_DebeRevisarSupervisor__c = false,
 			FSC_Doc_Completa_Analisis__c = false,
 			FSC_DocumentacionValidadaAnalista__c = false,
+			FSC_SubetapaAnalisis__c = 'Validación de Documentos',
 			FSC_Subestado__c = 'Recepción de documentos – Análisis',
 			FSC_FechaUltimaDevolucionAnalisis__c = System.now()
 		);
