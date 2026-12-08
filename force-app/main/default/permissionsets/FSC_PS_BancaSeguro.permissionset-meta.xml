@@ -1606,6 +1606,11 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
+        <editable>true</editable>
+        <field>ResidentialLoanApplication.FSC_FechaCierrePerdida__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
         <editable>false</editable>
         <field>ResidentialLoanApplication.FSC_IndicadorSolicitudAprobada__c</field>
         <readable>true</readable>
