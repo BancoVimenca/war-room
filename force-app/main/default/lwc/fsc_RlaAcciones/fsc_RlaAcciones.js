@@ -95,6 +95,7 @@ import getFormalizacionGarantiasContext from '@salesforce/apex/FSC_GarantiaForma
 import desembolsarSinRegistrarGarantias from '@salesforce/apex/FSC_GarantiaFormalizacionController.desembolsarSinRegistrar';
 import guardarFormalizacionGarantias from '@salesforce/apex/FSC_GarantiaFormalizacionController.guardarFormalizacion';
 import getReturnChecklistPreview from '@salesforce/apex/FSC_DevolucionesCreditoAuditController.getReturnChecklistPreview';
+import reabrirDocumentosParaDevolucion from '@salesforce/apex/FSC_ChecklistDocsController.reabrirDocumentosParaDevolucion';
 
 import SUBSTATUS_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_Subestado__c';
 import ACTO_NUMERO_PAGARE_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_ActoNumeroPagare__c';
@@ -333,6 +334,8 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	@track devolverContext = 'ANALISIS';
 	@track devolverChecklistTodosAprobados = false;
 	@track devolverChecklistPendientesCount = 0;
+	@track devolverDocumentosAprobadosOptions = [];
+	@track devolverDocumentosSeleccionados = [];
 
 	@track usuarioReasignadoId = '';
 	@track usuariosOptions = [];
@@ -1845,6 +1848,10 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 	get showDevolverChecklistReminder() {
 		return this.devolverContext === 'ANALISIS';
+	}
+
+	get showDevolverDocumentosSelector() {
+		return this.devolverContext === 'ANALISIS' && this.devolverDocumentosAprobadosOptions.length > 0;
 	}
 
 	get devolverChecklistReminderMessage() {
@@ -3919,14 +3926,24 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		this.devolverContext = 'ANALISIS';
 		this.devolverChecklistTodosAprobados = false;
 		this.devolverChecklistPendientesCount = 0;
+		this.devolverDocumentosAprobadosOptions = [];
+		this.devolverDocumentosSeleccionados = [];
 		this.showModalDevolver = true;
 		try {
 			const preview = await getReturnChecklistPreview({ residentialLoanApplicationId: this.recordId });
 			this.devolverChecklistTodosAprobados = preview?.todosAprobados === true;
 			this.devolverChecklistPendientesCount = preview?.documentosPendientesUObservados || 0;
+			this.devolverDocumentosAprobadosOptions = (preview?.documentosAprobadosDetalle || []).map((doc) => ({
+				label: `${doc.nroDocumento ? `${doc.nroDocumento}. ` : ''}${doc.nombreDocumento}${doc.noAplica ? ' (No aplica)' : ''}`,
+				value: doc.joinId,
+			}));
 		} catch {
 			// Mantiene el recordatorio estándar si no se pudo preconsultar el resumen.
 		}
+	}
+
+	handleDevolverDocumentosChange(event) {
+		this.devolverDocumentosSeleccionados = event.detail.value || [];
 	}
 
 	openModalDevolverAAnalista() {
@@ -3983,6 +4000,13 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 		try {
 			if (this.devolverContext === 'ANALISIS') {
+				if (this.devolverDocumentosSeleccionados.length > 0) {
+					await reabrirDocumentosParaDevolucion({
+						residentialLoanApplicationId: this.recordId,
+						joinIds: this.devolverDocumentosSeleccionados,
+						comentario: motivo,
+					});
+				}
 				await devolverAOficial({
 					residentialLoanApplicationId: this.recordId,
 					motivo: motivo,

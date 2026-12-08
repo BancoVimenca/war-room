@@ -11,7 +11,12 @@
 
 			<template if:true={hasRows}>
 				<template if:true={canSave}>
-					<div class="slds-m-bottom_small slds-grid slds-grid_align-end">
+					<div class="slds-m-bottom_small slds-grid slds-grid_align-end slds-grid_vertical-align-center">
+						<template if:true={hasPendingChanges}>
+							<span class="slds-badge slds-theme_warning slds-m-right_small">
+								Tienes cambios sin guardar. Haz clic en «Guardar» para aplicarlos.
+							</span>
+						</template>
 						<lightning-button
 							label="Guardar"
 							variant="brand"

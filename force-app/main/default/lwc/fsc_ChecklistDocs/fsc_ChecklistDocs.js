@@ -45,6 +45,7 @@ export default class Fsc_ChecklistDocs extends LightningElement {
 
 	// joinId -> { joinId, noAplica?, comentario?, comentarioOficial?, estadoRevision? }
 	pending = new Map();
+	pendingCount = 0;
 
 	subestado;
 	wiredContratosResult;
@@ -81,6 +82,7 @@ export default class Fsc_ChecklistDocs extends LightningElement {
 			this.subestado = getFieldValue(data, SUBESTADO_FIELD);
 			if (anterior && anterior !== this.subestado) {
 				this.pending.clear();
+				this.pendingCount = 0;
 				this.load();
 			}
 		} else if (error) {
@@ -156,6 +158,10 @@ export default class Fsc_ChecklistDocs extends LightningElement {
 
 	get isSaveDisabled() {
 		return this.loading || !this.canSave;
+	}
+
+	get hasPendingChanges() {
+		return this.pendingCount > 0;
 	}
 
 	get canApproveAll() {
@@ -266,6 +272,7 @@ export default class Fsc_ChecklistDocs extends LightningElement {
 			this.rows = this.decorateRows(rowsWithPendingChanges);
 			if (!preservePending) {
 				this.pending.clear();
+				this.pendingCount = 0;
 			}
 		} catch (e) {
 			this.rows = [];
@@ -427,15 +434,20 @@ export default class Fsc_ChecklistDocs extends LightningElement {
 	handleEstadoRevisionChange(event) {
 		const joinId = event.target.dataset.joinid;
 		const value = event.detail.value;
+		const patch =
+			value === ESTADO_PENDIENTE || value === ESTADO_OBSERVADO
+				? { estadoRevision: value, noAplica: false }
+				: { estadoRevision: value };
 
-		this.upsertPending(joinId, { estadoRevision: value });
-		this.updateRow(joinId, { estadoRevision: value });
+		this.upsertPending(joinId, patch);
+		this.updateRow(joinId, patch);
 	}
 
 	upsertPending(joinId, patch) {
 		if (!joinId) return;
 		const current = this.pending.get(joinId) || { joinId };
 		this.pending.set(joinId, { ...current, ...patch });
+		this.pendingCount = this.pending.size;
 	}
 
 	updateRow(joinId, patch) {
@@ -453,7 +465,7 @@ export default class Fsc_ChecklistDocs extends LightningElement {
 
 		if (inCategory.length === 0) return true;
 
-		const invalid = inCategory.filter((r) => r.noAplica !== true && (r.files || []).length < 1);
+		const invalid = inCategory.filter((r) => r.estadoRevision !== ESTADO_APROBADO && r.noAplica !== true && (r.files || []).length < 1);
 		if (invalid.length === 0) return true;
 
 		this.toast(
@@ -505,25 +517,6 @@ export default class Fsc_ChecklistDocs extends LightningElement {
 		if (invalidComentario) {
 			this.toast('Comentario requerido', 'Si un documento queda con estado "Observado", debes ingresar un comentario.', 'warning');
 			return false;
-		}
-
-		// SOL-0391: Si en Análisis de crédito el analista cambia un documento previamente Aprobado
-		// a Pendiente u Observado para devolver al Oficial, debe ingresar observaciones en Comentario validación.
-		if (this.subestado === SUBESTADO_CREDITO) {
-			const invalidRevertComment = relevantRows.find(
-				(r) =>
-					r.originalEstadoRevision === ESTADO_APROBADO &&
-					(r.estadoRevision === ESTADO_PENDIENTE || r.estadoRevision === ESTADO_OBSERVADO) &&
-					(!r.comentario || !r.comentario.trim())
-			);
-			if (invalidRevertComment) {
-				this.toast(
-					'Observación requerida',
-					`Al cambiar el documento "${invalidRevertComment.nombreDocumento}" de Aprobado a ${invalidRevertComment.estadoRevision}, debes incorporar observaciones en Comentario validación.`,
-					'warning'
-				);
-				return false;
-			}
 		}
 
 		return true;
