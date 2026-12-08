@@ -109,9 +109,7 @@ private class FSC_ValidarGarantiaAnalisisFlowTest {
 		}
 		updates.add(new ResidentialLoanApplication(Id = rlaSinGarantia.Id, FSC_Doc_Completa_Analisis__c = true));
 
-		Test.startTest();
 		List<Database.SaveResult> results = Database.update(updates, false);
-		Test.stopTest();
 
 		for (Integer i = 0; i < clases.size(); i++) {
 			System.assertEquals(
