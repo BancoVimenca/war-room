@@ -110,7 +110,6 @@ public with sharing class FSC_RLATriggerHandler {
 		FSC_FormalizacionGarantiasService.encaminar(newRLA, oldRLA);
 		FSC_CapturaOperacionesService.asignarResponsables(newRLA);
 		FSC_DocumentacionContratosService.encaminarEntradas(newRLA, oldRLA);
-		FSC_DocumentoLegalService.asignarOficialPagareNoNotarialConsumo(newRLA, oldRLA);
 		FSC_CreditoAprobadoLockService.validarCamposCriticosSolicitud(newRLA, oldRLA);
 		FSC_GarantiaFormalizacionService.validarCierre(newRLA, oldRLA);
 		validateUniquePagareFields(newRLA, oldRLA);

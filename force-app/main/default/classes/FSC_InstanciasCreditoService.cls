@@ -1,8 +1,5 @@
 public without sharing class FSC_InstanciasCreditoService {
 	public static final String PROCESO = 'FSC_InstanciasAprobacionCredito';
-    public static final String PROCESO_COMERCIAL = 'FSC_InstanciasCreditoComercial';
-    private static final Set<String> PROCESOS = new Set<String>{PROCESO, PROCESO_COMERCIAL};
-    public static Boolean esProcesoInstancias(String nombre) { return PROCESOS.contains(nombre); }
 	public static final String ANALISTA = 'Analista';
 	public static final String ANALISTA_GERENCIA = 'Analista + Subgerente o Gerente';
 	public static final String GERENCIA = 'Subgerente + Gerente';
@@ -32,7 +29,6 @@ public without sharing class FSC_InstanciasCreditoService {
 		for (Entrada entrada : entradas)
 			if (entrada?.solicitudId != null)
 				ids.add(entrada.solicitudId);
-        Set<Id> comercialesIds = new Set<Id>();
 		Set<Id> pendientes = new Set<Id>();
 		for (ProcessInstance proceso : [SELECT TargetObjectId FROM ProcessInstance WHERE TargetObjectId IN :ids AND Status = 'Pending']) {
 			pendientes.add(proceso.TargetObjectId);
@@ -42,30 +38,24 @@ public without sharing class FSC_InstanciasCreditoService {
 			colas.put(cola.DeveloperName, cola);
 		}
 		Map<Id, Set<Id>> miembros = miembrosActivos(colas.values());
-        Map<String,Set<Id>> candidatosComerciales = new Map<String,Set<Id>>();
-        Set<Id> conGarantias = new Set<Id>();
-        for (FSC_Garantia__c g : [SELECT FSC_Residential_Loan_Application__c FROM FSC_Garantia__c WHERE FSC_Residential_Loan_Application__c IN :ids]) conGarantias.add(g.FSC_Residential_Loan_Application__c);
-        for (LoanApplicationAsset g : [SELECT LoanApplicationId FROM LoanApplicationAsset WHERE LoanApplicationId IN :ids]) conGarantias.add(g.LoanApplicationId);
 		List<ResidentialLoanApplication> cambios = new List<ResidentialLoanApplication>();
 		Map<Id, Set<Id>> responsables = new Map<Id, Set<Id>>();
 		for (ResidentialLoanApplication solicitud : [
-			SELECT Id, RecordType.DeveloperName, FSC_Monto__c, FSC_Moneda__c, FSC_UsuarioAnalista__c, FSC_Subestado__c, FSC_DebeRevisarSupervisor__c, FSC_Aplica_Garantia__c, FSC_DeudaConsolidadaBV__c, FSC_Grupo_de_Empresa__c
+			SELECT Id, RecordType.DeveloperName, FSC_Monto__c, FSC_MontoComite__c, FSC_Moneda__c, FSC_UsuarioAnalista__c, FSC_Subestado__c, FSC_DebeRevisarSupervisor__c
 			FROM ResidentialLoanApplication
 			WHERE Id IN :ids
 		]) {
 			if (pendientes.contains(solicitud.Id))
 				continue;
 			String producto = solicitud.RecordType.DeveloperName.substringAfter('FSC_Solicitud_Credito_');
-			if (!new Set<String>{ 'Consumo', 'Hipotecario', 'Vehiculo', 'PYME', 'Comercial' }.contains(producto))
+			if (!new Set<String>{ 'Consumo', 'Hipotecario', 'Vehiculo', 'PYME' }.contains(producto))
 				continue;
-            if (producto == 'Comercial') comercialesIds.add(solicitud.Id);
-            if (producto == 'Comercial') validarCasoComercial(solicitud, conGarantias.contains(solicitud.Id));
-			Cotizacion cotizacion = cotizar(solicitud.FSC_Monto__c, solicitud.FSC_Moneda__c);
+			Cotizacion cotizacion = cotizar(solicitud.FSC_MontoComite__c ?? solicitud.FSC_Monto__c, solicitud.FSC_Moneda__c);
 			String instancia = resolverInstancia(producto, cotizacion.monto);
-            if (producto == 'Comercial' && instancia == null) throw new AsignacionComercialPendienteException('P08: importe comercial fuera de los tramos confirmados o entre límites. No se asignará otra instancia por defecto.');
 			ResidentialLoanApplication cambio = new ResidentialLoanApplication(
 				Id = solicitud.Id,
 				FSC_Subestado__c = 'Análisis de crédito',
+				FSC_SubetapaAnalisis__c = 'Validación de Documentos',
 				FSC_InstanciaAprobacion__c = instancia,
 				FSC_CreditoAprobado__c = false,
 				FSC_RevisionAnalistaCompleta__c = false,
@@ -90,16 +80,12 @@ public without sharing class FSC_InstanciasCreditoService {
 				cambio.FSC_DocumentacionValidadaAnalista__c = false;
 			Set<Id> usuarios = new Set<Id>();
 			String colaAnalista = 'FSC_ColaAnalistasDeCredito_' + producto;
-			Set<Id> analistas = producto == 'Comercial' ? candidatosComerciales('Analista', candidatosComerciales) : candidatos(colas, miembros, colaAnalista);
+			Set<Id> analistas = candidatos(colas, miembros, colaAnalista);
 			cambio.FSC_UsuarioAnalista__c = analistas.contains(solicitud.FSC_UsuarioAnalista__c)
 				? solicitud.FSC_UsuarioAnalista__c
 				: elegir(analistas, colaAnalista, true);
 			usuarios.add(cambio.FSC_UsuarioAnalista__c);
-            if (producto == 'Comercial') {
-                String paso = instancia == 'Instancia D' ? 'InstanciaD' : (instancia == COMITE_I ? 'ComiteI' : (instancia == COMITE_II ? 'ComiteII' : 'ComiteSuperior'));
-                cambio.FSC_UsuarioComite__c = elegir(candidatosComerciales(paso,candidatosComerciales), 'FSC_Cola' + ROLES_COMERCIALES.get(paso) + '_Comercial (requiere FSC_CP_Comite_Credito)',true);
-                usuarios.add(cambio.FSC_UsuarioComite__c);
-            } else if (instancia == ANALISTA_GERENCIA) {
+			if (instancia == ANALISTA_GERENCIA) {
 				Set<Id> candidatosGerencia = new Set<Id>();
 				candidatosGerencia.addAll(candidatos(colas, miembros, 'FSC_ColaSubgerentes_' + producto));
 				candidatosGerencia.addAll(candidatos(colas, miembros, 'FSC_ColaGerentes_' + producto));
@@ -148,7 +134,7 @@ public without sharing class FSC_InstanciasCreditoService {
 		for (ResidentialLoanApplication cambio : cambios) {
 			Approval.ProcessSubmitRequest envio = new Approval.ProcessSubmitRequest();
 			envio.setObjectId(cambio.Id);
-			envio.setProcessDefinitionNameOrId(cambio.FSC_InstanciaAprobacion__c != null && comercialesIds.contains(cambio.Id) ? PROCESO_COMERCIAL : PROCESO);
+			envio.setProcessDefinitionNameOrId(PROCESO);
 			envio.setComments('Instancia: ' + cambio.FSC_InstanciaAprobacion__c + '. Aprobaciones en orden secuencial.');
 			envios.add(envio);
 		}
@@ -159,7 +145,6 @@ public without sharing class FSC_InstanciasCreditoService {
 	}
 
 	public static String resolverInstancia(String producto, Decimal monto) {
-        if (producto == 'Comercial') return instanciaGeneralComercial(monto);
 		if (monto == null || monto <= 0)
 			throw new AuraHandledException('El crédito debe tener un monto mayor a cero.');
 		if (producto == 'PYME') {
@@ -328,9 +313,7 @@ public without sharing class FSC_InstanciasCreditoService {
 				'Gerente' => 'Gerente de Análisis de Créditos Personales',
 				'VPEjecutivo' => 'VP Ejecutivo',
 				'VPBanca' => 'VP Banca Empresarial o VP Banca Personal',
-				'InstanciaD' => 'Representante Instancia D',
-                    'ComiteIComercial' => 'Representante Comité I',
-					'ComiteII' => 'Representante Comité II',
+				'ComiteII' => 'Representante Comité II',
 				'ComiteSuperior' => 'Representante Comité Superior'
 			}
 			.get(paso);
@@ -342,8 +325,6 @@ public without sharing class FSC_InstanciasCreditoService {
 			FROM ResidentialLoanApplication
 			WHERE Id = :solicitudId
 		];
-        if (solicitud.RecordType.DeveloperName == 'FSC_Solicitud_Credito_Comercial')
-            return usuariosComerciales(paso == 'Analista' && solicitud.FSC_DebeRevisarSupervisor__c ? 'Supervisor' : paso);
 		if (paso == 'Analista' && solicitud.FSC_DebeRevisarSupervisor__c)
 			paso = 'Supervisor';
 		String producto = solicitud.RecordType.DeveloperName.substringAfter('FSC_Solicitud_Credito_');
@@ -373,7 +354,7 @@ public without sharing class FSC_InstanciasCreditoService {
 		List<ProcessInstanceWorkitem> pendientes = [
 			SELECT Id, ActorId, ProcessInstanceId
 			FROM ProcessInstanceWorkitem
-			WHERE ProcessInstance.TargetObjectId = :solicitudId AND ProcessInstance.ProcessDefinition.DeveloperName IN :PROCESOS
+			WHERE ProcessInstance.TargetObjectId = :solicitudId AND ProcessInstance.ProcessDefinition.DeveloperName = :PROCESO
 		];
 		if (pendientes.isEmpty())
 			return false;
@@ -427,22 +408,6 @@ public without sharing class FSC_InstanciasCreditoService {
 	}
 
 	public static void completarAprobacion(List<ResidentialLoanApplication> solicitudes, Map<Id, ResidentialLoanApplication> anteriores) {
-        Set<Id> revisarComerciales = new Set<Id>();
-        Map<Id,Schema.RecordTypeInfo> tipos = Schema.SObjectType.ResidentialLoanApplication.getRecordTypeInfosById();
-        for (ResidentialLoanApplication r : solicitudes) {
-            ResidentialLoanApplication old = anteriores.get(r.Id);
-            if (tipos.containsKey(r.RecordTypeId) && tipos.get(r.RecordTypeId).getDeveloperName() == 'FSC_Solicitud_Credito_Comercial' &&
-                ((r.FSC_RevisionAnalistaCompleta__c && !old.FSC_RevisionAnalistaCompleta__c) || (r.FSC_CreditoAprobado__c && !old.FSC_CreditoAprobado__c))) revisarComerciales.add(r.Id);
-        }
-        Set<Id> garantiasComerciales = new Set<Id>();
-        if (!revisarComerciales.isEmpty()) {
-            for (FSC_Garantia__c g : [SELECT FSC_Residential_Loan_Application__c FROM FSC_Garantia__c WHERE FSC_Residential_Loan_Application__c IN :revisarComerciales]) garantiasComerciales.add(g.FSC_Residential_Loan_Application__c);
-            for (LoanApplicationAsset g : [SELECT LoanApplicationId FROM LoanApplicationAsset WHERE LoanApplicationId IN :revisarComerciales]) garantiasComerciales.add(g.LoanApplicationId);
-            for (ResidentialLoanApplication r : solicitudes) if (revisarComerciales.contains(r.Id)) {
-                try { validarCasoComercial(r,garantiasComerciales.contains(r.Id)); }
-                catch (AsignacionComercialPendienteException ex) { r.addError(ex.getMessage()); }
-            }
-        }
 		for (ResidentialLoanApplication solicitud : solicitudes) {
 			ResidentialLoanApplication anterior = anteriores.get(solicitud.Id);
 			Boolean decisionAnalista = solicitud.FSC_RevisionAnalistaCompleta__c && anterior.FSC_RevisionAnalistaCompleta__c != true;
@@ -450,12 +415,11 @@ public without sharing class FSC_InstanciasCreditoService {
 			if (decisionAnalista && String.isNotBlank(solicitud.FSC_InstanciaAprobacion__c))
 				solicitud.FSC_DebeRevisarSupervisor__c = false;
 			if (String.isNotBlank(solicitud.FSC_InstanciaAprobacion__c) && (decisionAnalista || aprobacionFinal)) {
-				Cotizacion cotizacion = cotizar(solicitud.FSC_Monto__c, solicitud.FSC_Moneda__c);
+				Cotizacion cotizacion = cotizar(solicitud.FSC_MontoComite__c ?? solicitud.FSC_Monto__c, solicitud.FSC_Moneda__c);
 				String producto = Schema.SObjectType.ResidentialLoanApplication.getRecordTypeInfosById()
 					.get(solicitud.RecordTypeId)
 					.getDeveloperName()
 					.substringAfter('FSC_Solicitud_Credito_');
-                if (producto == 'Comercial' && solicitud.FSC_Moneda__c != '1' && solicitud.FSC_Moneda__c != 'DOP') solicitud.addError('P08: cotización comercial pendiente de definición.');
 				if (resolverInstancia(producto, cotizacion.monto) != solicitud.FSC_InstanciaAprobacion__c) {
 					solicitud.addError(
 						'La tasa de cambio modificó la instancia requerida. Devuelva la solicitud a Negocio para recalcular sus aprobaciones.'
@@ -477,6 +441,7 @@ public without sharing class FSC_InstanciasCreditoService {
 				anterior.FSC_Subestado__c == 'Análisis de crédito' &&
 				solicitud.FSC_Subestado__c == 'Análisis de crédito' &&
 				(solicitud.FSC_Monto__c != anterior.FSC_Monto__c ||
+				 solicitud.FSC_MontoComite__c != anterior.FSC_MontoComite__c ||
 				solicitud.FSC_Moneda__c != anterior.FSC_Moneda__c ||
 				solicitud.RecordTypeId != anterior.RecordTypeId)
 			) {
@@ -489,7 +454,7 @@ public without sharing class FSC_InstanciasCreditoService {
 				solicitud.FSC_FechaYHoraAprobacionComite__c = System.now();
 				solicitud.FSC_FechaAprobacion__c = Date.today();
 				solicitud.FSC_AprobadorFinal__c = UserInfo.getUserId();
-				solicitud.FSC_SolicitudAprobadaPorComite__c = solicitud.FSC_InstanciaAprobacion__c?.startsWith('Comité') || solicitud.FSC_InstanciaAprobacion__c == 'Instancia D';
+				solicitud.FSC_SolicitudAprobadaPorComite__c = solicitud.FSC_InstanciaAprobacion__c?.startsWith('Comité');
 				solicitud.FSC_MontoAprobado__c = solicitud.FSC_MontoAprobado__c == null ? solicitud.FSC_Monto__c : solicitud.FSC_MontoAprobado__c;
 				solicitud.FSC_PlazoMesesAprobado__c = solicitud.FSC_PlazoMesesAprobado__c == null
 					? (String.isBlank(solicitud.FSC_Plazo_meses__c) ? null : Decimal.valueOf(solicitud.FSC_Plazo_meses__c))
@@ -521,42 +486,4 @@ public without sharing class FSC_InstanciasCreditoService {
 			}
 		}
 	}
-
-    private static final Map<String,String> ROLES_COMERCIALES = new Map<String,String>{
-        'Analista'=>'AnalistasDeCredito', 'AnalistaOriginal'=>'AnalistasDeCredito', 'Supervisor'=>'Supervisores',
-        'Instancia D'=>'InstanciaD', 'InstanciaD'=>'InstanciaD', 'Comité I'=>'ComiteI', 'ComiteI'=>'ComiteI', 'ComiteIComercial'=>'ComiteI',
-        'Comité II'=>'ComiteII', 'ComiteII'=>'ComiteII', 'Comité Superior'=>'ComiteIII', 'ComiteSuperior'=>'ComiteIII'};
-    private static String instanciaGeneralComercial(Decimal monto) {
-        if (monto == null) return null;
-        if (monto >= 500000 && monto <= 5000000) return 'Instancia D';
-        if (monto >= 5000001 && monto <= 15000000) return 'Comité I';
-        if (monto >= 15000001 && monto <= 40000000) return 'Comité II';
-        if (monto >= 40000001 && monto <= 100000000) return 'Comité Superior';
-        return null;
-    }
-    @TestVisible
-    private static Set<Id> usuariosComerciales(String paso) {
-        String role = ROLES_COMERCIALES.get(paso);
-        if (role == null) return new Set<Id>();
-        String name = 'FSC_Cola' + role + '_Comercial';
-        List<Group> queues = [SELECT Id FROM Group WHERE Type='Queue' AND DeveloperName=:name];
-        if (queues.isEmpty()) return new Set<Id>();
-        String permissionName = role == 'AnalistasDeCredito' ? 'FSC_CP_Analista_Credito' :
-            (role == 'Supervisores' ? 'FSC_CP_Supervisor' : 'FSC_CP_Comite_Credito');
-        return FSC_RandomQueueApproverAction.eligibleUsers(queues[0].Id, permissionName);
-    }
-    public class AsignacionComercialPendienteException extends Exception {}
-    private static Set<Id> candidatosComerciales(String paso, Map<String,Set<Id>> cache) {
-        if (!cache.containsKey(paso)) cache.put(paso,usuariosComerciales(paso));
-        return cache.get(paso);
-    }
-    @TestVisible
-    private static void validarCasoComercial(ResidentialLoanApplication r, Boolean tieneGarantias) {
-        if (r.FSC_Moneda__c != '1' && r.FSC_Moneda__c != 'DOP')
-            throw new AsignacionComercialPendienteException('P08: falta confirmar la fuente y vigencia de la cotización comercial.');
-        if (tieneGarantias || r.FSC_Aplica_Garantia__c)
-            throw new AsignacionComercialPendienteException('P08: confirmar clasificación y elegibilidad de la ruta comercial con garantías antes del envío.');
-        if (r.FSC_DeudaConsolidadaBV__c == null || r.FSC_DeudaConsolidadaBV__c > 0 || String.isNotBlank(r.FSC_Grupo_de_Empresa__c))
-            throw new AsignacionComercialPendienteException('P08: confirmar exposición comparable del deudor o grupo antes del envío comercial.');
-    }
 }
