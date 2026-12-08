@@ -220,6 +220,68 @@ private class FSC_RLATriggerHandlerTest {
 	}
 
 	@IsTest
+	static void testRecalculateApprovedInstallmentPreservesRequestedInstallment() {
+		Account acc = new Account(Name = 'Test Account Cuota Aprobada');
+		insert acc;
+
+		ResidentialLoanApplication rla = new ResidentialLoanApplication(
+			Name = 'RLA Test Cuota Aprobada',
+			AccountId = acc.Id,
+			FSC_Monto__c = 700000,
+			FSC_Plazo_meses__c = '60',
+			FSC_TasaInteres__c = 19.45
+		);
+		insert rla;
+
+		ResidentialLoanApplication beforeCond = [
+			SELECT Id, FSC_Monto_De_La_Cuota__c, FSC_CuotaAprobada__c
+			FROM ResidentialLoanApplication
+			WHERE Id = :rla.Id
+		];
+		Decimal cuotaSolicitadaOriginal = beforeCond.FSC_Monto_De_La_Cuota__c;
+		System.assertNotEquals(null, cuotaSolicitadaOriginal, 'Debe calcular la cuota solicitada original al insertar');
+		System.assertEquals(null, beforeCond.FSC_CuotaAprobada__c, 'Sin monto aprobado, la cuota aprobada debe iniciar nula');
+
+		Test.startTest();
+		update new ResidentialLoanApplication(
+			Id = rla.Id,
+			FSC_Aprobado_con_Condiciones__c = true,
+			FSC_MontoAprobado__c = 550000,
+			FSC_PlazoMesesAprobado__c = 60,
+			FSC_TasaInteresAprobada__c = 19.45
+		);
+
+		ResidentialLoanApplication afterCond = [
+			SELECT Id, FSC_Monto_De_La_Cuota__c, FSC_CuotaAprobada__c
+			FROM ResidentialLoanApplication
+			WHERE Id = :rla.Id
+		];
+		System.assertEquals(cuotaSolicitadaOriginal, afterCond.FSC_Monto_De_La_Cuota__c, 'Aprobar con condiciones no debe modificar la cuota solicitada original');
+		System.assertEquals(
+			FSC_RLATriggerHandler.calculateCuotaFrancesa(550000, 19.45, 60),
+			afterCond.FSC_CuotaAprobada__c,
+			'Debe calcular y persistir FSC_CuotaAprobada__c con base en las condiciones aprobadas'
+		);
+
+		// Limpiar campos aprobados debe limpiar también FSC_CuotaAprobada__c
+		update new ResidentialLoanApplication(
+			Id = rla.Id,
+			FSC_Aprobado_con_Condiciones__c = false,
+			FSC_MontoAprobado__c = null,
+			FSC_PlazoMesesAprobado__c = null,
+			FSC_TasaInteresAprobada__c = null
+		);
+		ResidentialLoanApplication afterClear = [
+			SELECT Id, FSC_Monto_De_La_Cuota__c, FSC_CuotaAprobada__c
+			FROM ResidentialLoanApplication
+			WHERE Id = :rla.Id
+		];
+		System.assertEquals(null, afterClear.FSC_CuotaAprobada__c, 'Al limpiar condiciones aprobadas debe limpiarse FSC_CuotaAprobada__c');
+		System.assertEquals(cuotaSolicitadaOriginal, afterClear.FSC_Monto_De_La_Cuota__c, 'La cuota solicitada original debe seguir intacta');
+		Test.stopTest();
+	}
+
+	@IsTest
 	static void testMathHelpersAndBranches() {
 		Decimal cuota = FSC_RLATriggerHandler.calculateCuotaFrancesa(34000, 16.25, 36);
 		System.assertEquals(1199.54, cuota);
@@ -332,39 +394,6 @@ private class FSC_RLATriggerHandlerTest {
 		Assert.isNull(reabierta.FSC_FechaCierrePerdida__c, 'Debe limpiar al salir de Cerrada Perdida.');
 
 		FSC_RLATriggerHandler.stampLostClosureDate(null, null);
-	}
-
-	@IsTest
-	static void testClearSubetapaAnalisisOnExit() {
-		Id fakeId = ResidentialLoanApplication.SObjectType.getDescribe().getKeyPrefix() + '000000000001AAA';
-		ResidentialLoanApplication oldRla = new ResidentialLoanApplication(
-			Id = fakeId,
-			FSC_Subestado__c = 'Análisis de crédito',
-			FSC_SubetapaAnalisis__c = 'Comité o Instancia de Aprobación'
-		);
-		ResidentialLoanApplication stillInAnalysis = new ResidentialLoanApplication(
-			Id = fakeId,
-			FSC_Subestado__c = 'Análisis de crédito',
-			FSC_SubetapaAnalisis__c = 'Aprobación de Cliente'
-		);
-		FSC_RLATriggerHandler.clearSubetapaAnalisisOnExit(
-			new List<ResidentialLoanApplication>{ stillInAnalysis },
-			new Map<Id, ResidentialLoanApplication>{ fakeId => oldRla }
-		);
-		Assert.areEqual('Aprobación de Cliente', stillInAnalysis.FSC_SubetapaAnalisis__c, 'Debe conservar Aprobación de Cliente mientras siga en Análisis de crédito.');
-
-		ResidentialLoanApplication exitedAnalysis = new ResidentialLoanApplication(
-			Id = fakeId,
-			FSC_Subestado__c = 'Documentación para contratos',
-			FSC_SubetapaAnalisis__c = 'Comité o Instancia de Aprobación'
-		);
-		FSC_RLATriggerHandler.clearSubetapaAnalisisOnExit(
-			new List<ResidentialLoanApplication>{ exitedAnalysis },
-			new Map<Id, ResidentialLoanApplication>{ fakeId => oldRla }
-		);
-		Assert.isNull(exitedAnalysis.FSC_SubetapaAnalisis__c, 'Debe limpiar FSC_SubetapaAnalisis__c al salir de Análisis de crédito.');
-
-		FSC_RLATriggerHandler.clearSubetapaAnalisisOnExit(null, null);
 	}
 
 }

@@ -429,22 +429,23 @@ private class FSC_ActaComitePDFControllerTest {
 
 		Test.startTest();
 		Assert.areEqual(
-			1,
+			2,
 			FSC_ActaComitePDFController.countEligibleApplications(actaDate),
-			'El conteo debe coincidir exactamente con las filas del controlador y excluir Analista/Gerencia'
+			'SOL-0393: El conteo debe incluir tanto Comité II como Analista/Gerencia'
 		);
 		Test.setCurrentPage(Page.FSC_ActaComitePDF);
 		ApexPages.currentPage().getParameters().put('actaDate', String.valueOf(actaDate));
 		FSC_ActaComitePDFController ctrl = new FSC_ActaComitePDFController();
 		Test.stopTest();
 
-		Assert.areEqual(1, ctrl.actas.size(), 'Solo debe incluir la solicitud de Comité II');
+		Assert.areEqual(2, ctrl.actas.size(), 'SOL-0393: Debe incluir Comité II y Analista/Gerencia');
 		FSC_ActaComitePDFController.ActaRow row = ctrl.actas[0];
 		Assert.areEqual('60', row.plazoSolicitado, 'Debe leer el plazo solicitado desde FSC_Plazo_meses__c');
 		Assert.areEqual('48', row.plazoAprobado, 'Debe leer el plazo aprobado desde FSC_PlazoMesesAprobado__c');
 		Assert.areEqual('Garantía adicional certificada', row.condicion, 'Debe priorizar FSC_OtrasCondicionesComite__c');
 		Assert.areEqual('Aprobada con condición', row.decisionComite, 'Debe reflejar aprobación con condición');
 		Assert.isTrue(String.isNotBlank(row.cuotaAprobada) && row.cuotaAprobada != fmtLinear(8000000, 48), 'Debe calcular cuota financiera con interés');
+		Assert.isTrue(String.isNotBlank(row.cuotaSolicitada) && row.cuotaSolicitada != row.cuotaAprobada, 'SOL-0460: En aprobación con condiciones el acta debe contrastar cuota solicitada anterior vs. cuota aprobada');
 	}
 
 	private static String fmtLinear(Decimal amount, Decimal months) {
