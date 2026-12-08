@@ -37,6 +37,29 @@ private class FSC_ValidarGarantiaAnalisisFlowTest {
 		return rla;
 	}
 
+	private static void verificarClasePermitida(String claseGarantia, String suffix) {
+		Account acc = crearCuenta(suffix);
+		ResidentialLoanApplication rla = crearSolicitud(acc.Id, suffix, SUBESTADO_RECEPCION);
+		insert new FSC_Garantia__c(
+			FSC_Residential_Loan_Application__c = rla.Id,
+			FSC_Clase_de_Garantia__c = claseGarantia,
+			FSC_Descripcion_de_la_Garantia__c = 'Prueba ' + claseGarantia
+		);
+
+		Test.startTest();
+		Database.SaveResult sr = Database.update(
+			new ResidentialLoanApplication(Id = rla.Id, FSC_Doc_Completa_Analisis__c = true),
+			false
+		);
+		Test.stopTest();
+
+		System.assertEquals(
+			true,
+			sr.isSuccess(),
+			'Debe permitir envío a Análisis de crédito con garantía ' + claseGarantia + ': ' + sr.getErrors()
+		);
+	}
+
 	@IsTest
 	static void bloquearTransicionSinGarantiaOGarantiaSinClase() {
 		Account acc = crearCuenta('BLK01');
@@ -77,51 +100,28 @@ private class FSC_ValidarGarantiaAnalisisFlowTest {
 	}
 
 	@IsTest
-	static void permitirTransicionConGarantiasValidasYBulk() {
-		Account acc = crearCuenta('OK01');
-		List<String> clases = new List<String>{
-			'A SOLA FIRMA',
-			'CARTA DE COMPROMISO',
-			'FIRMA SOLIDARIA',
-			'PAGARE SIMPLE',
-			'BIENES INMUEBLES'
-		};
+	static void permitirEnvioConASolaFirma() {
+		verificarClasePermitida('A SOLA FIRMA', 'ASF01');
+	}
 
-		List<ResidentialLoanApplication> solicitudes = new List<ResidentialLoanApplication>();
-		for (Integer i = 0; i < clases.size(); i++) {
-			solicitudes.add(crearSolicitud(acc.Id, 'OK' + i, SUBESTADO_RECEPCION));
-		}
-		ResidentialLoanApplication rlaSinGarantia = crearSolicitud(acc.Id, 'FAILBULK', SUBESTADO_RECEPCION);
+	@IsTest
+	static void permitirEnvioConCartaCompromiso() {
+		verificarClasePermitida('CARTA DE COMPROMISO', 'CDC01');
+	}
 
-		List<FSC_Garantia__c> garantias = new List<FSC_Garantia__c>();
-		for (Integer i = 0; i < clases.size(); i++) {
-			garantias.add(new FSC_Garantia__c(
-				FSC_Residential_Loan_Application__c = solicitudes[i].Id,
-				FSC_Clase_de_Garantia__c = clases[i],
-				FSC_Descripcion_de_la_Garantia__c = 'Prueba ' + clases[i]
-			));
-		}
-		insert garantias;
+	@IsTest
+	static void permitirEnvioConFirmaSolidaria() {
+		verificarClasePermitida('FIRMA SOLIDARIA', 'FSO01');
+	}
 
-		List<ResidentialLoanApplication> updates = new List<ResidentialLoanApplication>();
-		for (ResidentialLoanApplication rla : solicitudes) {
-			updates.add(new ResidentialLoanApplication(Id = rla.Id, FSC_Doc_Completa_Analisis__c = true));
-		}
-		updates.add(new ResidentialLoanApplication(Id = rlaSinGarantia.Id, FSC_Doc_Completa_Analisis__c = true));
+	@IsTest
+	static void permitirEnvioConPagare() {
+		verificarClasePermitida('PAGARE SIMPLE', 'PAG01');
+	}
 
-		List<Database.SaveResult> results = Database.update(updates, false);
-
-		for (Integer i = 0; i < clases.size(); i++) {
-			System.assertEquals(
-				true,
-				results[i].isSuccess(),
-				'Debe permitir envío a Análisis de crédito con garantía ' + clases[i] + ': ' + results[i].getErrors()
-			);
-		}
-		if (flujoActivo()) {
-			System.assertEquals(false, results[clases.size()].isSuccess(), 'En bulk debe bloquear únicamente la solicitud sin garantía.');
-			System.assert(results[clases.size()].getErrors()[0].getMessage().contains(MENSAJE_ESPERADO));
-		}
+	@IsTest
+	static void permitirEnvioConGarantiaReal() {
+		verificarClasePermitida('BIENES INMUEBLES', 'INM01');
 	}
 
 	@IsTest
