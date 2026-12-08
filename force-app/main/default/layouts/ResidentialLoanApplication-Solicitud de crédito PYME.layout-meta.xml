@@ -1219,6 +1219,13 @@
         <relatedList>FSC_Fortalezas_Y_Debilidades__c.FSC_Residential_Loan_Application__c</relatedList>
     </relatedLists>
     <relatedLists>
+        <fields>NAME</fields>
+        <fields>FSC_Clase_de_Garantia__c</fields>
+        <fields>FSC_Tipo_de_Garantia__c</fields>
+        <fields>FSC_Descripcion_de_la_Garantia__c</fields>
+        <relatedList>FSC_Garantia__c.FSC_Residential_Loan_Application__c</relatedList>
+    </relatedLists>
+    <relatedLists>
         <fields>CreatedDate</fields>
         <fields>StepStatus</fields>
         <fields>OriginalActor</fields>
