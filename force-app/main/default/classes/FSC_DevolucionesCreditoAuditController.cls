@@ -55,6 +55,19 @@ public without sharing class FSC_DevolucionesCreditoAuditController {
 		public String documentosPendientes;
 	}
 
+	public class ChecklistDocItemDTO {
+		@AuraEnabled
+		public Id joinId;
+		@AuraEnabled
+		public Integer nroDocumento;
+		@AuraEnabled
+		public String nombreDocumento;
+		@AuraEnabled
+		public Boolean noAplica;
+		@AuraEnabled
+		public String estadoRevision;
+	}
+
 	public class ReturnChecklistPreviewDTO {
 		@AuraEnabled
 		public Integer totalDocumentosAnalisis = 0;
@@ -64,6 +77,8 @@ public without sharing class FSC_DevolucionesCreditoAuditController {
 		public Integer documentosPendientesUObservados = 0;
 		@AuraEnabled
 		public Boolean todosAprobados = false;
+		@AuraEnabled
+		public List<ChecklistDocItemDTO> documentosAprobadosDetalle = new List<ChecklistDocItemDTO>();
 	}
 
 	/**
@@ -115,14 +130,16 @@ public without sharing class FSC_DevolucionesCreditoAuditController {
 			item.numeroDevolucion = reg.FSC_NumeroDevolucion__c == null ? null : Integer.valueOf(reg.FSC_NumeroDevolucion__c);
 			item.tipoEvento = String.isBlank(reg.FSC_TipoEvento__c) ? TIPO_DEVOLUCION : reg.FSC_TipoEvento__c;
 			item.esDevolucion = esDevolucion;
-			if (esDevolucion) {
+			if (item.tipoEvento == TIPO_DEVOLUCION) {
 				item.tituloEvento = item.numeroDevolucion != null
 					? 'Devolución #' + item.numeroDevolucion + ' a Oficial de Negocio'
 					: TIPO_DEVOLUCION;
-			} else {
+			} else if (item.tipoEvento == TIPO_REENVIO) {
 				item.tituloEvento = item.numeroDevolucion != null
 					? 'Reenvío #' + item.numeroDevolucion + ' a Análisis de Crédito'
 					: TIPO_REENVIO;
+			} else {
+				item.tituloEvento = item.tipoEvento;
 			}
 			Datetime ts = reg.FSC_FechaHora__c != null ? reg.FSC_FechaHora__c : reg.CreatedDate;
 			item.fechaHora = ts;
@@ -155,15 +172,30 @@ public without sharing class FSC_DevolucionesCreditoAuditController {
 
 		ReturnChecklistPreviewDTO preview = new ReturnChecklistPreviewDTO();
 		for (FSC_SolicitudDeCreditoYChecklistDeDocs__c fila : [
-			SELECT FSC_EstadoRevision__c
+			SELECT
+				Id,
+				FSC_EstadoRevision__c,
+				FSC_NoAplica__c,
+				FSC_Documento__r.FSC_NroDeDocumento__c,
+				FSC_Documento__r.FSC_NombreDelDocumento__c
 			FROM FSC_SolicitudDeCreditoYChecklistDeDocs__c
 			WHERE
 				FSC_SolicitudDeCredito__c = :residentialLoanApplicationId
 				AND FSC_Documento__r.FSC_CategoriaDelDocumento__c = :CATEGORIA_ANALISIS
+			ORDER BY FSC_Documento__r.FSC_NroDeDocumento__c ASC
 		]) {
 			preview.totalDocumentosAnalisis++;
 			if (fila.FSC_EstadoRevision__c == ESTADO_APROBADO) {
 				preview.documentosAprobados++;
+				ChecklistDocItemDTO docItem = new ChecklistDocItemDTO();
+				docItem.joinId = fila.Id;
+				docItem.nroDocumento = fila.FSC_Documento__r.FSC_NroDeDocumento__c == null
+					? null
+					: Integer.valueOf(fila.FSC_Documento__r.FSC_NroDeDocumento__c);
+				docItem.nombreDocumento = fila.FSC_Documento__r.FSC_NombreDelDocumento__c;
+				docItem.noAplica = fila.FSC_NoAplica__c == true;
+				docItem.estadoRevision = fila.FSC_EstadoRevision__c;
+				preview.documentosAprobadosDetalle.add(docItem);
 			} else {
 				preview.documentosPendientesUObservados++;
 			}

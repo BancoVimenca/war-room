@@ -155,10 +155,13 @@ private class FSC_DevolucionesCreditoAuditTest {
 		Assert.areEqual(1, previewMixed.documentosAprobados);
 		Assert.areEqual(1, previewMixed.documentosPendientesUObservados);
 		Assert.isFalse(previewMixed.todosAprobados);
+		Assert.areEqual(1, previewMixed.documentosAprobadosDetalle.size(), 'Debe detallar el documento aprobado disponible para reabrir.');
+		Assert.areEqual(joins[0].Id, previewMixed.documentosAprobadosDetalle[0].joinId);
 
 		Assert.areEqual(2, previewAllApproved.documentosAprobados);
 		Assert.areEqual(0, previewAllApproved.documentosPendientesUObservados);
 		Assert.isTrue(previewAllApproved.todosAprobados, 'Debe alertar que todos siguen aprobados.');
+		Assert.areEqual(2, previewAllApproved.documentosAprobadosDetalle.size(), 'Debe detallar ambos documentos aprobados.');
 	}
 
 	@IsTest
