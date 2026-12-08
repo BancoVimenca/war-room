@@ -640,13 +640,13 @@ public without sharing class FSC_RlaAccionesController {
 				Id,
 				FSC_Subestado__c,
 				FSC_SubetapaAnalisis__c,
-				FSC_InstanciaAprobacion__c,
 				FSC_DebeRevisarComite__c,
 				FSC_DebeRevisarSupervisor__c,
 				FSC_Aprobado_con_Condiciones__c,
 				FSC_Monto__c,
 				FSC_Plazo_meses__c,
-				FSC_TasaInteres__c
+				FSC_TasaInteres__c,
+				FSC_Monto_De_La_Cuota__c
 			FROM ResidentialLoanApplication
 			WHERE Id = :residentialLoanApplicationId
 			WITH USER_MODE
@@ -689,18 +689,13 @@ public without sharing class FSC_RlaAccionesController {
 			if (exigirHistorialAnalista)
 				actualizacion.FSC_HistorialPago__c = historialPago.trim();
 			update actualizacion;
-			Boolean analistaInteractuaEnComite =
-				rlaAntesAprobacion.FSC_InstanciaAprobacion__c == FSC_InstanciasCreditoService.ANALISTA ||
-				rlaAntesAprobacion.FSC_InstanciaAprobacion__c == FSC_InstanciasCreditoService.ANALISTA_GERENCIA;
-			if (analistaInteractuaEnComite) {
-				FSC_DevolucionesCreditoAuditController.registrarEventoAuditoria(
-					residentialLoanApplicationId,
-					'Recomendación',
-					'Analista de crédito',
-					comentario.trim()
-				);
-				return;
-			}
+			FSC_DevolucionesCreditoAuditController.registrarEventoAuditoria(
+				residentialLoanApplicationId,
+				'Recomendación',
+				'Analista de crédito',
+				comentario.trim()
+			);
+			return;
 		}
 		List<Approval.ProcessWorkitemRequest> requests = new List<Approval.ProcessWorkitemRequest>();
 		for (ProcessInstanceWorkitem wi : workItems) {
@@ -750,6 +745,7 @@ public without sharing class FSC_RlaAccionesController {
 				? null
 				: Integer.valueOf(rlaAntesAprobacion.FSC_Plazo_meses__c);
 			rla.FSC_TasaInteresAprobada__c = rlaAntesAprobacion.FSC_TasaInteres__c;
+			rla.FSC_CuotaAprobada__c = rlaAntesAprobacion.FSC_Monto_De_La_Cuota__c;
 
 			FSC_CreditoAprobadoLockService.iniciarDecisionComite();
 			try {
@@ -1799,14 +1795,6 @@ public without sharing class FSC_RlaAccionesController {
 	}
 
 	@AuraEnabled
-	public static Boolean tieneGarantiaParaAnalisis(Id residentialLoanApplicationId) {
-		if (residentialLoanApplicationId == null || residentialLoanApplicationId.getSObjectType() != ResidentialLoanApplication.SObjectType) {
-			return false;
-		}
-		return FSC_GarantiaAnalisisValidator.tieneGarantiaValida(residentialLoanApplicationId);
-	}
-
-	@AuraEnabled
 	public static void marcarDocCompletaAnalisis(Id residentialLoanApplicationId) {
 		marcarDocCompletaAnalisisConComentario(residentialLoanApplicationId, null);
 	}
@@ -1817,7 +1805,6 @@ public without sharing class FSC_RlaAccionesController {
 			throw new AuraHandledException('Solicitud requerida.');
 		}
 
-		FSC_GarantiaAnalisisValidator.validarParaEnvioAnalisis(residentialLoanApplicationId);
 		validateChecklistUploadCompletenessInternal(residentialLoanApplicationId);
 
 		ResidentialLoanApplication upd = new ResidentialLoanApplication(Id = residentialLoanApplicationId, FSC_Doc_Completa_Analisis__c = true);
