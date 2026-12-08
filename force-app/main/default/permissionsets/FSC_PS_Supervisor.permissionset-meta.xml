@@ -7305,6 +7305,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>ResidentialLoanApplication.FSC_CuotaAprobada__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>ResidentialLoanApplication.FSC_MontoAprobado__c</field>
         <readable>true</readable>
     </fieldPermissions>

@@ -11,6 +11,14 @@ public with sharing class FSC_ActaComitePDFController {
 	public List<ActaSection> seccionesActa { get; private set; }
 	public List<MiembroComite> miembrosComite { get; private set; }
 	public String confirmacionRemota { get; private set; }
+	public String tituloInstancia { get; private set; }
+	public String descripcionInstancia { get; private set; }
+	public Boolean mostrarQuorumYHorario { get; private set; }
+	public Boolean mostrarGarantiaSecundaria { get; private set; }
+	public Boolean mostrarObservaciones { get; private set; }
+	public Boolean mostrarNotasRemotas { get; private set; }
+	public String labelDecision { get; private set; }
+	private String currentInstancia;
 
 	private static final Set<String> COMMITTEE_PROCESS_NAMES = new Set<String>{
 		'FSC_ComiteDeCredito',
@@ -44,8 +52,16 @@ public with sharing class FSC_ActaComitePDFController {
 
 	private class ActaEdits {
 		public String actaNumero { get; set; }
+		public String textoQuorum { get; set; }
+		public String textoObjetivo { get; set; }
 		public String confirmacionRemota { get; set; }
+		public List<ActaMemberEdit> miembros { get; set; }
 		public List<ActaRowEdit> rows { get; set; }
+	}
+
+	private class ActaMemberEdit {
+		public Integer index { get; set; }
+		public Map<String, String> values { get; set; }
 	}
 
 	private class ActaRowEdit {
@@ -159,7 +175,9 @@ public with sharing class FSC_ActaComitePDFController {
 					(FSC_InstanciaAprobacion__c = NULL
 					OR ((FSC_InstanciaAprobacion__c LIKE 'Comité%'
 					OR FSC_InstanciaAprobacion__c = 'Instancia D'
-					OR FSC_InstanciaAprobacion__c = 'Subgerente + Gerente')
+					OR FSC_InstanciaAprobacion__c = 'Subgerente + Gerente'
+					OR FSC_InstanciaAprobacion__c = 'Analista'
+					OR FSC_InstanciaAprobacion__c = 'Analista + Subgerente o Gerente')
 					AND FSC_RevisionAnalistaCompleta__c = TRUE))
 					AND ((FSC_FechaYHoraAprobacionComite__c >= :startDate
 					AND FSC_FechaYHoraAprobacionComite__c <= :endDate)
@@ -193,18 +211,22 @@ public with sharing class FSC_ActaComitePDFController {
 					FSC_OtrasCondicionesComite__c,
 					FSC_Tipo_de_Garantia__c,
 					FSC_Monto_De_La_Cuota__c,
+					FSC_CuotaAprobada__c,
 					FSC_MontoCuotaRegular__c,
 					FSC_PlazoMesesAprobado__c,
 					FSC_ObservacionesComite__c,
 					FSC_TasaInteresAprobada__c,
 					FSC_Valor_de_la_Garantia__c,
-					FSC_MontoTotalCuotaMensual__c
+					FSC_MontoTotalCuotaMensual__c,
+					FSC_InstanciaAprobacion__c
 				FROM ResidentialLoanApplication
 				WHERE
 					(FSC_InstanciaAprobacion__c = NULL
 					OR ((FSC_InstanciaAprobacion__c LIKE 'Comité%'
 					OR FSC_InstanciaAprobacion__c = 'Instancia D'
-					OR FSC_InstanciaAprobacion__c = 'Subgerente + Gerente')
+					OR FSC_InstanciaAprobacion__c = 'Subgerente + Gerente'
+					OR FSC_InstanciaAprobacion__c = 'Analista'
+					OR FSC_InstanciaAprobacion__c = 'Analista + Subgerente o Gerente')
 					AND FSC_RevisionAnalistaCompleta__c = TRUE))
 					AND ((FSC_FechaYHoraAprobacionComite__c >= :startDate
 					AND FSC_FechaYHoraAprobacionComite__c <= :endDate)
@@ -240,12 +262,22 @@ public with sharing class FSC_ActaComitePDFController {
 	public FSC_ActaComitePDFController() {
 		Map<String, String> p = ApexPages.currentPage().getParameters();
 		Date actaDate = Date.valueOf(p.get('actaDate'));
+		initializeInstanceConfig(p.get('instancia'));
 		initializeDocument(actaDate, p);
 		applyEdits(p.get('editData'));
 	}
 
 	private FSC_ActaComitePDFController(Date actaDate) {
-		initializeDocument(actaDate, new Map<String, String>());
+		this(actaDate, null);
+	}
+
+	private FSC_ActaComitePDFController(Date actaDate, String instancia) {
+		initializeInstanceConfig(instancia);
+		Map<String, String> params = new Map<String, String>();
+		if (String.isNotBlank(instancia)) {
+			params.put('instancia', instancia);
+		}
+		initializeDocument(actaDate, params);
 	}
 
 	public static DateTime buildDayStart(Date actaDate) {
@@ -257,6 +289,10 @@ public with sharing class FSC_ActaComitePDFController {
 	}
 
 	public static Integer countEligibleApplications(Date actaDate) {
+		return countEligibleApplications(actaDate, null);
+	}
+
+	public static Integer countEligibleApplications(Date actaDate, String instancia) {
 		if (actaDate == null) {
 			return 0;
 		}
@@ -265,12 +301,72 @@ public with sharing class FSC_ActaComitePDFController {
 		DateTime startDt = buildDayStart(actaDate);
 		DateTime endDt = buildDayEnd(actaDate);
 		Map<Id, String> decisions = selector.queryCommitteeDecisions(startDt, endDt);
-		return selector.countEligibleApplications(startDt, endDt, decisions.keySet());
+		String instFilter = resolveInstanciaFilter(instancia);
+		if (instFilter == null) {
+			return selector.countEligibleApplications(startDt, endDt, decisions.keySet());
+		}
+		List<ResidentialLoanApplication> allApps = selector.queryEligibleApplications(startDt, endDt, decisions.keySet());
+		Integer cnt = 0;
+		for (ResidentialLoanApplication app : allApps) {
+			if (app.FSC_InstanciaAprobacion__c == instFilter) {
+				cnt++;
+			}
+		}
+		return cnt;
 	}
 
 	private static void validateObjectReadAccess() {
 		if (!Schema.sObjectType.ResidentialLoanApplication.isAccessible()) {
 			throw new AuraHandledException('No cuenta con permisos de lectura sobre Solicitudes de Crédito.');
+		}
+	}
+
+		public static String resolveInstanciaFilter(String rawInstancia) {
+		if (String.isBlank(rawInstancia)) {
+			return null;
+		}
+		String inst = rawInstancia.trim().toUpperCase();
+		if (inst == 'A') return 'Analista';
+		if (inst == 'B') return 'Analista + Subgerente o Gerente';
+		if (inst == 'C') return 'Subgerente + Gerente';
+		if (inst == 'D') return 'Instancia D';
+		if (inst == 'COMITE_I') return 'Comité I';
+		if (inst == 'COMITE_II') return 'Comité II';
+		if (inst == 'COMITE_SUPERIOR') return 'Comité Superior';
+		return null;
+	}
+
+	private void initializeInstanceConfig(String rawInstancia) {
+		String inst = String.isBlank(rawInstancia) ? 'COMITE_I' : rawInstancia.trim().toUpperCase();
+		currentInstancia = inst;
+		Boolean isPersonal = (inst == 'A' || inst == 'B' || inst == 'C');
+		Boolean isComite = (inst == 'COMITE_I' || inst == 'COMITE_II' || inst == 'COMITE_SUPERIOR');
+		mostrarQuorumYHorario = isComite;
+		mostrarNotasRemotas = isComite;
+		mostrarGarantiaSecundaria = !isPersonal;
+		mostrarObservaciones = !isPersonal;
+		labelDecision = isPersonal ? 'DECISION.' : 'DECISION COMITE.';
+		if (inst == 'A') {
+			tituloInstancia = 'INSTANCIA DE APROBACION A';
+			descripcionInstancia = 'Créditos Personales aprobados por Analista de Créditos Personales.';
+		} else if (inst == 'B') {
+			tituloInstancia = 'INSTANCIA DE APROBACION B';
+			descripcionInstancia = 'Créditos Personales aprobados por Analista + Subgerente o Gerente.';
+		} else if (inst == 'C') {
+			tituloInstancia = 'INSTANCIA DE APROBACION C';
+			descripcionInstancia = 'Créditos Personales aprobados por Subgerente + Gerente.';
+		} else if (inst == 'D') {
+			tituloInstancia = 'INSTANCIA DE APROBACION D';
+			descripcionInstancia = 'Créditos Comerciales.';
+		} else if (inst == 'COMITE_II') {
+			tituloInstancia = 'COMITÉ DE CREDITO II';
+			descripcionInstancia = 'Comité de Crédito II.';
+		} else if (inst == 'COMITE_SUPERIOR') {
+			tituloInstancia = 'COMITÉ SUPERIOR';
+			descripcionInstancia = 'Comité Superior de Crédito.';
+		} else {
+			tituloInstancia = 'COMITÉ DE CREDITO I';
+			descripcionInstancia = 'Créditos Comerciales desde los RD$500,000.00, hasta los RD$2,500,000.00.';
 		}
 	}
 
@@ -293,11 +389,18 @@ public with sharing class FSC_ActaComitePDFController {
 		Map<Id, String> committeeDecisionByRlaId = selector.queryCommitteeDecisions(actaDateInicio, actaDateFin);
 		Set<Id> rlaIdsDecidedByProcess = committeeDecisionByRlaId.keySet();
 
-		List<ResidentialLoanApplication> apps = selector.queryEligibleApplications(
+		List<ResidentialLoanApplication> allApps = selector.queryEligibleApplications(
 			actaDateInicio,
 			actaDateFin,
 			rlaIdsDecidedByProcess
 		);
+		String instFilter = resolveInstanciaFilter(p.get('instancia'));
+		List<ResidentialLoanApplication> apps = new List<ResidentialLoanApplication>();
+		for (ResidentialLoanApplication app : allApps) {
+			if (instFilter == null || app.FSC_InstanciaAprobacion__c == instFilter) {
+				apps.add(app);
+			}
+		}
 
 		Set<Id> rlaIds = new Set<Id>();
 		Set<Id> commercialRlaIds = new Set<Id>();
@@ -348,8 +451,10 @@ public with sharing class FSC_ActaComitePDFController {
 
 			Decimal requestedTerm = resolveRequestedTerm(a);
 			r.cuotaAprobada = resolveApprovedInstallment(a, requestedTerm);
-			// Para PyME, ambas cuotas muestran el valor aprobado; para los demás productos se toma la cuota solicitada.
-			r.cuotaSolicitada = isPyme ? r.cuotaAprobada : fmtMoney(a.FSC_Monto_De_La_Cuota__c);
+			// Conserva la cuota solicitada original (incluso en PyME) para contrastar cuota anterior vs. cuota aprobada.
+			r.cuotaSolicitada = a.FSC_Monto_De_La_Cuota__c != null
+				? fmtMoney(a.FSC_Monto_De_La_Cuota__c)
+				: (isPyme ? r.cuotaAprobada : '');
 			r.plazoSolicitado = formatTerm(requestedTerm);
 			r.tasaRefSolicitada = fmtRate(a.FSC_TasaInteres__c);
 
@@ -411,24 +516,40 @@ public with sharing class FSC_ActaComitePDFController {
 		Map<String, FSC_MiembrosComiteParaActas__mdt> memberConfigByName = FSC_MiembrosComiteParaActas__mdt.getAll();
 		List<String> memberConfigNames = new List<String>(memberConfigByName.keySet());
 		memberConfigNames.sort();
+		List<MiembroComite> presidentes = new List<MiembroComite>();
+		List<MiembroComite> miembros = new List<MiembroComite>();
+		List<MiembroComite> secretarios = new List<MiembroComite>();
 		for (String memberConfigName : memberConfigNames) {
 			FSC_MiembrosComiteParaActas__mdt variableMCPA = memberConfigByName.get(memberConfigName);
+			if (String.isNotBlank(currentInstancia) && variableMCPA.FSC_Instancia__c != currentInstancia) {
+				continue;
+			}
 			MiembroComite mc = new MiembroComite();
 			mc.nombre = variableMCPA.FSC_Nombre__c;
 			mc.perfil = variableMCPA.FSC_Perfil__c;
 			mc.funcion = variableMCPA.FSC_Funcion__c;
 			mc.modalidad = variableMCPA.FSC_Modalidad__c;
-			miembrosComite.add(mc);
+			String funcionLower = String.isBlank(mc.funcion) ? '' : mc.funcion.toLowerCase();
+			if (funcionLower.contains('presidente')) {
+				presidentes.add(mc);
+			} else if (funcionLower.contains('secretario')) {
+				secretarios.add(mc);
+			} else {
+				miembros.add(mc);
+			}
 		}
+		miembrosComite.addAll(presidentes);
+		miembrosComite.addAll(miembros);
+		miembrosComite.addAll(secretarios);
 	}
 
 	@AuraEnabled(cacheable=true)
-	public static ActaDocumentData getActaDocumentData(Date actaDate) {
+	public static ActaDocumentData getActaDocumentData(Date actaDate, String instancia) {
 		if (actaDate == null) {
 			throw new AuraHandledException('La fecha del acta es requerida.');
 		}
 
-		FSC_ActaComitePDFController controller = new FSC_ActaComitePDFController(actaDate);
+		FSC_ActaComitePDFController controller = new FSC_ActaComitePDFController(actaDate, instancia);
 		ActaDocumentData data = new ActaDocumentData();
 		data.actaNumero = controller.actaNumero;
 		data.actaFecha = controller.actaFecha;
@@ -440,8 +561,12 @@ public with sharing class FSC_ActaComitePDFController {
 		return data;
 	}
 
+	public static ActaDocumentData getActaDocumentData(Date actaDate) {
+		return getActaDocumentData(actaDate, null);
+	}
+
 	@AuraEnabled
-	public static PdfDownload generateEditedPdf(Date actaDate, String changesJson) {
+	public static PdfDownload generateEditedPdf(Date actaDate, String instancia, String changesJson) {
 		if (actaDate == null) {
 			throw new AuraHandledException('La fecha del acta es requerida.');
 		}
@@ -456,6 +581,9 @@ public with sharing class FSC_ActaComitePDFController {
 
 			PageReference pageReference = Page.FSC_ActaComitePDF;
 			pageReference.getParameters().put('actaDate', String.valueOf(actaDate));
+			if (String.isNotBlank(instancia)) {
+				pageReference.getParameters().put('instancia', instancia);
+			}
 			pageReference.getParameters().put('editData', validatedChanges);
 
 			PdfDownload download = new PdfDownload();
@@ -465,6 +593,10 @@ public with sharing class FSC_ActaComitePDFController {
 		} catch (Exception e) {
 			throw new AuraHandledException('No fue posible generar el documento editado: ' + e.getMessage());
 		}
+	}
+
+	public static PdfDownload generateEditedPdf(Date actaDate, String changesJson) {
+		return generateEditedPdf(actaDate, null, changesJson);
 	}
 
 	private void applyEdits(String changesJson) {
@@ -479,8 +611,33 @@ public with sharing class FSC_ActaComitePDFController {
 		if (edits.actaNumero != null) {
 			actaNumero = edits.actaNumero;
 		}
+		if (edits.textoQuorum != null) {
+			textoQuorum = edits.textoQuorum;
+		}
+		if (edits.textoObjetivo != null) {
+			textoObjetivo = edits.textoObjetivo;
+		}
 		if (edits.confirmacionRemota != null) {
 			confirmacionRemota = edits.confirmacionRemota;
+		}
+		if (edits.miembros != null && miembrosComite != null) {
+			for (ActaMemberEdit memberEdit : edits.miembros) {
+				if (
+					memberEdit == null ||
+					memberEdit.index == null ||
+					memberEdit.values == null ||
+					memberEdit.index < 0
+				) {
+					continue;
+				}
+				if (memberEdit.index < miembrosComite.size()) {
+					applyMemberValues(miembrosComite[memberEdit.index], memberEdit.values);
+				} else {
+					MiembroComite newMember = new MiembroComite();
+					applyMemberValues(newMember, memberEdit.values);
+					miembrosComite.add(newMember);
+				}
+			}
 		}
 		if (edits.rows == null) {
 			return;
@@ -502,6 +659,26 @@ public with sharing class FSC_ActaComitePDFController {
 				continue;
 			}
 			applyRowValues(sectionRows[edit.rowIndex], edit.values);
+		}
+	}
+
+	private static void applyMemberValues(MiembroComite member, Map<String, String> values) {
+		for (String fieldName : values.keySet()) {
+			String value = values.get(fieldName);
+			switch on fieldName {
+				when 'nombre' {
+					member.nombre = value;
+				}
+				when 'perfil' {
+					member.perfil = value;
+				}
+				when 'funcion' {
+					member.funcion = value;
+				}
+				when 'modalidad' {
+					member.modalidad = value;
+				}
+			}
 		}
 	}
 
@@ -642,6 +819,9 @@ public with sharing class FSC_ActaComitePDFController {
 	}
 
 	private static String resolveApprovedInstallment(ResidentialLoanApplication a, Decimal requestedTerm) {
+		if (a.FSC_CuotaAprobada__c != null && a.FSC_CuotaAprobada__c > 0) {
+			return fmtMoney(a.FSC_CuotaAprobada__c);
+		}
 		Decimal amount = a.FSC_MontoAprobado__c;
 		Decimal termMonths = a.FSC_PlazoMesesAprobado__c;
 		if (amount == null || amount <= 0 || termMonths == null || termMonths <= 0) {

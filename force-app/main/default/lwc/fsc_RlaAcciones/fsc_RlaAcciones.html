@@ -860,34 +860,17 @@
 						</template>
 
 						<template if:true={showRevisionDocumentosButtons}>
-							<div class="slds-text-body_small slds-text-align_center slds-m-bottom_x-small">
-								<span><strong>Pagaré:</strong> {estadoValidacionPagareLabel}</span>
-								<template if:true={revisionDocumentos.requiereAdicional}>
-									<span class="slds-m-left_small"><strong>Contrato:</strong> {estadoValidacionContratoLabel}</span>
-								</template>
-							</div>
 							<div class="btnRow center">
-								<template if:true={showValidarPagareButton}>
-									<lightning-button
-										variant="brand"
-										label="Validar pagaré"
-										onclick={handleValidarPagareLegal}
-										disabled={disableValidarPagare}></lightning-button>
-								</template>
-								<template if:true={showValidarContratoButton}>
-									<lightning-button
-										variant="brand"
-										label="Validar contrato"
-										onclick={handleValidarContratoLegal}
-										disabled={disableValidarContrato}></lightning-button>
-								</template>
-								<template if:true={showEditarPagareButton}>
+								<lightning-button
+									variant="brand"
+									label="Validado"
+									onclick={handleValidarDocumentosLegales}
+									disabled={disableValidarDocumentos}></lightning-button>
+								<template if:true={showEditarDocumentosLegales}>
 									<lightning-button
 										label="Editar pagaré"
 										onclick={handleEditarPagare}
 										disabled={loading}></lightning-button>
-								</template>
-								<template if:true={showEditarContratoButton}>
 									<lightning-button
 										label="Editar contrato"
 										onclick={handleEditarContrato}
@@ -2058,6 +2041,13 @@
 						label="Tasa de interés"
 						value={tasaInteres}
 						disabled></lightning-input>
+					<lightning-input
+						type="number"
+						formatter="decimal"
+						step="0.01"
+						label="Cuota solicitada"
+						value={cuotaSolicitada}
+						disabled></lightning-input>
 
 					<div class="slds-m-top_medium"></div>
 
@@ -2098,6 +2088,15 @@
 						inputmode="decimal"
 						pattern="[0-9]{0,2}(\.[0-9]{0,2})?"
 						required>
+					</lightning-input>
+
+					<lightning-input
+						type="number"
+						formatter="decimal"
+						step="0.01"
+						label="Cuota aprobada (estimada)"
+						value={cuotaAprobadaCalculada}
+						disabled>
 					</lightning-input>
 
 					<lightning-textarea

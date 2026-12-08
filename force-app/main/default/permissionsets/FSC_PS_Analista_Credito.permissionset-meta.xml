@@ -633,10 +633,6 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
-        <apexClass>FSC_MontosConsumoService</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
         <apexClass>FSC_NuevoDocumentoEnvelope</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -4630,11 +4626,6 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>FSC_Seguro__c.FSC_Base_Valor_Seguro__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>FSC_Seguro__c.FSC_Direccion_Aseguradora_Contrato__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -7174,7 +7165,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>true</editable>
+        <editable>false</editable>
         <field>ResidentialLoanApplication.FSC_FechaCierrePerdida__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -7435,22 +7426,17 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>ResidentialLoanApplication.FSC_MontoARefinanciar__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>ResidentialLoanApplication.FSC_MontoAprobadoMoneda__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>ResidentialLoanApplication.FSC_MontoAprobado__c</field>
+        <field>ResidentialLoanApplication.FSC_CuotaAprobada__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>ResidentialLoanApplication.FSC_MontoComite__c</field>
+        <field>ResidentialLoanApplication.FSC_MontoAprobado__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -7466,11 +7452,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>ResidentialLoanApplication.FSC_MontoDesembolso__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>ResidentialLoanApplication.FSC_MontoFacilidadesInstituciones__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -8773,7 +8754,7 @@
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
     <objectPermissions>
-        <allowCreate>false</allowCreate>
+        <allowCreate>true</allowCreate>
         <allowDelete>false</allowDelete>
         <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>

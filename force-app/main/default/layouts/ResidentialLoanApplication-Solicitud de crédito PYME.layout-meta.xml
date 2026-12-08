@@ -38,6 +38,10 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Readonly</behavior>
+                <field>FSC_SubetapaAnalisis__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
                 <field>FSC_Prioridad__c</field>
             </layoutItems>
             <layoutItems>
@@ -154,6 +158,10 @@
             <layoutItems>
                 <behavior>Readonly</behavior>
                 <field>FSC_TasaInteresAprobada__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
+                <field>FSC_CuotaAprobada__c</field>
             </layoutItems>
             <layoutItems>
                 <behavior>Readonly</behavior>
