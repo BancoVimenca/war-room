@@ -1620,6 +1620,11 @@ private class FSC_RlaAccionesControllerTest {
 	static void marcarDocCompletaAnalisis_requiereArchivoONoAplica() {
 		ResidentialLoanApplication rla = createRla('ACT337', SUBESTADO_RECEPCION);
 		setPymeRecordType(rla);
+		insert new FSC_Garantia__c(
+			FSC_Residential_Loan_Application__c = rla.Id,
+			FSC_Clase_de_Garantia__c = 'A SOLA FIRMA',
+			FSC_Descripcion_de_la_Garantia__c = 'Garantia test checklist'
+		);
 		FSC_ChecklistDocumentos__c doc = createChecklistDoc(CAT_ANALISIS, 1);
 		createJoin(rla.Id, doc.Id, false, 'Pendiente');
 
@@ -1638,6 +1643,11 @@ private class FSC_RlaAccionesControllerTest {
 	static void marcarDocCompletaAnalisis_permiteNoAplica() {
 		ResidentialLoanApplication rla = createRla('ACT338', SUBESTADO_RECEPCION);
 		setPymeRecordType(rla);
+		insert new FSC_Garantia__c(
+			FSC_Residential_Loan_Application__c = rla.Id,
+			FSC_Clase_de_Garantia__c = 'A SOLA FIRMA',
+			FSC_Descripcion_de_la_Garantia__c = 'Garantia test no aplica'
+		);
 		createNoAplicaJoin(rla.Id, CAT_ANALISIS, 1);
 
 		Test.startTest();
