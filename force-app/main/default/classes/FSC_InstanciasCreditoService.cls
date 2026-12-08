@@ -85,6 +85,7 @@ public without sharing class FSC_InstanciasCreditoService {
 			cambio.FSC_MontoAprobado__c = null;
 			cambio.FSC_PlazoMesesAprobado__c = null;
 			cambio.FSC_TasaInteresAprobada__c = null;
+			cambio.FSC_CuotaAprobada__c = null;
 			if (solicitud.FSC_Subestado__c == 'Recepción de documentos – Análisis')
 				cambio.FSC_DocumentacionValidadaAnalista__c = false;
 			Set<Id> usuarios = new Set<Id>();
@@ -496,6 +497,18 @@ public without sharing class FSC_InstanciasCreditoService {
 				solicitud.FSC_TasaInteresAprobada__c = solicitud.FSC_TasaInteresAprobada__c == null
 					? solicitud.FSC_TasaInteres__c
 					: solicitud.FSC_TasaInteresAprobada__c;
+				Decimal plazoSolicitado = String.isBlank(solicitud.FSC_Plazo_meses__c)
+					? solicitud.FSC_PlazoMeses__c
+					: Decimal.valueOf(solicitud.FSC_Plazo_meses__c);
+				if (
+					solicitud.FSC_CuotaAprobada__c == null &&
+					solicitud.FSC_Monto_De_La_Cuota__c != null &&
+					solicitud.FSC_MontoAprobado__c == solicitud.FSC_Monto__c &&
+					solicitud.FSC_PlazoMesesAprobado__c == plazoSolicitado &&
+					solicitud.FSC_TasaInteresAprobada__c == solicitud.FSC_TasaInteres__c
+				) {
+					solicitud.FSC_CuotaAprobada__c = solicitud.FSC_Monto_De_La_Cuota__c;
+				}
 				solicitud.FSC_CodigoAprobacion__c = new Map<String, String>{
 						ANALISTA => '03',
 						ANALISTA_GERENCIA => '14',

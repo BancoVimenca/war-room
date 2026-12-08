@@ -72,6 +72,7 @@ public with sharing class FSC_RLATriggerHandler {
 	public static void beforeInsert(List<ResidentialLoanApplication> newRLA) {
 		assignDefaultCurrency(newRLA);
 		recalculateInstallmentAmount(newRLA, null);
+		recalculateApprovedInstallmentAmount(newRLA, null);
 		FSC_CreditPolicyGuard.validateApplications(newRLA, null);
 		FSC_CapturaOperacionesService.asignarResponsables(newRLA);
 		FSC_DeudaConsolidadaBVService.asignarEnSolicitudes(newRLA);
@@ -95,7 +96,9 @@ public with sharing class FSC_RLATriggerHandler {
 
 	public static void beforeUpdate(List<ResidentialLoanApplication> newRLA, Map<Id, ResidentialLoanApplication> oldRLA) {
 		recalculateInstallmentAmount(newRLA, oldRLA);
+		recalculateCommitteeAmount(newRLA, oldRLA);
 		FSC_InstanciasCreditoService.completarAprobacion(newRLA, oldRLA);
+		recalculateApprovedInstallmentAmount(newRLA, oldRLA);
 		for (ResidentialLoanApplication rla : newRLA) {
 			if (pendingCreationNames.containsKey(rla.Id)) {
 				rla.Name = pendingCreationNames.remove(rla.Id);
@@ -111,6 +114,31 @@ public with sharing class FSC_RLATriggerHandler {
 		FSC_CreditoAprobadoLockService.validarCamposCriticosSolicitud(newRLA, oldRLA);
 		FSC_GarantiaFormalizacionService.validarCierre(newRLA, oldRLA);
 		validateUniquePagareFields(newRLA, oldRLA);
+	}
+
+	private static void recalculateCommitteeAmount(
+		List<ResidentialLoanApplication> solicitudes,
+		Map<Id, ResidentialLoanApplication> anteriores
+	) {
+		for (ResidentialLoanApplication solicitud : solicitudes) {
+			ResidentialLoanApplication anterior = anteriores.get(solicitud.Id);
+			// El OmniScript calcula el monto inicial al enviar la solicitud.
+			if (anterior != null &&
+				anterior.Status != 'Borrador' && solicitud.Status != 'Borrador' &&
+				(anterior.FSC_EsConsolidacionDeudas__c != solicitud.FSC_EsConsolidacionDeudas__c ||
+				 anterior.FSC_EsRefinanciamiento__c != solicitud.FSC_EsRefinanciamiento__c ||
+				 anterior.FSC_DeudaConsolidadaBV__c != solicitud.FSC_DeudaConsolidadaBV__c ||
+				 anterior.FSC_MontoARefinanciar__c != solicitud.FSC_MontoARefinanciar__c ||
+				 anterior.FSC_Monto__c != solicitud.FSC_Monto__c)) {
+				solicitud.FSC_MontoComite__c = FSC_MontosConsumoService.calcularMontoComite(
+					solicitud.FSC_EsConsolidacionDeudas__c,
+					solicitud.FSC_EsRefinanciamiento__c,
+					solicitud.FSC_DeudaConsolidadaBV__c,
+					solicitud.FSC_MontoARefinanciar__c,
+					solicitud.FSC_Monto__c
+				);
+			}
+		}
 	}
 
 	@TestVisible
@@ -484,6 +512,69 @@ public with sharing class FSC_RLATriggerHandler {
 
 			if (cuotaCalculada != null) {
 				rla.FSC_Monto_De_La_Cuota__c = cuotaCalculada;
+			}
+		}
+	}
+
+	@TestVisible
+	private static void recalculateApprovedInstallmentAmount(
+		List<ResidentialLoanApplication> newRLA,
+		Map<Id, ResidentialLoanApplication> oldRLA
+	) {
+		if (newRLA == null || newRLA.isEmpty()) {
+			return;
+		}
+
+		for (ResidentialLoanApplication rla : newRLA) {
+			if (rla == null) {
+				continue;
+			}
+
+			ResidentialLoanApplication oldRecord = oldRLA == null ? null : oldRLA.get(rla.Id);
+			Boolean isInsert = oldRecord == null;
+
+			Boolean approvedParamsChanged = isInsert ||
+				oldRecord.FSC_MontoAprobado__c != rla.FSC_MontoAprobado__c ||
+				oldRecord.FSC_PlazoMesesAprobado__c != rla.FSC_PlazoMesesAprobado__c ||
+				oldRecord.FSC_TasaInteresAprobada__c != rla.FSC_TasaInteresAprobada__c ||
+				oldRecord.FSC_FormaPago__c != rla.FSC_FormaPago__c;
+
+			Boolean missingOnApproval =
+				rla.FSC_CuotaAprobada__c == null &&
+				(rla.FSC_CreditoAprobado__c == true ||
+				 rla.FSC_SolicitudAprobadaPorComite__c == true ||
+				 rla.FSC_Aprobado_con_Condiciones__c == true) &&
+				rla.FSC_MontoAprobado__c != null &&
+				rla.FSC_PlazoMesesAprobado__c != null;
+
+			if (!approvedParamsChanged && !missingOnApproval) {
+				continue;
+			}
+
+			if (
+				rla.FSC_MontoAprobado__c == null &&
+				rla.FSC_PlazoMesesAprobado__c == null &&
+				rla.FSC_TasaInteresAprobada__c == null
+			) {
+				rla.FSC_CuotaAprobada__c = null;
+				continue;
+			}
+
+			Decimal montoAprobado = rla.FSC_MontoAprobado__c;
+			Decimal plazoAprobado = rla.FSC_PlazoMesesAprobado__c;
+			Decimal tasaAprobada = rla.FSC_TasaInteresAprobada__c != null ? rla.FSC_TasaInteresAprobada__c : rla.FSC_TasaInteres__c;
+
+			if (montoAprobado == null || montoAprobado <= 0 || plazoAprobado == null || plazoAprobado <= 0 || tasaAprobada == null || tasaAprobada < 0) {
+				continue;
+			}
+
+			String formaPago = rla.FSC_FormaPago__c == null ? '' : rla.FSC_FormaPago__c.trim();
+			Decimal cuotaAprobadaCalculada = formaPago.containsIgnoreCase('Capital al vencimiento')
+				? calculateInteresMensual(montoAprobado, tasaAprobada)
+				: calculateCuotaFrancesa(montoAprobado, tasaAprobada, plazoAprobado);
+
+			if (cuotaAprobadaCalculada != null) {
+				rla.FSC_CuotaAprobada__c = cuotaAprobadaCalculada;
 			}
 		}
 	}

@@ -74,8 +74,6 @@ import consultarEstadoFirma from '@salesforce/apex/FSC_RlaAccionesController.con
 import generarPagare from '@salesforce/apex/FSC_RlaAccionesController.generarPagare';
 import getRevisionDocumentosLegales from '@salesforce/apex/FSC_RlaAccionesController.getRevisionDocumentosLegales';
 import validarDocumentosLegales from '@salesforce/apex/FSC_RlaAccionesController.validarDocumentosLegales';
-import validarPagareLegal from '@salesforce/apex/FSC_RlaAccionesController.validarPagareLegal';
-import validarContratoLegal from '@salesforce/apex/FSC_RlaAccionesController.validarContratoLegal';
 import reintentarDocumentosLegales from '@salesforce/apex/FSC_RlaAccionesController.reintentarDocumentosLegales';
 import generarActoGarantiaSolidaria from '@salesforce/apex/FSC_GenerarActoGarantiaSolidaria.generar';
 import marcarDocumentosFirmadosFisicamente from '@salesforce/apex/FSC_RlaAccionesController.marcarDocumentosFirmadosFisicamente';
@@ -133,11 +131,14 @@ import DOCUMENTACION_VALIDADA_ANALISTA_FIELD from '@salesforce/schema/Residentia
 import MONTO_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_Monto__c';
 import PLAZO_MESES_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_Plazo_meses__c';
 import TASA_INTERES_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_TasaInteres__c';
+import MONTO_CUOTA_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_Monto_De_La_Cuota__c';
+import FORMA_PAGO_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_FormaPago__c';
 
 import MONTO_APROBADO_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_MontoAprobado__c';
 import PLAZO_MESES_APROBADO_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_PlazoMesesAprobado__c';
 import MAX_LOAN_TERM_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_PlazoMaximoPermitido__c';
 import TASA_INTERES_APROBADA_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_TasaInteresAprobada__c';
+import CUOTA_APROBADA_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_CuotaAprobada__c';
 import OTRAS_CONDICIONES_COMITE_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_OtrasCondicionesComite__c';
 import FIRMA_COMPLETADA_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_Firma_completada__c';
 import ENVIADO_A_FIRMAR_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_EnviadoAFirmar__c';
@@ -260,6 +261,9 @@ const OPTIONAL_FIELDS = [
 	USUARIO_FORMALIZACION_FIELD,
 	USUARIO_FORMALIZACION_NAME_FIELD,
 	ETAPA_FORMALIZACION_FIELD,
+	MONTO_CUOTA_FIELD,
+	FORMA_PAGO_FIELD,
+	CUOTA_APROBADA_FIELD,
 ];
 
 export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
@@ -1695,66 +1699,11 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get showRevisionDocumentosButtons() {
-		return (
-			this.showRevisionDocumentos &&
-			(this.canCurrentUserGeneratePagare ||
-				this.revisionDocumentos.puedeEditarPagare === true ||
-				this.revisionDocumentos.puedeValidarPagare === true ||
-				this.revisionDocumentos.puedeEditarContrato === true ||
-				this.revisionDocumentos.puedeValidarContrato === true)
-		);
-	}
-
-	get showValidarPagareButton() {
-		return (
-			this.showRevisionDocumentosButtons &&
-			this.revisionDocumentos.puedeValidarPagare === true &&
-			this.revisionDocumentos.pagareValidado !== true
-		);
-	}
-
-	get showValidarContratoButton() {
-		return (
-			this.showRevisionDocumentosButtons &&
-			this.revisionDocumentos.puedeValidarContrato === true &&
-			this.revisionDocumentos.contratoValidado !== true
-		);
-	}
-
-	get showEditarPagareButton() {
-		return (
-			this.showRevisionDocumentosButtons &&
-			!!this.revisionDocumentos.pagareId &&
-			this.revisionDocumentos.puedeEditarPagare === true
-		);
-	}
-
-	get showEditarContratoButton() {
-		return (
-			this.showRevisionDocumentosButtons &&
-			this.revisionDocumentos.requiereAdicional === true &&
-			this.revisionDocumentos.puedeEditarContrato === true
-		);
-	}
-
-	get disableValidarPagare() {
-		return this.loading || this.cargandoRevisionDocumentos || this.revisionDocumentos.listo !== true;
-	}
-
-	get disableValidarContrato() {
-		return this.loading || this.cargandoRevisionDocumentos || this.revisionDocumentos.listo !== true;
-	}
-
-	get estadoValidacionPagareLabel() {
-		return this.revisionDocumentos.pagareValidado ? 'Validado' : 'Pendiente de validación';
-	}
-
-	get estadoValidacionContratoLabel() {
-		return this.revisionDocumentos.contratoValidado ? 'Validado' : 'Pendiente de validación';
+		return this.showRevisionDocumentos && this.canCurrentUserGeneratePagare;
 	}
 
 	get showEditarDocumentosLegales() {
-		return this.showEditarPagareButton || this.showEditarContratoButton;
+		return this.showRevisionDocumentosButtons && !!this.revisionDocumentos.pagareId;
 	}
 
 	get disableValidarDocumentos() {
@@ -1766,7 +1715,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get showDocumentosPendientes() {
-		return this.showRevisionDocumentosButtons && this.revisionDocumentos.listo !== true && this.canCurrentUserGeneratePagare;
+		return this.showRevisionDocumentosButtons && this.revisionDocumentos.listo !== true;
 	}
 
 	get mensajeRevisionDocumentosPendiente() {
@@ -1777,7 +1726,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 	async loadRevisionDocumentos() {
 		clearTimeout(this.revisionTimer);
-		if (!this.componentConnected || !this.showRevisionDocumentos) return;
+		if (!this.componentConnected || !this.showRevisionDocumentosButtons) return;
 		const recordId = this.recordId;
 		const request = ++this.revisionRequest;
 		this.cargandoRevisionDocumentos = true;
@@ -1793,10 +1742,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			}
 		} catch (error) {
 			if (request !== this.revisionRequest) return;
-			this.revisionDocumentos = {};
-			this.revisionDocumentosError = this.canCurrentUserGeneratePagare
-				? this.getErrorMessage(error, 'No fue posible consultar los documentos.')
-				: '';
+			this.revisionDocumentosError = this.getErrorMessage(error, 'No fue posible consultar los documentos.');
 		} finally {
 			if (request === this.revisionRequest) this.cargandoRevisionDocumentos = false;
 		}
@@ -1831,46 +1777,6 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			await this.refreshAll();
 		} catch (error) {
 			this.showToast('Error', this.getErrorMessage(error, 'No fue posible validar los documentos.'), 'error');
-		} finally {
-			this.loading = false;
-		}
-	}
-
-	async handleValidarPagareLegal() {
-		this.loading = true;
-		try {
-			const res = await validarPagareLegal({ residentialLoanApplicationId: this.recordId });
-			if (res?.avanzar) {
-				clearTimeout(this.revisionTimer);
-				this.showToast('Pagaré validado', 'Todos los documentos fueron validados. La solicitud avanzó a Gestionar firmas.', 'success');
-			} else {
-				this.showToast('Pagaré validado', 'Pagaré validado. Pendiente de validación de contrato por Área Legal.', 'info');
-			}
-			await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
-			await this.refreshAll();
-			await this.loadRevisionDocumentos();
-		} catch (error) {
-			this.showToast('Error', this.getErrorMessage(error, 'No fue posible validar el pagaré.'), 'error');
-		} finally {
-			this.loading = false;
-		}
-	}
-
-	async handleValidarContratoLegal() {
-		this.loading = true;
-		try {
-			const res = await validarContratoLegal({ residentialLoanApplicationId: this.recordId });
-			if (res?.avanzar) {
-				clearTimeout(this.revisionTimer);
-				this.showToast('Contrato validado', 'Todos los documentos fueron validados. La solicitud avanzó a Gestionar firmas.', 'success');
-			} else {
-				this.showToast('Contrato validado', 'Contrato validado. Pendiente de validación de pagaré por el Oficial de Negocio.', 'info');
-			}
-			await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
-			await this.refreshAll();
-			await this.loadRevisionDocumentos();
-		} catch (error) {
-			this.showToast('Error', this.getErrorMessage(error, 'No fue posible validar el contrato.'), 'error');
 		} finally {
 			this.loading = false;
 		}
@@ -3876,6 +3782,35 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 	get maxApprovedLoanTermMonths() {
 		return this.isConsumoRla || this.isVehiculoRla ? Number(getFieldValue(this.wiredRecordResult?.data, MAX_LOAN_TERM_FIELD)) || 0 : 999;
+	}
+
+	get cuotaSolicitada() {
+		return getFieldValue(this.wiredRecordResult?.data, MONTO_CUOTA_FIELD) ?? '';
+	}
+
+	get cuotaAprobadaCalculada() {
+		const monto = Number(this.montoAprobado);
+		const plazo = Number(this.plazoAprobado);
+		const tasaRaw = this.tasaAprobada;
+		const tasa = tasaRaw === null || tasaRaw === undefined || String(tasaRaw).trim() === '' ? NaN : Number(tasaRaw);
+
+		if (!Number.isFinite(monto) || monto <= 0 || !Number.isFinite(plazo) || plazo <= 0 || !Number.isFinite(tasa) || tasa < 0) {
+			return getFieldValue(this.wiredRecordResult?.data, CUOTA_APROBADA_FIELD) ?? '';
+		}
+
+		const formaPago = String(getFieldValue(this.wiredRecordResult?.data, FORMA_PAGO_FIELD) ?? '').toLowerCase();
+		let cuota;
+		if (formaPago.includes('capital al vencimiento')) {
+			cuota = (monto * (tasa / 100)) / 12;
+		} else if (tasa === 0) {
+			cuota = monto / plazo;
+		} else {
+			const r = tasa / 100 / 12;
+			const factor = Math.pow(1 + r, plazo);
+			cuota = (monto * r * factor) / (factor - 1);
+		}
+
+		return Number.isFinite(cuota) ? Math.round(cuota * 100) / 100 : '';
 	}
 
 	get approvedLoanTermPolicyMessage() {

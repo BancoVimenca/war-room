@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>FSC_ActaComitePDFController</members>
+        <members>FSC_ActaComitePDFControllerTest</members>
+        <members>FSC_CreditoAprobadoLockService</members>
+        <members>FSC_CreditoAprobadoLockServiceTest</members>
+        <members>FSC_InstanciasCreditoService</members>
+        <members>FSC_InstanciasCreditoServiceTest</members>
+        <members>FSC_RLATriggerHandler</members>
+        <members>FSC_RLATriggerHandlerTest</members>
+        <members>FSC_RlaAccionesController</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>ResidentialLoanApplication.FSC_CuotaAprobada__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>ResidentialLoanApplication-Solicitud de crédito Consumo</members>
+        <members>ResidentialLoanApplication-Solicitud de crédito Hipotecario</members>
+        <members>ResidentialLoanApplication-Solicitud de crédito PYME</members>
+        <members>ResidentialLoanApplication-Solicitud de crédito Vehículo</members>
+        <name>Layout</name>
+    </types>
+    <types>
+        <members>fsc_RlaAcciones</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    <types>
+        <members>FSC_PS_Administrador</members>
+        <members>FSC_PS_Analista_Credito</members>
+        <members>FSC_PS_Archivo_Custodia_Valores</members>
+        <members>FSC_PS_BancaSeguro</members>
+        <members>FSC_PS_CDD</members>
+        <members>FSC_PS_Captura</members>
+        <members>FSC_PS_Comite_Credito</members>
+        <members>FSC_PS_Desembolso_Creditos</members>
+        <members>FSC_PS_EjecucionOperaciones</members>
+        <members>FSC_PS_Formalizacion_Creditos</members>
+        <members>FSC_PS_Generacion_Pagares_Contratos</members>
+        <members>FSC_PS_MantenimientoOperaciones</members>
+        <members>FSC_PS_Oficial_Negocio</members>
+        <members>FSC_PS_Prevencion_Lavado_Activos</members>
+        <members>FSC_PS_Recepcion_Control_Documentos</members>
+        <members>FSC_PS_Supervisor</members>
+        <name>PermissionSet</name>
+    </types>
+    <types>
+        <members>Admin</members>
+        <name>Profile</name>
+    </types>
+    <version>65.0</version>
+</Package>

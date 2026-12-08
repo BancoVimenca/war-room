@@ -38,6 +38,7 @@ public without sharing class FSC_CreditoAprobadoLockService {
 		'FSC_MontoAprobado__c',
 		'FSC_PlazoMesesAprobado__c',
 		'FSC_TasaInteresAprobada__c',
+		'FSC_CuotaAprobada__c',
 		'FSC_OtrasCondicionesComite__c',
 		'FSC_Recomendaciones__c',
 		'FSC_HistorialPago__c',
@@ -202,6 +203,10 @@ public without sharing class FSC_CreditoAprobadoLockService {
 		}
 		if (permitirDatosContrato && anteriores != null) {
 			validarDatosContrato(registros, anteriores, 'FSC_Residential_Loan_Application__c', CAMPOS_CONTRATO_SEGURO, MONTOS_CONTRATO_SEGURO);
+			return;
+		}
+		if (FeatureManagement.checkPermission('FSC_CP_BancaSeguro') && anteriores != null) {
+			// SOL-0393: Banca Seguro puede editar valores de pólizas de seguro en su etapa.
 			return;
 		}
 		List<SObject> registrosGenericos = new List<SObject>();
