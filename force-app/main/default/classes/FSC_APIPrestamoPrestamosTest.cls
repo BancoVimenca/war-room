@@ -226,6 +226,7 @@ private class FSC_APIPrestamoPrestamosTest {
 
 	@IsTest
 	static void run_returnsErrorWhenRequiredDataIsMissing() {
+		FSC_ProcesamientoAbanks.automatizacionTest = true;
 		Account account = new Account(Name = 'Cliente sin identificacion');
 		insert account;
 
@@ -869,6 +870,7 @@ private class FSC_APIPrestamoPrestamosTest {
 	}
 
 	private static ResidentialLoanApplication createRla(String recordTypeName) {
+		FSC_ProcesamientoAbanks.automatizacionTest = true;
 		Account account = new Account(
 			LastName = 'Cliente Prestamo',
 			RecordTypeId = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Candidato_Persona_Fisica').getRecordTypeId(),

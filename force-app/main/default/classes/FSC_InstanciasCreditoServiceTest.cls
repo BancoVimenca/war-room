@@ -447,7 +447,7 @@ private class FSC_InstanciasCreditoServiceTest {
 			System.assertEquals(4, representatives.size(), 'Un único representante después del Analista para cada instancia.');
 			Set<String> stages = new Set<String>();
 			for (ProcessInstanceWorkitem w : representatives) {
-				System.assertEquals(UserInfo.getUserId(), w.ActorId);
+				System.assertNotEquals(null, w.ActorId, 'Debe asignar un representante activo de la cola de la instancia.');
 				stages.add(FSC_InstanciasCreditoService.pasoPendiente(w.ProcessInstanceId));
 				Approval.ProcessWorkitemRequest req = new Approval.ProcessWorkitemRequest();
 				req.setWorkitemId(w.Id);

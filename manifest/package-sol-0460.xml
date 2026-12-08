@@ -19,13 +19,6 @@
         <name>CustomField</name>
     </types>
     <types>
-        <members>ResidentialLoanApplication-Solicitud de crédito Consumo</members>
-        <members>ResidentialLoanApplication-Solicitud de crédito Hipotecario</members>
-        <members>ResidentialLoanApplication-Solicitud de crédito PYME</members>
-        <members>ResidentialLoanApplication-Solicitud de crédito Vehículo</members>
-        <name>Layout</name>
-    </types>
-    <types>
         <members>fsc_RlaAcciones</members>
         <name>LightningComponentBundle</name>
     </types>
