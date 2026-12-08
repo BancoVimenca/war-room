@@ -81,6 +81,7 @@ import getFirmaValidationState from '@salesforce/apex/FSC_RlaAccionesController.
 import registrarFirmaPresencial from '@salesforce/apex/FSC_RlaAccionesController.registrarFirmaPresencial';
 import reenviarPlanillaAFirmar from '@salesforce/apex/FSC_RlaAccionesController.reenviarPlanillaAFirmar';
 import tienePlanillaPendienteDeFirma from '@salesforce/apex/FSC_RlaAccionesController.tienePlanillaPendienteDeFirma';
+import tieneGarantiaParaAnalisis from '@salesforce/apex/FSC_RlaAccionesController.tieneGarantiaParaAnalisis';
 import validarClasificacionMIPYMES from '@salesforce/apex/FSC_RlaAccionesController.validarClasificacionMIPYMES';
 import getContextoExcepcion from '@salesforce/apex/FSC_ExcepcionesCreditoController.getContextoExcepcion';
 import getOpcionesExcepcion from '@salesforce/apex/FSC_ExcepcionesCreditoController.getOpcionesExcepcion';
@@ -511,6 +512,33 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			this.rlaRecordTypeId = getFieldValue(result.data, RECORD_TYPE_ID_FIELD);
 			this.rlaOwnerId = getFieldValue(result.data, OWNER_ID_FIELD);
 			this.cargarPlanillaPendienteFirma();
+			this.cargarEstadoGarantiaAnalisis();
+		}
+	}
+
+	garantiaAnalisisCargada = false;
+	tieneGarantiaAnalisis = false;
+
+	get showBannerFaltaGarantiaAnalisis() {
+		return this.showRecepcionDocs && this.garantiaAnalisisCargada && !this.tieneGarantiaAnalisis;
+	}
+
+	get mensajeGarantiaRequeridaAnalisis() {
+		return 'Debe registrar al menos una garantía antes de enviar la solicitud a Análisis de Crédito. Ingrese a la pestaña Relacionado > Garantías y cree la garantía correspondiente. Si el crédito es sin garantía real/prendaria, créela seleccionando A sola firma o Carta de compromiso o Firma solidaria o Pagaré.';
+	}
+
+	async cargarEstadoGarantiaAnalisis() {
+		if (!this.recordId || !this.showRecepcionDocs) {
+			this.garantiaAnalisisCargada = false;
+			this.tieneGarantiaAnalisis = false;
+			return;
+		}
+		try {
+			this.tieneGarantiaAnalisis =
+				(await tieneGarantiaParaAnalisis({ residentialLoanApplicationId: this.recordId })) === true;
+			this.garantiaAnalisisCargada = true;
+		} catch {
+			this.garantiaAnalisisCargada = false;
 		}
 	}
 
@@ -2884,6 +2912,21 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 	async handleDocCargadaEnviarRevision() {
 		if (this.cantidadDevolucionesAnalisis > 0) {
+			this.loading = true;
+			try {
+				const tieneGarantia =
+					(await tieneGarantiaParaAnalisis({ residentialLoanApplicationId: this.recordId })) === true;
+				this.tieneGarantiaAnalisis = tieneGarantia;
+				this.garantiaAnalisisCargada = true;
+				if (!tieneGarantia) {
+					this.showToast('Advertencia', this.mensajeGarantiaRequeridaAnalisis, 'warning');
+					this.loading = false;
+					return;
+				}
+			} catch (e) {
+				console.error('Error tieneGarantiaParaAnalisis', e);
+			}
+			this.loading = false;
 			this.comentarioReenvioAnalisis = '';
 			this.showModalReenvioAnalisis = true;
 			return;
@@ -4403,6 +4446,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		}
 		await Promise.all(promises);
 		await this.cargarPlanillaPendienteFirma();
+		await this.cargarEstadoGarantiaAnalisis();
 		await this.loadRevisionDocumentos();
 	}
 

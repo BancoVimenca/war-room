@@ -749,6 +749,18 @@
 						</template>
 
 						<template if:true={showRecepcionDocs}>
+							<template if:true={showBannerFaltaGarantiaAnalisis}>
+								<div class="slds-notify slds-notify_alert slds-alert_warning slds-m-bottom_small" role="alert">
+									<span class="slds-assistive-text">Advertencia</span>
+									<lightning-icon
+										icon-name="utility:warning"
+										alternative-text="Advertencia"
+										size="x-small"
+										class="slds-m-right_x-small">
+									</lightning-icon>
+									<p class="slds-text-align_left">{mensajeGarantiaRequeridaAnalisis}</p>
+								</div>
+							</template>
 							<div class="btnRow center">
 								<lightning-button
 									variant="brand"
