@@ -98,6 +98,7 @@ public with sharing class FSC_RLATriggerHandler {
 		recalculateInstallmentAmount(newRLA, oldRLA);
 		recalculateCommitteeAmount(newRLA, oldRLA);
 		FSC_InstanciasCreditoService.completarAprobacion(newRLA, oldRLA);
+		FSC_CreditoAprobadoLockService.validarCamposCriticosSolicitud(newRLA, oldRLA);
 		recalculateApprovedInstallmentAmount(newRLA, oldRLA);
 		for (ResidentialLoanApplication rla : newRLA) {
 			if (pendingCreationNames.containsKey(rla.Id)) {
@@ -110,7 +111,6 @@ public with sharing class FSC_RLATriggerHandler {
 		FSC_FormalizacionGarantiasService.encaminar(newRLA, oldRLA);
 		FSC_CapturaOperacionesService.asignarResponsables(newRLA);
 		FSC_DocumentacionContratosService.encaminarEntradas(newRLA, oldRLA);
-		FSC_CreditoAprobadoLockService.validarCamposCriticosSolicitud(newRLA, oldRLA);
 		FSC_GarantiaFormalizacionService.validarCierre(newRLA, oldRLA);
 		validateUniquePagareFields(newRLA, oldRLA);
 	}

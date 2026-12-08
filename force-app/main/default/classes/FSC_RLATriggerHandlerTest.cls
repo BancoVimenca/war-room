@@ -396,4 +396,96 @@ private class FSC_RLATriggerHandlerTest {
 		FSC_RLATriggerHandler.stampLostClosureDate(null, null);
 	}
 
+	@IsTest
+	static void testApprovedCreditNullCuotaAllowsNonAdminUnrelatedUpdateAndBlocksManualEdit() {
+		String clave = String.valueOf(System.currentTimeMillis());
+		Profile standardProfile = [
+			SELECT Id
+			FROM Profile
+			WHERE UserType = 'Standard' AND UserLicense.Name = 'Salesforce' AND PermissionsModifyAllData = FALSE
+			ORDER BY Name
+			LIMIT 1
+		];
+		User nonAdmin = new User(
+			Alias = 'na' + clave.right(4),
+			Email = 'noadm96.' + clave + '@test.vimenca.com',
+			EmailEncodingKey = 'UTF-8',
+			FirstName = 'Test',
+			LastName = 'NoAdminLockTest',
+			CommunityNickname = 'na' + clave,
+			LanguageLocaleKey = 'es',
+			LocaleSidKey = 'es_DO',
+			ProfileId = standardProfile.Id,
+			TimeZoneSidKey = 'America/Santo_Domingo',
+			UserName = 'noadm96.' + clave + '@test.vimenca.com.test'
+		);
+		Map<String, Schema.SObjectField> userFields = Schema.SObjectType.User.fields.getMap();
+		for (String campo : new List<String>{ 'USE_Oficina__c', 'Canal_Atencion__c' }) {
+			if (!userFields.containsKey(campo)) {
+				continue;
+			}
+			for (Schema.PicklistEntry valor : userFields.get(campo).getDescribe().getPicklistValues()) {
+				if (valor.isActive()) {
+					nonAdmin.put(campo, valor.getValue());
+					break;
+				}
+			}
+		}
+		if (userFields.containsKey('USE_Codigo__c')) {
+			nonAdmin.put('USE_Codigo__c', 'T096');
+		}
+		String oficina = userFields.containsKey('USE_Oficina__c') ? (String) nonAdmin.get('USE_Oficina__c') : null;
+		if (
+			!String.isBlank(oficina) &&
+			[SELECT COUNT() FROM Datos_Maestros__c WHERE DM_Codigo_Oficina__c = :oficina AND DM_Tipo__c = 'Oficina'] == 0
+		) {
+			insert new Datos_Maestros__c(Name = 'Oficina test ' + oficina, DM_Codigo_Oficina__c = oficina, DM_Tipo__c = 'Oficina');
+		}
+		insert nonAdmin;
+
+		Id rtId = Schema.SObjectType.ResidentialLoanApplication.getRecordTypeInfosByDeveloperName()
+			.get('FSC_Solicitud_Credito_Consumo')
+			.getRecordTypeId();
+		Id fakeId = Schema.SObjectType.ResidentialLoanApplication.getKeyPrefix() + '000000000096';
+
+		System.runAs(nonAdmin) {
+			// Caso 1: Actualización operativa no crítica (ej. devolver docs desembolso) con FSC_CuotaAprobada__c = null
+			ResidentialLoanApplication oldRla = new ResidentialLoanApplication(
+				Id = fakeId,
+				RecordTypeId = rtId,
+				Status = 'En proceso',
+				FSC_Subestado__c = 'Documentación para desembolso y firmas',
+				FSC_Doc_Completa_Desembolso__c = true,
+				FSC_CreditoAprobado__c = true,
+				FSC_MontoAprobado__c = 350000,
+				FSC_PlazoMesesAprobado__c = 60,
+				FSC_TasaInteresAprobada__c = 15,
+				FSC_CuotaAprobada__c = null
+			);
+			ResidentialLoanApplication newRla = oldRla.clone(true, true, false, false);
+			newRla.FSC_Doc_Completa_Desembolso__c = false;
+			newRla.FSC_ObservacionRecepcionYControlDeDocs__c = 'Falta documento adicional';
+
+			FSC_RLATriggerHandler.beforeUpdate(
+				new List<ResidentialLoanApplication>{ newRla },
+				new Map<Id, ResidentialLoanApplication>{ fakeId => oldRla }
+			);
+
+			Assert.areEqual(0, newRla.getErrors().size(), 'No debe bloquear la devolución cuando el usuario no edita campos críticos.');
+			Assert.areEqual(8326.48, newRla.FSC_CuotaAprobada__c, 'Debe calcular y rellenar FSC_CuotaAprobada__c automáticamente.');
+
+			// Caso 2: Edición manual directa de FSC_CuotaAprobada__c por no-admin sigue bloqueada
+			ResidentialLoanApplication manualEdit = oldRla.clone(true, true, false, false);
+			manualEdit.FSC_CuotaAprobada__c = 9999;
+
+			FSC_RLATriggerHandler.beforeUpdate(
+				new List<ResidentialLoanApplication>{ manualEdit },
+				new Map<Id, ResidentialLoanApplication>{ fakeId => oldRla }
+			);
+
+			Boolean esAdmin = FeatureManagement.checkPermission('FSC_CP_Administrador');
+			Assert.areEqual(esAdmin ? 0 : 1, manualEdit.getErrors().size(), 'Debe seguir bloqueando edición manual de FSC_CuotaAprobada__c.');
+		}
+	}
+
 }
