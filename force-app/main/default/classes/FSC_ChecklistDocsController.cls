@@ -378,11 +378,23 @@ public without sharing class FSC_ChecklistDocsController {
 				(nuevoEstado == ESTADO_PENDIENTE || nuevoEstado == ESTADO_OBSERVADO) &&
 				nuevoComentarioOficial == actual.FSC_ComentarioOficialNegocio__c;
 
+			// SOL-0467: El revisor de Recepción y Control de Documentos en "Documentación para desembolso y firmas"
+			// puede revertir un documento previamente "Aprobado" de la categoría "Documentos para desembolso"
+			// hacia "Pendiente" u "Observado" (limpiando No aplica si estaba marcado).
+			Boolean canReviewerRevertApprovedInDesembolso =
+				(esAdministrador || FeatureManagement.checkPermission(PERMISO_CONTROL_DOCUMENTOS)) &&
+				actual.FSC_EstadoRevision__c == ESTADO_APROBADO &&
+				subestado == 'Documentación para desembolso y firmas' &&
+				categoria == 'Documentos para desembolso' &&
+				(nuevoEstado == ESTADO_PENDIENTE || nuevoEstado == ESTADO_OBSERVADO) &&
+				nuevoComentarioOficial == actual.FSC_ComentarioOficialNegocio__c;
+
 			if (
 				!esAdministrador &&
 				actual.FSC_EstadoRevision__c == ESTADO_APROBADO &&
 				!changesApprovedOnlyComment &&
-				!canReviewerRevertApprovedInAnalisis
+				!canReviewerRevertApprovedInAnalisis &&
+				!canReviewerRevertApprovedInDesembolso
 			) {
 				throw new AuraHandledException('No puedes modificar documentos con estado de revisión "Aprobado".');
 			}

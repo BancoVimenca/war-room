@@ -1118,6 +1118,7 @@ private class FSC_ChecklistDocsControllerTest {
 		User analistaUser = createUserWithPermissionSet('FSC_PS_Analista_Credito', 'analist1');
 
 		ResidentialLoanApplication rla = createRla(RT_PYME);
+		insert new FSC_Garantia__c(FSC_Residential_Loan_Application__c = rla.Id, FSC_Clase_de_Garantia__c = 'A SOLA FIRMA');
 		update new ResidentialLoanApplication(
 			Id = rla.Id,
 			FSC_Subestado__c = 'Análisis de crédito',
@@ -1189,6 +1190,7 @@ private class FSC_ChecklistDocsControllerTest {
 		User analistaUser = createUserWithPermissionSet('FSC_PS_Analista_Credito', 'analna1');
 
 		ResidentialLoanApplication rla = createRla(RT_PYME);
+		insert new FSC_Garantia__c(FSC_Residential_Loan_Application__c = rla.Id, FSC_Clase_de_Garantia__c = 'A SOLA FIRMA');
 		update new ResidentialLoanApplication(
 			Id = rla.Id,
 			FSC_Subestado__c = 'Análisis de crédito',
@@ -1231,6 +1233,7 @@ private class FSC_ChecklistDocsControllerTest {
 		User oficialUser = createUserWithPermissionSet('FSC_PS_Oficial_Negocio', 'ofidev1');
 
 		ResidentialLoanApplication rla = createRla(RT_PYME);
+		insert new FSC_Garantia__c(FSC_Residential_Loan_Application__c = rla.Id, FSC_Clase_de_Garantia__c = 'A SOLA FIRMA');
 		update new ResidentialLoanApplication(
 			Id = rla.Id,
 			FSC_Subestado__c = 'Análisis de crédito',
@@ -1294,6 +1297,135 @@ private class FSC_ChecklistDocsControllerTest {
 		];
 		Assert.isFalse(updatedRla.FSC_DocumentacionValidadaAnalista__c);
 		Assert.areEqual('Validación de Documentos', updatedRla.FSC_SubetapaAnalisis__c);
+	}
+
+	@IsTest
+	static void testSaveRows_recepcionControlPuedeRevertirAprobadoEnDesembolso() {
+		User recepcionUser = createUserWithPermissionSet('FSC_PS_Recepcion_Control_Documentos', 'recdes01');
+		User analistaUser = createUserWithPermissionSet('FSC_PS_Analista_Credito', 'anades01');
+
+		ResidentialLoanApplication rla = createRla(RT_PYME);
+		update new ResidentialLoanApplication(
+			Id = rla.Id,
+			FSC_Subestado__c = 'Documentación para desembolso y firmas',
+			FSC_Doc_Completa_Desembolso__c = true
+		);
+
+		FSC_ChecklistDocumentos__c docDesembolsoObs = new FSC_ChecklistDocumentos__c(
+			FSC_TipoDeSolicitudDeCredito__c = TIPO_SOLICITUD_PYME,
+			FSC_CategoriaDelDocumento__c = 'Documentos para desembolso',
+			FSC_NroDeDocumento__c = 91,
+			FSC_NombreDelDocumento__c = 'Pagaré individual'
+		);
+		FSC_ChecklistDocumentos__c docDesembolsoPend = new FSC_ChecklistDocumentos__c(
+			FSC_TipoDeSolicitudDeCredito__c = TIPO_SOLICITUD_PYME,
+			FSC_CategoriaDelDocumento__c = 'Documentos para desembolso',
+			FSC_NroDeDocumento__c = 92,
+			FSC_NombreDelDocumento__c = 'Carta autorización'
+		);
+		FSC_ChecklistDocumentos__c docAnalisis = new FSC_ChecklistDocumentos__c(
+			FSC_TipoDeSolicitudDeCredito__c = TIPO_SOLICITUD_PYME,
+			FSC_CategoriaDelDocumento__c = 'Documentos para análisis',
+			FSC_NroDeDocumento__c = 93,
+			FSC_NombreDelDocumento__c = 'Cédula análisis'
+		);
+		insert new List<FSC_ChecklistDocumentos__c>{ docDesembolsoObs, docDesembolsoPend, docAnalisis };
+
+		FSC_SolicitudDeCreditoYChecklistDeDocs__c joinObs = createJoin(rla.Id, docDesembolsoObs.Id, true, null, 'Aprobado');
+		FSC_SolicitudDeCreditoYChecklistDeDocs__c joinPend = createJoin(rla.Id, docDesembolsoPend.Id, false, null, 'Aprobado');
+		FSC_SolicitudDeCreditoYChecklistDeDocs__c joinAnalisis = createJoin(rla.Id, docAnalisis.Id, false, null, 'Aprobado');
+
+		Test.startTest();
+		// 1. Analista de Crédito NO puede revertir doc aprobado de desembolso
+		Boolean analistaBlocked = false;
+		System.runAs(analistaUser) {
+			try {
+				FSC_ChecklistDocsController.saveRows(
+					new List<Id>{ joinObs.Id },
+					new List<Boolean>{ true },
+					new List<String>{ 'Intento analista' },
+					new List<String>{ null },
+					new List<String>{ 'Observado' }
+				);
+			} catch (AuraHandledException ex) {
+				analistaBlocked = true;
+			}
+		}
+		Assert.isTrue(analistaBlocked, 'Un Analista sin permiso de Recepción no debe revertir docs aprobados en Desembolso.');
+
+		System.runAs(recepcionUser) {
+			// 2. Observado sin comentario sigue bloqueado
+			Boolean sinComentarioBlocked = false;
+			try {
+				FSC_ChecklistDocsController.saveRows(
+					new List<Id>{ joinObs.Id },
+					new List<Boolean>{ true },
+					new List<String>{ '' },
+					new List<String>{ null },
+					new List<String>{ 'Observado' }
+				);
+			} catch (AuraHandledException ex) {
+				sinComentarioBlocked = true;
+			}
+			Assert.isTrue(sinComentarioBlocked, 'Observado debe exigir comentario obligatorio.');
+
+			// 3. Recepción NO puede revertir doc aprobado de categoría Documentos para análisis
+			Boolean analisisCatBlocked = false;
+			try {
+				FSC_ChecklistDocsController.saveRows(
+					new List<Id>{ joinAnalisis.Id },
+					new List<Boolean>{ false },
+					new List<String>{ 'No corresponde' },
+					new List<String>{ null },
+					new List<String>{ 'Observado' }
+				);
+			} catch (AuraHandledException ex) {
+				analisisCatBlocked = true;
+			}
+			Assert.isTrue(analisisCatBlocked, 'Recepción no debe revertir documentos de la categoría análisis.');
+
+			// 4. Recepción SÍ puede revertir Aprobado -> Observado (con comentario, limpiando No aplica) y Aprobado -> Pendiente (sin comentario)
+			FSC_ChecklistDocsController.saveRows(
+				new List<Id>{ joinObs.Id, joinPend.Id },
+				new List<Boolean>{ true, false },
+				new List<String>{ 'anular caso', null },
+				new List<String>{ null, null },
+				new List<String>{ 'Observado', 'Pendiente' }
+			);
+		}
+
+		// 5. En un subestado posterior (Pendiente planilla de desembolso) vuelve a bloquearse
+		update new ResidentialLoanApplication(Id = rla.Id, FSC_Subestado__c = 'Pendiente planilla de desembolso');
+		FSC_SolicitudDeCreditoYChecklistDeDocs__c joinPosterior = createJoin(rla.Id, docDesembolsoObs.Id, false, null, 'Aprobado');
+		Boolean subestadoPosteriorBlocked = false;
+		System.runAs(recepcionUser) {
+			try {
+				FSC_ChecklistDocsController.saveRows(
+					new List<Id>{ joinPosterior.Id },
+					new List<Boolean>{ false },
+					new List<String>{ 'Intento tardío' },
+					new List<String>{ null },
+					new List<String>{ 'Observado' }
+				);
+			} catch (AuraHandledException ex) {
+				subestadoPosteriorBlocked = true;
+			}
+		}
+		Test.stopTest();
+
+		Assert.isTrue(subestadoPosteriorBlocked, 'Fuera de Documentación para desembolso y firmas debe seguir bloqueado.');
+
+		Map<Id, FSC_SolicitudDeCreditoYChecklistDeDocs__c> updatedById = new Map<Id, FSC_SolicitudDeCreditoYChecklistDeDocs__c>(
+			[
+				SELECT FSC_EstadoRevision__c, FSC_NoAplica__c, FSC_Comentario__c
+				FROM FSC_SolicitudDeCreditoYChecklistDeDocs__c
+				WHERE Id IN :new List<Id>{ joinObs.Id, joinPend.Id }
+			]
+		);
+		Assert.areEqual('Observado', updatedById.get(joinObs.Id).FSC_EstadoRevision__c);
+		Assert.isFalse(updatedById.get(joinObs.Id).FSC_NoAplica__c, 'Al revertir a Observado debe limpiar No aplica.');
+		Assert.areEqual('anular caso', updatedById.get(joinObs.Id).FSC_Comentario__c);
+		Assert.areEqual('Pendiente', updatedById.get(joinPend.Id).FSC_EstadoRevision__c);
 	}
 
 	// La org exige Oficina, Codigo y Canal de Atencion en todo usuario (regla Validar_Campos_Obligatorios_Usuario).

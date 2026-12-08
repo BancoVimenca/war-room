@@ -499,7 +499,7 @@ export default class Fsc_ChecklistDocs extends LightningElement {
 
 		if (!relevantRows.length) return true;
 
-		if (!allowPendingRows && this.subestado !== SUBESTADO_CREDITO) {
+		if (!allowPendingRows && this.subestado !== SUBESTADO_CREDITO && this.subestado !== SUBESTADO_DESEMBOLSO) {
 			const invalidEstado = relevantRows.find((r) => !r.estadoRevision || r.estadoRevision === ESTADO_PENDIENTE);
 
 			if (invalidEstado) {
