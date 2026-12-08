@@ -15,14 +15,14 @@ private class FSC_ColaGeneracionDocumentosAnalisisTest {
 	@IsTest
 	static void shouldUseConsumoTitle_WhenConsumoHasNonVehicleGuarantee() {
 		Account cuenta = FSC_FabricaDatosDocumentosAnalisisTest.obtenerCuentaBase();
-		ResidentialLoanApplication solicitud = FSC_FabricaDatosDocumentosAnalisisTest.crearSolicitud(
+		ResidentialLoanApplication solicitud = refrescarNombre(FSC_FabricaDatosDocumentosAnalisisTest.crearSolicitud(
 			cuenta.Id,
 			TIPO_CONSUMO,
 			ESTADO_EN_PROCESO,
 			SUBESTADO_ANALISIS,
 			200000,
 			true
-		);
+		));
 		insert new FSC_Garantia__c(
 			FSC_Residential_Loan_Application__c = solicitud.Id,
 			FSC_Clase_de_Garantia__c = 'CARTA COMPROMISO EMPRESARIAL',
@@ -47,22 +47,22 @@ private class FSC_ColaGeneracionDocumentosAnalisisTest {
 	@IsTest
 	static void shouldGenerateExpectedTitles_ForVehiculoAndPyme() {
 		Account cuenta = FSC_FabricaDatosDocumentosAnalisisTest.obtenerCuentaBase();
-		ResidentialLoanApplication vehiculo = FSC_FabricaDatosDocumentosAnalisisTest.crearSolicitud(
+		ResidentialLoanApplication vehiculo = refrescarNombre(FSC_FabricaDatosDocumentosAnalisisTest.crearSolicitud(
 			cuenta.Id,
 			TIPO_VEHICULO,
 			ESTADO_EN_PROCESO,
 			SUBESTADO_ANALISIS,
 			1200000,
 			true
-		);
-		ResidentialLoanApplication pyme = FSC_FabricaDatosDocumentosAnalisisTest.crearSolicitud(
+		));
+		ResidentialLoanApplication pyme = refrescarNombre(FSC_FabricaDatosDocumentosAnalisisTest.crearSolicitud(
 			cuenta.Id,
 			TIPO_PYME,
 			ESTADO_EN_PROCESO,
 			SUBESTADO_ANALISIS,
 			1500000,
 			true
-		);
+		));
 
 		Test.startTest();
 		System.enqueueJob(
@@ -88,14 +88,14 @@ private class FSC_ColaGeneracionDocumentosAnalisisTest {
 	@IsTest
 	static void shouldSkipExistingAndNonEligible_WhenNotForced() {
 		Account cuenta = FSC_FabricaDatosDocumentosAnalisisTest.obtenerCuentaBase();
-		ResidentialLoanApplication elegible = FSC_FabricaDatosDocumentosAnalisisTest.crearSolicitud(
+		ResidentialLoanApplication elegible = refrescarNombre(FSC_FabricaDatosDocumentosAnalisisTest.crearSolicitud(
 			cuenta.Id,
 			TIPO_CONSUMO,
 			ESTADO_EN_PROCESO,
 			SUBESTADO_ANALISIS,
 			300000,
 			true
-		);
+		));
 		ResidentialLoanApplication borrador = FSC_FabricaDatosDocumentosAnalisisTest.crearSolicitud(
 			cuenta.Id,
 			TIPO_CONSUMO,
@@ -138,14 +138,14 @@ private class FSC_ColaGeneracionDocumentosAnalisisTest {
 	@IsTest
 	static void shouldRegenerateInformeAndReuseLegacyTitleDocument_WhenForced() {
 		Account cuenta = FSC_FabricaDatosDocumentosAnalisisTest.obtenerCuentaBase();
-		ResidentialLoanApplication solicitud = FSC_FabricaDatosDocumentosAnalisisTest.crearSolicitud(
+		ResidentialLoanApplication solicitud = refrescarNombre(FSC_FabricaDatosDocumentosAnalisisTest.crearSolicitud(
 			cuenta.Id,
 			TIPO_CONSUMO,
 			ESTADO_EN_PROCESO,
 			SUBESTADO_ANALISIS,
 			250000,
 			true
-		);
+		));
 		ContentVersion informePrevio = FSC_FabricaDatosDocumentosAnalisisTest.crearArchivo(
 			solicitud.Id,
 			'Informe de Crédito de Consumo - Vehículo - ' + solicitud.Name
@@ -184,14 +184,14 @@ private class FSC_ColaGeneracionDocumentosAnalisisTest {
 	@IsTest
 	static void shouldReplaceOnlyCapacity_WhenTargetIsCapacidad() {
 		Account cuenta = FSC_FabricaDatosDocumentosAnalisisTest.obtenerCuentaBase();
-		ResidentialLoanApplication solicitud = FSC_FabricaDatosDocumentosAnalisisTest.crearSolicitud(
+		ResidentialLoanApplication solicitud = refrescarNombre(FSC_FabricaDatosDocumentosAnalisisTest.crearSolicitud(
 			cuenta.Id,
 			TIPO_VEHICULO,
 			ESTADO_EN_PROCESO,
 			SUBESTADO_ANALISIS,
 			1200000,
 			true
-		);
+		));
 		ContentVersion informe = FSC_FabricaDatosDocumentosAnalisisTest.crearArchivo(
 			solicitud.Id,
 			'Informe de Crédito de Consumo - Vehículo - ' + solicitud.Name
@@ -369,6 +369,11 @@ private class FSC_ColaGeneracionDocumentosAnalisisTest {
 		guarantee.FSC_Residential_Loan_Application__c = application.Id;
 		insert guarantee;
 		return application;
+	}
+
+	private static ResidentialLoanApplication refrescarNombre(ResidentialLoanApplication solicitud) {
+		solicitud.Name = [SELECT Name FROM ResidentialLoanApplication WHERE Id = :solicitud.Id].Name;
+		return solicitud;
 	}
 
 	private static Set<String> obtenerTitulos(Id solicitudId) {
