@@ -447,11 +447,11 @@
 					<td colspan="2" class="seccion">FECHA DE APROBACIÓN</td>
 				</tr>
 				<tr>
-					<td class="etiqueta">Fecha de aprobación:</td>
+					<td class="etiqueta">Fecha:</td>
 					<td class="valor">{!datos.fechaAprobacion}</td>
 				</tr>
 				<tr>
-					<td class="etiqueta">Monto aprobado:</td>
+					<td class="etiqueta">Decisión:</td>
 					<td class="valor">
 						<apex:outputText value="Rechazado" rendered="{!datos.esRechazada}" />
 						<apex:outputText value="{!datos.montoAprobado}" rendered="{!NOT(datos.esRechazada)}" />
