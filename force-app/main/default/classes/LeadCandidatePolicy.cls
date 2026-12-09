@@ -34,7 +34,7 @@ public without sharing class LeadCandidatePolicy {
         'Candidato_Persona_Juridica'
     };
     private static final Set<String> PJ_ACCOUNT_RECORD_TYPES = new Set<String>{
-        'Personas_Juridicas', 'IndustriesBusiness'
+        'Personas_Juridicas'
     };
 
     public static void validateConversionTargetAccount(List<Lead> candidates, Map<Id, Lead> oldMap) {
