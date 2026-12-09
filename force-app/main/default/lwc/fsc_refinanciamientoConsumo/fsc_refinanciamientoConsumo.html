@@ -1,0 +1,84 @@
+<template>
+	<template lwc:if={mostrarSeccion}>
+		<template lwc:if={cargando}>
+			<div class="slds-is-relative slds-p-around_large">
+				<lightning-spinner alternative-text="Cargando facilidades" size="small"></lightning-spinner>
+			</div>
+		</template>
+		<template lwc:elseif={error}>
+			<p class="slds-text-color_error slds-m-bottom_x-small" role="alert">
+				No se pudieron cargar las facilidades del deudor.
+			</p>
+			<lightning-button label="Reintentar" onclick={cargarProductos}></lightning-button>
+		</template>
+		<template lwc:else>
+			<template lwc:if={mostrarRefinanciamiento}>
+				<section class="slds-box slds-theme_default slds-m-bottom_medium" aria-label="Refinanciamiento en Banco Vimenca">
+					<h2 class="slds-text-heading_small slds-m-bottom_x-small">
+						Refinanciamiento — Préstamos vigentes en Banco Vimenca
+					</h2>
+					<template lwc:if={tienePrestamosRefinanciamiento}>
+						<p class="slds-text-body_small slds-text-color_weak slds-m-bottom_small">
+							Seleccione los préstamos vigentes en Banco Vimenca que desea refinanciar:
+						</p>
+						<lightning-datatable
+							key-field="rowKey"
+							data={prestamosVigentesBv}
+							columns={columnasRefinanciamiento}
+							selected-rows={seleccionRefinanciamiento}
+							onrowselection={seleccionarRefinanciamiento}
+						></lightning-datatable>
+					</template>
+					<template lwc:else>
+						<p class="slds-text-body_small slds-text-color_weak">
+							El deudor no tiene préstamos vigentes en Banco Vimenca para refinanciar.
+						</p>
+					</template>
+					<p class="slds-m-top_small" aria-live="polite">
+						<strong>Monto a refinanciar:</strong>
+						<lightning-formatted-number
+							class="slds-m-left_x-small"
+							value={montoRefinanciar}
+							format-style="currency"
+							currency-code="DOP"
+						></lightning-formatted-number>
+					</p>
+				</section>
+			</template>
+
+			<template lwc:if={mostrarConsolidacion}>
+				<section class="slds-box slds-theme_default slds-m-bottom_medium" aria-label="Consolidación de Deudas">
+					<h2 class="slds-text-heading_small slds-m-bottom_x-small">
+						Consolidación de Deudas — Banco Vimenca y Otras Instituciones
+					</h2>
+					<template lwc:if={tieneProductosConsolidacion}>
+						<p class="slds-text-body_small slds-text-color_weak slds-m-bottom_small">
+							Seleccione los préstamos, tarjetas de crédito vigentes en Banco Vimenca y facilidades en otras instituciones que desea consolidar:
+						</p>
+						<lightning-datatable
+							key-field="rowKey"
+							data={productosConsolidacion}
+							columns={columnasConsolidacion}
+							selected-rows={seleccionConsolidacion}
+							onrowselection={seleccionarConsolidacion}
+						></lightning-datatable>
+					</template>
+					<template lwc:else>
+						<p class="slds-text-body_small slds-text-color_weak">
+							El deudor no posee préstamos/tarjetas vigentes en Banco Vimenca ni facilidades en otras instituciones registradas.
+						</p>
+					</template>
+					<p class="slds-m-top_small" aria-live="polite">
+						<strong>Monto a consolidar:</strong>
+						<lightning-formatted-number
+							class="slds-m-left_x-small"
+							value={montoConsolidar}
+							format-style="currency"
+							currency-code="DOP"
+						></lightning-formatted-number>
+					</p>
+				</section>
+			</template>
+		</template>
+	</template>
+</template>

@@ -87,6 +87,10 @@
             </layoutItems>
             <layoutItems>
                 <behavior>Readonly</behavior>
+                <field>FSC_MontoAConsolidar__c</field>
+            </layoutItems>
+            <layoutItems>
+                <behavior>Readonly</behavior>
                 <field>FSC_SolicitudMedianteReferidor__c</field>
             </layoutItems>
             <layoutItems>

@@ -1,14 +1,31 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
     <types>
-        <members>LeadAutoQualificationQueue</members>
-        <members>LeadTriggerHandler</members>
-        <members>LeadTriggerHandlerTest</members>
+        <members>FSC_MontosConsumoService</members>
+        <members>FSC_MontosConsumoServiceTest</members>
         <name>ApexClass</name>
     </types>
     <types>
-        <members>Lead.PA_Flujo_Aprobacion_PLA_LEAD</members>
-        <name>ApprovalProcess</name>
+        <members>ResidentialLoanApplication.FSC_MontoAConsolidar__c</members>
+        <members>ResidentialLoanApplication.FSC_ProductosConsolidarIds__c</members>
+        <name>CustomField</name>
     </types>
-    <version>65.0</version>
+    <types>
+        <members>ResidentialLoanApplication-Solicitud de crédito Consumo</members>
+        <name>Layout</name>
+    </types>
+    <types>
+        <members>fsc_refinanciamientoConsumo</members>
+        <members>fsc_refinanciamientoConsumoRecord</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    <types>
+        <members>FSC_PS_Administrador</members>
+        <members>FSC_PS_Analista_Credito</members>
+        <members>FSC_PS_Comite_Credito</members>
+        <members>FSC_PS_Oficial_Negocio</members>
+        <members>FSC_PS_Supervisor</members>
+        <name>PermissionSet</name>
+    </types>
+    <version>66.0</version>
 </Package>
