@@ -867,6 +867,34 @@ private with sharing class INT008_FSC_Test {
     System.assert(xml.contains('<Nombres>JMMB HOLDING COMPANY LIMITED SRL</Nombres>'), 'Debe priorizar Name del Lead PJ sobre Company: ' + xml);
     System.assert(xml.contains('<NumDoc>130824088</NumDoc>'), 'Debe enviar RNC del Lead PJ: ' + xml);
     System.assert(!xml.contains('TENEDORA'), 'No debe enviar Company genérico si Name está poblado: ' + xml);
+
+    // Verificar PersonAccount con RecordType Candidato_Persona_Fisica (IsPersonAccount = true)
+    Id candPfRt = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Candidato_Persona_Fisica').getRecordTypeId();
+    Account paCand = new Account(
+      RecordTypeId = candPfRt,
+      FirstName = 'YOLDANY',
+      MiddleName = 'AMABLE',
+      LastName = 'SERRANO',
+      Suffix = 'POLANCO',
+      ACC_TipoIdentificacion__c = 'Cédula',
+      ACC_NumIdentificacion__c = '40229595091',
+      ACC_CIF__c = '1289999'
+    );
+    insert paCand;
+    FinServ__AccountAccountRelation__c aarPa = new FinServ__AccountAccountRelation__c(
+      RecordTypeId = aarRt,
+      FinServ__Account__c = company.Id,
+      FinServ__RelatedAccount__c = paCand.Id,
+      FinServ__Role__c = role.Id,
+      FinServ__Active__c = true,
+      AAR_Tipo__c = 'Participante',
+      AAR_Cargo__c = 'Accionista'
+    );
+    insert aarPa;
+    String xmlPa = INT008_FSC.fillParticipant(resp.valuesParticipantCcr, resp.valuesParticipantPFAcc, resp.valuesParticipantPJAcc, company, frame);
+    System.assert(xmlPa.contains('<Nombres>YOLDANY AMABLE</Nombres>'), 'PersonAccount con RT Candidato_Persona_Fisica debe separar Nombres: ' + xmlPa);
+    System.assert(xmlPa.contains('<PrimerApellido>SERRANO</PrimerApellido>'), 'Debe separar PrimerApellido: ' + xmlPa);
+    System.assert(xmlPa.contains('<SegundoApellido>POLANCO</SegundoApellido>'), 'Debe separar SegundoApellido: ' + xmlPa);
   }
 
   @IsTest
