@@ -483,4 +483,55 @@ public inherited sharing class FSC_ConsultaDocumentosAnalisisCredito {
 			return procesos.isEmpty() ? null : procesos[0];
 		}
 	}
+
+	/**
+	 * Indica si alguna de las garantías proporcionadas corresponde a una garantía hipotecaria o inmobiliaria.
+	 * @param garantias Lista de garantías de la solicitud.
+	 * @return true si existe al menos una garantía hipotecaria.
+	 */
+	public static Boolean tieneGarantiaHipotecaria(List<FSC_Garantia__c> garantias) {
+		if (garantias == null || garantias.isEmpty()) {
+			return false;
+		}
+		for (FSC_Garantia__c garantia : garantias) {
+			if (esGarantiaHipotecaria(garantia)) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Evalúa si una garantía corresponde a bienes inmuebles, solares, terrenos o hipoteca.
+	 * @param garantia Registro FSC_Garantia__c.
+	 * @return true si es garantía hipotecaria.
+	 */
+	public static Boolean esGarantiaHipotecaria(FSC_Garantia__c garantia) {
+		if (garantia == null) {
+			return false;
+		}
+		String texto = normalizarTexto(garantia.FSC_Clase_de_Garantia__c) + ' ' + normalizarTexto(garantia.FSC_Tipo_de_Garantia__c);
+		return texto.contains('INMUEBLE') ||
+			texto.contains('SOLAR') ||
+			texto.contains('TERRENO') ||
+			texto.contains('HIPOTEC') ||
+			texto.contains('EDIFICIO') ||
+			texto.contains('VIVIENDA') ||
+			texto.contains('APTO') ||
+			texto.contains('APARTAMENTO') ||
+			texto.contains('HOTEL') ||
+			texto.contains('ZONA FRANCA') ||
+			texto.contains('NAVE INDUSTRIAL');
+	}
+
+	private static String normalizarTexto(String valor) {
+		String normalizado = String.isBlank(valor) ? '' : valor.trim().toUpperCase();
+		return normalizado
+			.replace('Á', 'A')
+			.replace('É', 'E')
+			.replace('Í', 'I')
+			.replace('Ó', 'O')
+			.replace('Ú', 'U')
+			.replace('Ü', 'U');
+	}
 }

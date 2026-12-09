@@ -108,6 +108,7 @@ public without sharing class FSC_ColaGeneracionDocumentosAnalisis implements Que
 		];
 		Map<Id, Map<String, Id>> archivosPorSolicitud = obtenerArchivosExistentes(new Set<Id>(bloqueIds));
 		Map<Id, String> ajustesPorDocumento = obtenerAjustesDocumentos(archivosPorSolicitud);
+		Set<Id> solicitudesConGarantiaHipotecaria = obtenerSolicitudesConGarantiaHipotecaria(new Set<Id>(bloqueIds));
 		Map<Id, String> logActualPorSolicitud = new Map<Id, String>();
 		Map<Id, String> logPendientePorSolicitud = new Map<Id, String>();
 		List<ArchivoPendiente> archivosPendientes = new List<ArchivoPendiente>();
@@ -142,7 +143,7 @@ public without sharing class FSC_ColaGeneracionDocumentosAnalisis implements Que
 
 			if (documentoObjetivo == DOCUMENTO_AMBOS || documentoObjetivo == DOCUMENTO_INFORME) {
 				String tituloInforme = construirTitulo(
-					resolverNombreInforme(solicitud),
+					resolverNombreInforme(solicitud, solicitudesConGarantiaHipotecaria.contains(solicitud.Id)),
 					solicitud
 				);
 				Id informeExistenteId = buscarInformeExistente(archivosExistentes, tituloInforme);
@@ -414,6 +415,21 @@ public without sharing class FSC_ColaGeneracionDocumentosAnalisis implements Que
 		return resultado;
 	}
 
+	private static Set<Id> obtenerSolicitudesConGarantiaHipotecaria(Set<Id> solicitudesIds) {
+		Set<Id> resultado = new Set<Id>();
+		for (FSC_Garantia__c garantia : [
+			SELECT FSC_Residential_Loan_Application__c, FSC_Clase_de_Garantia__c, FSC_Tipo_de_Garantia__c
+			FROM FSC_Garantia__c
+			WHERE FSC_Residential_Loan_Application__c IN :solicitudesIds
+			WITH USER_MODE
+		]) {
+			if (FSC_ConsultaDocumentosAnalisisCredito.esGarantiaHipotecaria(garantia)) {
+				resultado.add(garantia.FSC_Residential_Loan_Application__c);
+			}
+		}
+		return resultado;
+	}
+
 	private static Id buscarInformeExistente(Map<String, Id> archivosExistentes, String tituloEsperado) {
 		if (archivosExistentes.containsKey(tituloEsperado)) {
 			return archivosExistentes.get(tituloEsperado);
@@ -448,12 +464,12 @@ public without sharing class FSC_ColaGeneracionDocumentosAnalisis implements Que
 		return normalizado;
 	}
 
-	private static String resolverNombreInforme(ResidentialLoanApplication solicitud) {
+	private static String resolverNombreInforme(ResidentialLoanApplication solicitud, Boolean tieneGarantiaHipotecaria) {
 		String tipo = solicitud.RecordType.DeveloperName;
 		if (tipo == TIPO_PYME) {
 			return 'Informe de Crédito Pyme - Persona Física';
 		}
-		if (tipo == TIPO_HIPOTECARIO) {
+		if (tipo == TIPO_HIPOTECARIO || (tipo == TIPO_CONSUMO && tieneGarantiaHipotecaria)) {
 			return 'Informe de Crédito Hipotecario';
 		}
 		if (tipo == TIPO_VEHICULO) {
