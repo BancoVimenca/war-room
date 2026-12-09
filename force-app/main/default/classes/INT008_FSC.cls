@@ -463,6 +463,7 @@ public with sharing class INT008_FSC {
              AAR_Numero_Identificacion__c,
              FinServ__RelatedAccount__c,
              FinServ__RelatedAccount__r.Name,
+             FinServ__RelatedAccount__r.IsPersonAccount,
              FinServ__RelatedAccount__r.FirstName,
              FinServ__RelatedAccount__r.MiddleName,
              FinServ__RelatedAccount__r.LastName,
@@ -513,8 +514,7 @@ public with sharing class INT008_FSC {
         Boolean isTechAcc = TechnicalAccountCleanupService.isTechnicalAccount(aar.FinServ__RelatedAccount__r);
         Boolean isPJ = false;
         if (aar.FinServ__RelatedAccount__r != null && !isTechAcc) {
-          String rtName = aar.FinServ__RelatedAccount__r.RecordType != null ? aar.FinServ__RelatedAccount__r.RecordType.Name : '';
-          isPJ = (rtName != 'Person Account' && rtName != 'PersonAccount');
+          isPJ = (aar.FinServ__RelatedAccount__r.IsPersonAccount != true);
 
           docType = String.isNotBlank(aar.FinServ__RelatedAccount__r.ACC_TipoIdentificacion__c) ? aar.FinServ__RelatedAccount__r.ACC_TipoIdentificacion__c : '';
           if (isPJ) {
@@ -613,13 +613,13 @@ public with sharing class INT008_FSC {
     if (ccrs.size() > 0) {
       for (FinServ__ContactContactRelation__c ccr : ccrs) {
         Account acc = [
-          SELECT Id, ACC_TipoIdentificacion__c, ACC_NumIdentificacion__c, ACC_RNC__c, Name, FirstName, MiddleName, LastName, ACC_Aplica_FATCA__c, ACC_Resultado_Validacion__c, RecordType.Name
+          SELECT Id, IsPersonAccount, ACC_TipoIdentificacion__c, ACC_NumIdentificacion__c, ACC_RNC__c, Name, FirstName, MiddleName, LastName, ACC_Aplica_FATCA__c, ACC_Resultado_Validacion__c, RecordType.Name
           FROM Account
           WHERE Id = :ccr.FinServ__RelatedContact__r.AccountId
           LIMIT 1
         ];
         String participantFrame = INTUtilities_FSC.fillCorrectType(valuesParticipantCcr, ccr, frame);
-        if (acc.RecordType.Name == 'PersonAccount' || acc.RecordType.Name == 'Person Account') {
+        if (acc.IsPersonAccount == true || acc.RecordType.Name == 'PersonAccount' || acc.RecordType.Name == 'Person Account') {
           participantFrame = INTUtilities_FSC.fillCorrectType(valuesParticipantPFAcc, acc, participantFrame);
         } else {
           participantFrame = INTUtilities_FSC.fillCorrectType(valuesParticipantPJAcc, acc, participantFrame);
