@@ -793,23 +793,34 @@ private with sharing class INT008_FSC_Test {
     Id pjRt = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Personas_Juridicas').getRecordTypeId();
     Id noCustRt = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('NoCustomer').getRecordTypeId();
     Id pfLeadRt = Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName().get('Candidato_Persona_Natural').getRecordTypeId();
+    Id pjLeadRt = Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName().get('Candidato_Persona_Juridica').getRecordTypeId();
 
     Lead partLead = new Lead(
       RecordTypeId = pfLeadRt,
       FirstName = 'JUAN',
       MiddleName = 'LORENZO',
       LastName = 'UBIERA',
+      Suffix = 'HERNANDEZ',
       Company = 'JUAN LORENZO UBIERA',
       Status = 'Iniciado',
       LEA_TipoIdentificacion__c = 'Cédula',
       LEA_NumIdentificacion__c = '00100980887',
       LEA_Resultado_Validacion__c = 'Aprobado'
     );
-    insert partLead;
+    Lead pjPartLead = new Lead(
+      RecordTypeId = pjLeadRt,
+      LastName = 'JMMB HOLDING COMPANY LIMITED SRL',
+      Company = 'TENEDORA',
+      Status = 'Iniciado',
+      LEA_TipoIdentificacion__c = 'RNC',
+      LEA_RNC__c = '130824088'
+    );
+    insert new List<Lead>{ partLead, pjPartLead };
 
     Account company = new Account(RecordTypeId = pjRt, Name = 'VISUALMED TEST SRL', ACC_RNC__c = '131815553', ACC_CIF__c = '1286910');
     Account techAcc = new Account(RecordTypeId = noCustRt, Name = 'TEMP-DOC-' + partLead.Id);
-    insert new List<Account>{ company, techAcc };
+    Account techAccPj = new Account(RecordTypeId = noCustRt, Name = 'TEMP-DOC-' + pjPartLead.Id);
+    insert new List<Account>{ company, techAcc, techAccPj };
 
     FinServ__ReciprocalRole__c role = new FinServ__ReciprocalRole__c(
       Name = 'Representante Legal Test',
@@ -829,7 +840,17 @@ private with sharing class INT008_FSC_Test {
       AAR_Cargo__c = 'Representante legal',
       AAR_Lead_Participante__c = partLead.Id
     );
-    insert aar;
+    FinServ__AccountAccountRelation__c aarPj = new FinServ__AccountAccountRelation__c(
+      RecordTypeId = aarRt,
+      FinServ__Account__c = company.Id,
+      FinServ__RelatedAccount__c = techAccPj.Id,
+      FinServ__Role__c = role.Id,
+      FinServ__Active__c = true,
+      AAR_Tipo__c = 'Participante',
+      AAR_Cargo__c = 'Accionista',
+      AAR_Lead_Participante__c = pjPartLead.Id
+    );
+    insert new List<FinServ__AccountAccountRelation__c>{ aar, aarPj };
 
     INT008_FSC.Response resp = new INT008_FSC.Response();
     String frame = '<Participantes><Nombres>[function_participantName]</Nombres><PrimerApellido>[function_participantLastName]</PrimerApellido><SegundoApellido>[function_participantSecondLastName]</SegundoApellido><NumDoc>[function_participantDocument]</NumDoc></Participantes>';
@@ -839,9 +860,13 @@ private with sharing class INT008_FSC_Test {
     Test.stopTest();
 
     System.assert(!xml.contains('TEMP-DOC-'), 'Nunca debe enviar TEMP-DOC- en <Nombres>: ' + xml);
-    System.assert(xml.contains('<Nombres>JUAN</Nombres>'), 'Debe enviar FirstName del Lead: ' + xml);
-    System.assert(xml.contains('<PrimerApellido>UBIERA</PrimerApellido>'), 'Debe enviar LastName del Lead: ' + xml);
-    System.assert(xml.contains('<NumDoc>00100980887</NumDoc>'), 'Debe enviar cédula del Lead: ' + xml);
+    System.assert(xml.contains('<Nombres>JUAN LORENZO</Nombres>'), 'Debe enviar FirstName + MiddleName del Lead PF: ' + xml);
+    System.assert(xml.contains('<PrimerApellido>UBIERA</PrimerApellido>'), 'Debe enviar LastName del Lead PF: ' + xml);
+    System.assert(xml.contains('<SegundoApellido>HERNANDEZ</SegundoApellido>'), 'Debe enviar Suffix del Lead PF: ' + xml);
+    System.assert(xml.contains('<NumDoc>00100980887</NumDoc>'), 'Debe enviar cédula del Lead PF: ' + xml);
+    System.assert(xml.contains('<Nombres>JMMB HOLDING COMPANY LIMITED SRL</Nombres>'), 'Debe priorizar Name del Lead PJ sobre Company: ' + xml);
+    System.assert(xml.contains('<NumDoc>130824088</NumDoc>'), 'Debe enviar RNC del Lead PJ: ' + xml);
+    System.assert(!xml.contains('TENEDORA'), 'No debe enviar Company genérico si Name está poblado: ' + xml);
   }
 
   @IsTest
