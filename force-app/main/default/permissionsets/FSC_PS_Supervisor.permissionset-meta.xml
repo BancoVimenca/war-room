@@ -1215,7 +1215,12 @@
     </externalCredentialPrincipalAccesses>
     <fieldPermissions>
         <editable>false</editable>
-        <field>ResidentialLoanApplication.FSC_ProductosRefinanciarIds__c</field>
+        <field>ResidentialLoanApplication.FSC_ProductosConsolidarIds__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ResidentialLoanApplication.FSC_MontoAConsolidar__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -7701,6 +7706,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>ResidentialLoanApplication.FSC_ProcesamientoAbanksManual__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ResidentialLoanApplication.FSC_ProductosRefinanciarIds__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

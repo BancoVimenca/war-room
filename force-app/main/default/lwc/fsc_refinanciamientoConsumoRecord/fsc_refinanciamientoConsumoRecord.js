@@ -10,6 +10,7 @@ import MONTO_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_Monto
 import CONSOLIDACION_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_EsConsolidacionDeudas__c';
 import REFINANCIAMIENTO_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_EsRefinanciamiento__c';
 import MONTO_REFINANCIAR_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_MontoARefinanciar__c';
+import MONTO_CONSOLIDAR_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_MontoAConsolidar__c';
 import MONTO_COMITE_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_MontoComite__c';
 import APROBADO_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_CreditoAprobado__c';
 
@@ -20,15 +21,31 @@ const WATCH_FIELDS = [
 	CONSOLIDACION_FIELD,
 	REFINANCIAMIENTO_FIELD,
 	MONTO_REFINANCIAR_FIELD,
+	MONTO_CONSOLIDAR_FIELD,
 	MONTO_COMITE_FIELD,
 	APROBADO_FIELD
 ];
 
-const COLUMNAS = [
+const COLUMNAS_REFINANCIAMIENTO = [
 	{ label: 'Producto', fieldName: 'producto', type: 'text' },
-	{ label: 'N° Cuenta / Tarjeta', fieldName: 'numeroCuenta', type: 'text' },
+	{ label: 'N° Cuenta', fieldName: 'numeroCuenta', type: 'text' },
 	{ label: 'Tipo', fieldName: 'lineaProducto', type: 'text' },
 	{ label: 'Estado', fieldName: 'estado', type: 'text' },
+	{ label: 'Moneda', fieldName: 'moneda', type: 'text' },
+	{
+		label: 'Balance',
+		fieldName: 'balance',
+		type: 'currency',
+		typeAttributes: { currencyCode: 'DOP' }
+	}
+];
+
+const COLUMNAS_CONSOLIDACION = [
+	{ label: 'Entidad', fieldName: 'entidad', type: 'text' },
+	{ label: 'Producto', fieldName: 'producto', type: 'text' },
+	{ label: 'N° Cuenta / Ref.', fieldName: 'numeroCuenta', type: 'text' },
+	{ label: 'Estado', fieldName: 'estado', type: 'text' },
+	{ label: 'Moneda', fieldName: 'moneda', type: 'text' },
 	{
 		label: 'Balance',
 		fieldName: 'balance',
@@ -40,11 +57,13 @@ const COLUMNAS = [
 export default class FscRefinanciamientoConsumoRecord extends LightningElement {
 	@api recordId;
 
-	columnas = COLUMNAS;
+	columnasRefinanciamiento = COLUMNAS_REFINANCIAMIENTO;
+	columnasConsolidacion = COLUMNAS_CONSOLIDACION;
 	contexto;
 	esConsolidacion = false;
 	esRefinanciamiento = false;
-	selectedIds = [];
+	selectedRefinanciamientoIds = [];
+	selectedConsolidacionIds = [];
 	loading = true;
 	saving = false;
 	errorMessage;
@@ -90,7 +109,8 @@ export default class FscRefinanciamientoConsumoRecord extends LightningElement {
 		this.contexto = data;
 		this.esConsolidacion = Boolean(data?.esConsolidacion);
 		this.esRefinanciamiento = Boolean(data?.esRefinanciamiento);
-		this.selectedIds = [...(data?.productosSeleccionadosIds || [])];
+		this.selectedRefinanciamientoIds = [...(data?.productosSeleccionadosIds || [])];
+		this.selectedConsolidacionIds = [...(data?.productosConsolidarIds || [])];
 	}
 
 	get mostrarComponente() {
@@ -117,21 +137,38 @@ export default class FscRefinanciamientoConsumoRecord extends LightningElement {
 		return Number(this.contexto?.montoSolicitado ?? 0);
 	}
 
-	get productos() {
-		return this.contexto?.productos || [];
+	get productosRefinanciamiento() {
+		return this.contexto?.productosRefinanciamiento || [];
 	}
 
-	get tieneProductos() {
-		return this.productos.length > 0;
+	get tieneProductosRefinanciamiento() {
+		return this.productosRefinanciamiento.length > 0;
 	}
 
-	get productosSoloLectura() {
-		const ids = new Set(this.selectedIds);
-		return this.productos.filter((item) => ids.has(item.id));
+	get productosConsolidacion() {
+		return this.contexto?.productosConsolidacion || [];
 	}
 
-	get tieneProductosSoloLectura() {
-		return this.productosSoloLectura.length > 0;
+	get tieneProductosConsolidacion() {
+		return this.productosConsolidacion.length > 0;
+	}
+
+	get productosRefinanciamientoSoloLectura() {
+		const ids = new Set(this.selectedRefinanciamientoIds);
+		return this.productosRefinanciamiento.filter((item) => ids.has(item.id));
+	}
+
+	get tieneProductosRefinanciamientoSoloLectura() {
+		return this.productosRefinanciamientoSoloLectura.length > 0;
+	}
+
+	get productosConsolidacionSoloLectura() {
+		const ids = new Set(this.selectedConsolidacionIds);
+		return this.productosConsolidacion.filter((item) => ids.has(item.id));
+	}
+
+	get tieneProductosConsolidacionSoloLectura() {
+		return this.productosConsolidacionSoloLectura.length > 0;
 	}
 
 	get montoRefinanciarPreview() {
@@ -141,35 +178,30 @@ export default class FscRefinanciamientoConsumoRecord extends LightningElement {
 		if (!this.puedeEditar && !this.contexto?.seleccionPersistida) {
 			return Number(this.contexto?.montoARefinanciar ?? 0);
 		}
-		const ids = new Set(this.selectedIds);
-		const centavos = this.productos.reduce((acum, fila) => {
+		const ids = new Set(this.selectedRefinanciamientoIds);
+		const centavos = this.productosRefinanciamiento.reduce((acum, fila) => {
 			return acum + (ids.has(fila.id) ? Math.round(Number(fila.balance ?? 0) * 100) : 0);
 		}, 0);
 		return centavos / 100;
 	}
 
-	// Replica exactamente la Regla 2A de FSC_MontosConsumoService.calcularMontoComite
+	get montoConsolidarPreview() {
+		if (!this.esConsolidacion) {
+			return 0;
+		}
+		if (!this.puedeEditar && !this.contexto?.seleccionConsolidacionPersistida) {
+			return Number(this.contexto?.montoAConsolidar ?? 0);
+		}
+		const ids = new Set(this.selectedConsolidacionIds);
+		const centavos = this.productosConsolidacion.reduce((acum, fila) => {
+			return acum + (ids.has(fila.id) ? Math.round(Number(fila.balance ?? 0) * 100) : 0);
+		}, 0);
+		return centavos / 100;
+	}
+
+	// Nueva definición universal: Monto Comité = siempre Monto Solicitado + Deuda Actual Total en BV.
 	get montoComitePreview() {
-		const base = this.montoSolicitado;
-		if (this.esRefinanciamiento) {
-			return this.montoRefinanciarPreview + base;
-		}
-		if (this.esConsolidacion) {
-			return this.deudaConsolidadaBV + base;
-		}
-		return base;
-	}
-
-	get mostrarAlertaSoloConsolidacion() {
-		return this.puedeEditar && this.esConsolidacion && !this.esRefinanciamiento && this.deudaConsolidadaBV > 0;
-	}
-
-	get mostrarAlertaLegacy() {
-		return this.esRefinanciamiento && !this.contexto?.seleccionPersistida && Number(this.contexto?.montoARefinanciar ?? 0) > 0;
-	}
-
-	get mostrarAlertaLegacySoloLectura() {
-		return !this.puedeEditar && !this.contexto?.seleccionPersistida && Number(this.contexto?.montoARefinanciar ?? 0) > 0;
+		return this.montoSolicitado + this.deudaConsolidadaBV;
 	}
 
 	get esConsolidacionTexto() {
@@ -193,28 +225,43 @@ export default class FscRefinanciamientoConsumoRecord extends LightningElement {
 		if (this.esRefinanciamiento && !this.contexto.seleccionPersistida) {
 			return true;
 		}
-		const actual = [...this.selectedIds].sort().join(',');
-		const guardado = [...(this.contexto.productosSeleccionadosIds || [])].sort().join(',');
-		return actual !== guardado;
+		if (this.esConsolidacion && !this.contexto.seleccionConsolidacionPersistida) {
+			return true;
+		}
+		const refActual = [...this.selectedRefinanciamientoIds].sort().join(',');
+		const refGuardado = [...(this.contexto.productosSeleccionadosIds || [])].sort().join(',');
+		if (refActual !== refGuardado) {
+			return true;
+		}
+		const consActual = [...this.selectedConsolidacionIds].sort().join(',');
+		const consGuardado = [...(this.contexto.productosConsolidarIds || [])].sort().join(',');
+		return consActual !== consGuardado;
 	}
 
 	get disableActions() {
 		return this.saving || !this.hayCambios;
 	}
 
-	handleConsolidacionChange(event) {
-		this.esConsolidacion = event.target.checked;
-	}
-
 	handleRefinanciamientoChange(event) {
 		this.esRefinanciamiento = event.target.checked;
 		if (!this.esRefinanciamiento) {
-			this.selectedIds = [];
+			this.selectedRefinanciamientoIds = [];
 		}
 	}
 
-	handleRowSelection(event) {
-		this.selectedIds = (event.detail.selectedRows || []).map((fila) => fila.id);
+	handleConsolidacionChange(event) {
+		this.esConsolidacion = event.target.checked;
+		if (!this.esConsolidacion) {
+			this.selectedConsolidacionIds = [];
+		}
+	}
+
+	handleRefinanciamientoSelection(event) {
+		this.selectedRefinanciamientoIds = (event.detail.selectedRows || []).map((fila) => fila.id);
+	}
+
+	handleConsolidacionSelection(event) {
+		this.selectedConsolidacionIds = (event.detail.selectedRows || []).map((fila) => fila.id);
 	}
 
 	handleRestablecer() {
@@ -231,14 +278,15 @@ export default class FscRefinanciamientoConsumoRecord extends LightningElement {
 				solicitudId: this.recordId,
 				esConsolidacion: this.esConsolidacion,
 				esRefinanciamiento: this.esRefinanciamiento,
-				productosIds: this.esRefinanciamiento ? this.selectedIds : []
+				productosRefinanciamientoIds: this.esRefinanciamiento ? this.selectedRefinanciamientoIds : [],
+				productosConsolidacionIds: this.esConsolidacion ? this.selectedConsolidacionIds : []
 			});
 			this.aplicarContexto(data);
 			await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
 			this.dispatchEvent(
 				new ShowToastEvent({
-					title: 'Refinanciamiento actualizado',
-					message: 'Se actualizaron las facilidades seleccionadas y los montos de la solicitud.',
+					title: 'Facilidades actualizadas',
+					message: 'Se guardaron las selecciones de refinanciamiento/consolidación y los montos de la solicitud.',
 					variant: 'success'
 				})
 			);
@@ -264,6 +312,6 @@ export default class FscRefinanciamientoConsumoRecord extends LightningElement {
 		if (Array.isArray(error?.body) && error.body.length > 0) {
 			return error.body.map((e) => e.message).join(', ');
 		}
-		return error?.message || 'Ocurrió un error al consultar o actualizar el refinanciamiento.';
+		return error?.message || 'Ocurrió un error al consultar o actualizar las facilidades.';
 	}
 }
