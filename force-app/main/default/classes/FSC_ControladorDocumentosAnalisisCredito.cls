@@ -222,7 +222,7 @@ public with sharing class FSC_ControladorDocumentosAnalisisCredito {
 			deudor,
 			empleo,
 			tipoRegistro,
-			!garantias.isEmpty(),
+			FSC_ConsultaDocumentosAnalisisCredito.tieneGarantiaHipotecaria(garantias),
 			montoSolicitado,
 			cuotaNueva,
 			facilidadesCredito
@@ -276,7 +276,7 @@ public with sharing class FSC_ControladorDocumentosAnalisisCredito {
 		LoanApplicant deudor,
 		LoanApplicantEmployment empleo,
 		String tipoRegistro,
-		Boolean tieneGarantia,
+		Boolean tieneGarantiaHipotecaria,
 		Decimal montoSolicitado,
 		Decimal cuotaNueva,
 		List<FSC_Facilidades_De_Credito__c> facilidadesCredito
@@ -284,7 +284,7 @@ public with sharing class FSC_ControladorDocumentosAnalisisCredito {
 		datos.numeroSolicitud = texto(solicitud.Name);
 		datos.tipoPrestamo = resolverTipoPrestamo(tipoRegistro);
 		datos.esVehiculo = tipoRegistro == TIPO_VEHICULO;
-		datos.esHipotecario = tipoRegistro == TIPO_HIPOTECARIO;
+		datos.esHipotecario = tipoRegistro == TIPO_HIPOTECARIO || (tipoRegistro == TIPO_CONSUMO && tieneGarantiaHipotecaria);
 		datos.solicitante = primerTexto(new List<String>{ nombreParticipante(deudor), cuenta?.Name });
 		datos.cedula = primerTexto(new List<String>{ deudor?.FSC_NumIdentificacion__c, cuenta?.ACC_NumIdentificacion__c });
 		datos.destino = primerTexto(new List<String>{ solicitud.FSC_Destino_del_Prestamo__c, solicitud.FSC_DescripcionPropositoFacilidad__c });
