@@ -40,7 +40,48 @@ private class FSC_ColaGeneracionDocumentosAnalisisTest {
 				'Informe de Crédito de Consumo - ' + solicitud.Name
 			},
 			titulos,
-			'Un crédito de consumo con garantía no vehicular debe usar el título Informe de Crédito de Consumo.'
+			'Un crédito de consumo con garantía no vehicular ni hipotecaria debe usar el título Informe de Crédito de Consumo.'
+		);
+	}
+
+	@IsTest
+	static void shouldUseHipotecarioTitleAndTemplate_WhenConsumoHasMortgageGuarantee() {
+		Account cuenta = FSC_FabricaDatosDocumentosAnalisisTest.obtenerCuentaBase();
+		FSC_CreditPolicyGuard.bypassInTests = true;
+		ResidentialLoanApplication solicitud = refrescarNombre(FSC_FabricaDatosDocumentosAnalisisTest.crearSolicitud(
+			cuenta.Id,
+			TIPO_CONSUMO,
+			ESTADO_EN_PROCESO,
+			SUBESTADO_ANALISIS,
+			500000,
+			true
+		));
+		insert new FSC_Garantia__c(
+			Name = 'Solar o Terreno I1',
+			FSC_Residential_Loan_Application__c = solicitud.Id,
+			FSC_Clase_de_Garantia__c = 'SOLARES O TERRENOS I1',
+			FSC_Tipo_de_Garantia__c = 'SOLARES O TERRENOS-RD$- I1'
+		);
+		FSC_CreditPolicyGuard.bypassInTests = false;
+
+		Test.startTest();
+		Map<String, Object> datos = FSC_ControladorDocumentosAnalisisCredito.construirDatos(
+			solicitud.Id,
+			FSC_ColaGeneracionDocumentosAnalisis.DOCUMENTO_INFORME
+		);
+		System.enqueueJob(new FSC_ColaGeneracionDocumentosAnalisis(new List<Id>{ solicitud.Id }));
+		Test.stopTest();
+
+		Assert.areEqual(true, (Boolean) datos.get('esHipotecario'), 'Un crédito de consumo con garantía hipotecaria debe activar esHipotecario.');
+		Assert.areEqual(true, (Boolean) datos.get('mostrarGarantia'), 'Un crédito de consumo con garantía hipotecaria debe mostrar la sección de garantía.');
+		Assert.areEqual(false, (Boolean) datos.get('esVehiculo'), 'Un crédito de consumo con garantía hipotecaria no debe marcar esVehiculo.');
+		Assert.areEqual(
+			new Set<String>{
+				'Capacidad de Pago - ' + solicitud.Name,
+				'Informe de Crédito Hipotecario - ' + solicitud.Name
+			},
+			obtenerTitulos(solicitud.Id),
+			'Un crédito de consumo con garantía hipotecaria debe generar el archivo con título Informe de Crédito Hipotecario.'
 		);
 	}
 
