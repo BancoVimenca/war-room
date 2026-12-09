@@ -1215,6 +1215,11 @@
     </externalCredentialPrincipalAccesses>
     <fieldPermissions>
         <editable>false</editable>
+        <field>ResidentialLoanApplication.FSC_ProductosRefinanciarIds__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>Account.ACC_Actividad_Economica__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -6705,6 +6710,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>ResidentialLoanApplication.FSC_CuotaAprobada__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>ResidentialLoanApplication.FSC_CuotaPrestamoBuroDOP__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -7301,11 +7311,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>ResidentialLoanApplication.FSC_MontoAprobadoMoneda__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>ResidentialLoanApplication.FSC_CuotaAprobada__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
