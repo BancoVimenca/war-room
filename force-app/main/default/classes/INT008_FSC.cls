@@ -466,6 +466,7 @@ public with sharing class INT008_FSC {
              FinServ__RelatedAccount__r.FirstName,
              FinServ__RelatedAccount__r.MiddleName,
              FinServ__RelatedAccount__r.LastName,
+             FinServ__RelatedAccount__r.Suffix,
              FinServ__RelatedAccount__r.ACC_TipoIdentificacion__c,
              FinServ__RelatedAccount__r.ACC_NumIdentificacion__c,
              FinServ__RelatedAccount__r.ACC_RNC__c,
@@ -478,6 +479,7 @@ public with sharing class INT008_FSC {
              AAR_Lead_Participante__r.FirstName,
              AAR_Lead_Participante__r.MiddleName,
              AAR_Lead_Participante__r.LastName,
+             AAR_Lead_Participante__r.Suffix,
              AAR_Lead_Participante__r.Company,
              AAR_Lead_Participante__r.LEA_TipoIdentificacion__c,
              AAR_Lead_Participante__r.LEA_NumIdentificacion__c,
@@ -520,9 +522,11 @@ public with sharing class INT008_FSC {
             nombres = aar.FinServ__RelatedAccount__r.Name != null ? aar.FinServ__RelatedAccount__r.Name : '';
           } else {
             docNum = String.isNotBlank(aar.FinServ__RelatedAccount__r.ACC_NumIdentificacion__c) ? aar.FinServ__RelatedAccount__r.ACC_NumIdentificacion__c : aar.FinServ__RelatedAccount__r.ACC_RNC__c;
-            nombres = aar.FinServ__RelatedAccount__r.FirstName != null ? aar.FinServ__RelatedAccount__r.FirstName : '';
-            primerApellido = aar.FinServ__RelatedAccount__r.LastName != null ? aar.FinServ__RelatedAccount__r.LastName : '';
-            segundoApellido = aar.FinServ__RelatedAccount__r.MiddleName != null ? aar.FinServ__RelatedAccount__r.MiddleName : '';
+            String fName = aar.FinServ__RelatedAccount__r.FirstName != null ? aar.FinServ__RelatedAccount__r.FirstName.trim() : '';
+            String mName = aar.FinServ__RelatedAccount__r.MiddleName != null ? aar.FinServ__RelatedAccount__r.MiddleName.trim() : '';
+            nombres = (fName + (String.isNotBlank(fName) && String.isNotBlank(mName) ? ' ' : '') + mName).trim();
+            primerApellido = aar.FinServ__RelatedAccount__r.LastName != null ? aar.FinServ__RelatedAccount__r.LastName.trim() : '';
+            segundoApellido = aar.FinServ__RelatedAccount__r.Suffix != null ? aar.FinServ__RelatedAccount__r.Suffix.trim() : '';
           }
           if (aar.FinServ__RelatedAccount__r.ACC_Aplica_FATCA__c == true) {
             aplicaFatca = 'Y';
@@ -533,8 +537,12 @@ public with sharing class INT008_FSC {
         // Priorizar datos del Lead participante cuando la cuenta relacionada es técnica (NoCustomer / TEMP-DOC-*)
         if (aar.AAR_Lead_Participante__r != null) {
           Boolean isLeadPJ = (aar.AAR_Lead_Participante__r.RecordType != null && aar.AAR_Lead_Participante__r.RecordType.DeveloperName == 'Candidato_Persona_Juridica');
-          if (String.isBlank(docType) && String.isNotBlank(aar.AAR_Lead_Participante__r.LEA_TipoIdentificacion__c)) {
-            docType = aar.AAR_Lead_Participante__r.LEA_TipoIdentificacion__c;
+          if (String.isBlank(docType)) {
+            if (String.isNotBlank(aar.AAR_Lead_Participante__r.LEA_TipoIdentificacion__c)) {
+              docType = aar.AAR_Lead_Participante__r.LEA_TipoIdentificacion__c;
+            } else if (isLeadPJ) {
+              docType = 'RNC';
+            }
           }
           if (String.isBlank(docNum)) {
             if (isLeadPJ) {
@@ -545,17 +553,19 @@ public with sharing class INT008_FSC {
           }
           if (isLeadPJ) {
             if (String.isBlank(nombres)) {
-              nombres = String.isNotBlank(aar.AAR_Lead_Participante__r.Company) ? aar.AAR_Lead_Participante__r.Company : aar.AAR_Lead_Participante__r.Name;
+              nombres = String.isNotBlank(aar.AAR_Lead_Participante__r.Name) ? aar.AAR_Lead_Participante__r.Name : aar.AAR_Lead_Participante__r.Company;
             }
           } else {
-            if (String.isBlank(nombres) && String.isNotBlank(aar.AAR_Lead_Participante__r.FirstName)) {
-              nombres = aar.AAR_Lead_Participante__r.FirstName;
+            if (String.isBlank(nombres)) {
+              String lf = aar.AAR_Lead_Participante__r.FirstName != null ? aar.AAR_Lead_Participante__r.FirstName.trim() : '';
+              String lm = aar.AAR_Lead_Participante__r.MiddleName != null ? aar.AAR_Lead_Participante__r.MiddleName.trim() : '';
+              nombres = (lf + (String.isNotBlank(lf) && String.isNotBlank(lm) ? ' ' : '') + lm).trim();
             }
             if (String.isBlank(primerApellido) && String.isNotBlank(aar.AAR_Lead_Participante__r.LastName)) {
-              primerApellido = aar.AAR_Lead_Participante__r.LastName;
+              primerApellido = aar.AAR_Lead_Participante__r.LastName.trim();
             }
-            if (String.isBlank(segundoApellido) && String.isNotBlank(aar.AAR_Lead_Participante__r.MiddleName)) {
-              segundoApellido = aar.AAR_Lead_Participante__r.MiddleName;
+            if (String.isBlank(segundoApellido) && String.isNotBlank(aar.AAR_Lead_Participante__r.Suffix)) {
+              segundoApellido = aar.AAR_Lead_Participante__r.Suffix.trim();
             }
           }
           if (String.isBlank(resultadoVal) && String.isNotBlank(aar.AAR_Lead_Participante__r.LEA_Resultado_Validacion__c)) {

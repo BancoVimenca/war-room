@@ -167,12 +167,14 @@ private class LeadCandidatePolicyTest {
         Id pjLeadRt = Lead.SObjectType.getDescribe().getRecordTypeInfosByDeveloperName().get('Candidato_Persona_Juridica').getRecordTypeId();
         Id noCustRt = Account.SObjectType.getDescribe().getRecordTypeInfosByDeveloperName().get('NoCustomer').getRecordTypeId();
         Id pjAccRt = Account.SObjectType.getDescribe().getRecordTypeInfosByDeveloperName().get('Personas_Juridicas').getRecordTypeId();
+        Id indBusRt = Account.SObjectType.getDescribe().getRecordTypeInfosByDeveloperName().get('IndustriesBusiness').getRecordTypeId();
         Id paAccRt = Account.SObjectType.getDescribe().getRecordTypeInfosByDeveloperName().get('PersonAccount').getRecordTypeId();
 
         Account noCust = new Account(RecordTypeId = noCustRt, Name = 'TEMP-DOC-00Q000000000777');
         Account pjAcc = new Account(RecordTypeId = pjAccRt, Name = 'Empresa Guard Test SRL', ACC_RNC__c = '131777888', ACC_CIF__c = '777888');
+        Account indBusAcc = new Account(RecordTypeId = indBusRt, Name = 'Industries Business Test', ACC_CIF__c = '777890');
         Account paAcc = new Account(RecordTypeId = paAccRt, FirstName = 'Ana', LastName = 'Guard', ACC_CIF__c = '777889');
-        insert new List<Account>{ noCust, pjAcc, paAcc };
+        insert new List<Account>{ noCust, pjAcc, indBusAcc, paAcc };
 
         Id lid = (Id) '00Q000000000777';
         Lead prev = (Lead) JSON.deserialize('{"Id":"' + lid + '","IsConverted":false}', Lead.class);
@@ -195,7 +197,13 @@ private class LeadCandidatePolicyTest {
         LeadCandidatePolicy.validateConversionTargetAccount(new List<Lead>{ pjToPa }, new Map<Id, Lead>{ lid => prev });
         System.assertEquals(true, pjToPa.hasErrors(), 'Debe bloquear Lead PJ -> PersonAccount');
 
-        // 4. Bloquear sin ConvertedAccountId
+        // 4. Bloquear PJ -> IndustriesBusiness
+        Lead pjToIndBus = (Lead) JSON.deserialize('{"Id":"' + lid + '","IsConverted":true,"ConvertedAccountId":"' + indBusAcc.Id + '"}', Lead.class);
+        pjToIndBus.RecordTypeId = pjLeadRt;
+        LeadCandidatePolicy.validateConversionTargetAccount(new List<Lead>{ pjToIndBus }, new Map<Id, Lead>{ lid => prev });
+        System.assertEquals(true, pjToIndBus.hasErrors(), 'Debe bloquear Lead PJ -> IndustriesBusiness');
+
+        // 5. Bloquear sin ConvertedAccountId
         Lead noAcc = (Lead) JSON.deserialize('{"Id":"' + lid + '","IsConverted":true}', Lead.class);
         noAcc.RecordTypeId = pfLeadRt;
         LeadCandidatePolicy.validateConversionTargetAccount(new List<Lead>{ noAcc }, new Map<Id, Lead>{ lid => prev });
