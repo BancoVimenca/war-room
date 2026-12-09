@@ -1080,7 +1080,7 @@ private class LeadTriggerHandlerTest {
 
     @IsTest
     static void participanteConvertidoNoDebeBloquear() {
-        List<Participante__c> relaciones = [
+        List<Participante__c> relacionesCandidatas = [
             SELECT Id,
                    PAR_Candidato__c,
                    PAR_Participante_Candidato__c,
@@ -1090,8 +1090,33 @@ private class LeadTriggerHandlerTest {
             AND PAR_Participante_Candidato__c != null
             AND PAR_Participante_Candidato__r.Status =
                 'Convertido'
-            LIMIT 1
+            LIMIT 50
         ];
+
+        Set<Id> candidatosConPendientes = new Set<Id>();
+        if (!relacionesCandidatas.isEmpty()) {
+            Set<Id> candIds = new Set<Id>();
+            for (Participante__c p : relacionesCandidatas) {
+                candIds.add(p.PAR_Candidato__c);
+            }
+            for (Participante__c pPend : [
+                SELECT PAR_Candidato__c
+                FROM Participante__c
+                WHERE PAR_Candidato__c IN :candIds
+                AND PAR_Participante_Candidato__c != null
+                AND PAR_Participante_Candidato__r.Status != 'Convertido'
+            ]) {
+                candidatosConPendientes.add(pPend.PAR_Candidato__c);
+            }
+        }
+
+        List<Participante__c> relaciones = new List<Participante__c>();
+        for (Participante__c p : relacionesCandidatas) {
+            if (!candidatosConPendientes.contains(p.PAR_Candidato__c)) {
+                relaciones.add(p);
+                break;
+            }
+        }
 
         if (!relaciones.isEmpty()) {
             Participante__c relacion =
