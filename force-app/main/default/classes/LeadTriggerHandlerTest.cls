@@ -1979,18 +1979,99 @@ private class LeadTriggerHandlerTest {
                 AND Status = 'Pending'
             ];
             System.assertEquals(1, pis.size(), 'El prospecto PF con alerta en listas internas debe levantar exactamente 1 proceso pendiente en PLA');
-            System.assertEquals('PA_Flujo_Aprobacion_LEAD', pis[0].ProcessDefinition.DeveloperName, 'Debe iniciar el proceso de 1 paso PA_Flujo_Aprobacion_LEAD');
+            System.assertEquals('PA_Flujo_Aprobacion_PLA_LEAD', pis[0].ProcessDefinition.DeveloperName, 'Debe iniciar el proceso nativo de 1 paso PA_Flujo_Aprobacion_PLA_LEAD');
             System.assertEquals(expectedOwnerId, pis[0].SubmittedById, 'La remisión a PLA debe quedar estrictamente a nombre del oficial propietario del prospecto');
 
             List<Group> plaQueues = [SELECT Id FROM Group WHERE Type = 'Queue' AND DeveloperName = 'FSC_PLA' LIMIT 1];
             if (!plaQueues.isEmpty()) {
                 List<ProcessInstanceWorkitem> wis = [
-                    SELECT Id, ActorId
+                    SELECT Id, ActorId, OriginalActorId
                     FROM ProcessInstanceWorkitem
                     WHERE ProcessInstanceId = :pis[0].Id
                 ];
                 System.assertEquals(1, wis.size(), 'Debe existir 1 workitem activo para PLA');
+                System.assertEquals(plaQueues[0].Id, wis[0].OriginalActorId, 'El workitem debe nacer nativamente en la cola FSC_PLA');
                 System.assertEquals(plaQueues[0].Id, wis[0].ActorId, 'El workitem debe quedar asignado a la cola FSC_PLA');
+            }
+        } finally {
+            LeadAutoQualificationQueue.bypassQueue = false;
+        }
+    }
+
+    @IsTest
+    static void testPersonaFisicaAlertaListasEnviaPLANativoComoUsuarioPerfilVimenca() {
+        Id rtPF = getRecordTypePF();
+        if (rtPF == null) return;
+
+        Set<Id> leadWritePsIds = new Set<Id>();
+        for (ObjectPermissions op : [
+            SELECT ParentId
+            FROM ObjectPermissions
+            WHERE SobjectType = 'Lead'
+            AND PermissionsCreate = true
+            AND PermissionsEdit = true
+        ]) {
+            leadWritePsIds.add(op.ParentId);
+        }
+        if (leadWritePsIds.isEmpty()) return;
+
+        List<User> comercialUsers = [
+            SELECT Id
+            FROM User
+            WHERE IsActive = true
+            AND Profile.Name = 'Perfil Vimenca'
+            AND Id IN (
+                SELECT AssigneeId
+                FROM PermissionSetAssignment
+                WHERE PermissionSetId IN :leadWritePsIds
+            )
+            LIMIT 1
+        ];
+        if (comercialUsers.isEmpty()) return;
+
+        LeadAutoQualificationQueue.bypassQueue = true;
+        try {
+            System.runAs(comercialUsers[0]) {
+                Lead l = new Lead(
+                    FirstName = 'Comercial',
+                    LastName = 'Alerta PLA Nativo Test',
+                    Company = 'Comercial Alerta PLA Nativo Test',
+                    Status = 'VALIDADO',
+                    LEA_SubEstado__c = 'ACEPTADO',
+                    RecordTypeId = rtPF,
+                    LEA_TipoIdentificacion__c = 'Cédula',
+                    LEA_NumIdentificacion__c = '40200000015',
+                    LEA_Coincidencia_Listas_Internas__c = true,
+                    LEA_Listas__c = 'INTERNAL'
+                );
+                insert l;
+                LeadTriggerHandler.alreadyRan = false;
+
+                Test.startTest();
+                l.LEA_SubEstado__c = 'EN REVISIÓN';
+                update l;
+                Test.stopTest();
+
+                List<ProcessInstance> pis = [
+                    SELECT Id, Status, SubmittedById, ProcessDefinition.DeveloperName
+                    FROM ProcessInstance
+                    WHERE TargetObjectId = :l.Id
+                    AND Status = 'Pending'
+                ];
+                System.assertEquals(1, pis.size(), 'Usuario Perfil Vimenca debe levantar 1 proceso pendiente en PLA');
+                System.assertEquals('PA_Flujo_Aprobacion_PLA_LEAD', pis[0].ProcessDefinition.DeveloperName, 'Debe iniciar PA_Flujo_Aprobacion_PLA_LEAD');
+
+                List<Group> plaQueues = [SELECT Id FROM Group WHERE Type = 'Queue' AND DeveloperName = 'FSC_PLA' LIMIT 1];
+                if (!plaQueues.isEmpty()) {
+                    List<ProcessInstanceWorkitem> wis = [
+                        SELECT Id, ActorId, OriginalActorId
+                        FROM ProcessInstanceWorkitem
+                        WHERE ProcessInstanceId = :pis[0].Id
+                    ];
+                    System.assertEquals(1, wis.size(), 'Debe existir 1 workitem activo para PLA');
+                    System.assertEquals(plaQueues[0].Id, wis[0].OriginalActorId, 'Debe nacer en FSC_PLA sin requerir permisos de Admin');
+                    System.assertEquals(plaQueues[0].Id, wis[0].ActorId, 'Debe permanecer asignado en FSC_PLA');
+                }
             }
         } finally {
             LeadAutoQualificationQueue.bypassQueue = false;

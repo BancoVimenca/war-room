@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>LeadAutoQualificationQueue</members>
+        <members>LeadTriggerHandler</members>
+        <members>LeadTriggerHandlerTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>Lead.PA_Flujo_Aprobacion_PLA_LEAD</members>
+        <name>ApprovalProcess</name>
+    </types>
+    <version>65.0</version>
+</Package>
