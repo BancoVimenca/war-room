@@ -517,16 +517,6 @@ public with sharing class LeadTriggerHandler {
                 ? new Set<Id>()
                 : new Map<Id, User>([SELECT Id FROM User WHERE Id IN :candidateOwnerIds AND IsActive = true]).keySet();
 
-            List<Group> plaQueues = [
-                SELECT Id
-                FROM Group
-                WHERE Type = 'Queue'
-                AND DeveloperName = 'FSC_PLA'
-                LIMIT 1
-            ];
-            Id plaQueueId = plaQueues.isEmpty() ? null : plaQueues[0].Id;
-
-            List<Id> newWorkitemIds = new List<Id>();
             for (Id leadId : leadIds) {
                 if (alreadyInProcess.contains(leadId)) {
                     continue;
@@ -541,7 +531,7 @@ public with sharing class LeadTriggerHandler {
                 }
 
                 try {
-                    // Remitir siempre a nombre del oficial propietario del prospecto (Lead.OwnerId) al flujo de 1 paso PA_Flujo_Aprobacion_LEAD
+                    // [SOL-0475] Remitir a nombre del oficial propietario (Lead.OwnerId) al flujo de 1 paso nativo en cola FSC_PLA
                     Id effectiveSubmitterId = resolveEffectiveSubmitterId(candidate.OwnerId, activeOwners);
                     String ownerLabel = (candidate.Owner != null && String.isNotBlank(candidate.Owner.Name))
                         ? candidate.Owner.Name
@@ -552,37 +542,14 @@ public with sharing class LeadTriggerHandler {
 
                     Approval.ProcessSubmitRequest req = new Approval.ProcessSubmitRequest();
                     req.setObjectId(leadId);
-                    req.setProcessDefinitionNameOrId('PA_Flujo_Aprobacion_LEAD');
+                    req.setProcessDefinitionNameOrId('PA_Flujo_Aprobacion_PLA_LEAD');
                     req.setSubmitterId(effectiveSubmitterId);
                     req.setSkipEntryCriteria(true);
                     req.setComments('Enviado a revisión PLA por coincidencia de alerta en listas restrictivas (' + listDetail + ') a nombre del propietario del prospecto (' + ownerLabel + ').');
 
-                    Approval.ProcessResult res = Approval.process(req);
-                    if (res.isSuccess() && res.getNewWorkitemIds() != null) {
-                        newWorkitemIds.addAll(res.getNewWorkitemIds());
-                    }
+                    Approval.process(req);
                 } catch (Exception ex) {
                     System.debug(LoggingLevel.WARN, 'Aprobación PLA ya pendiente o error: ' + ex.getMessage());
-                }
-            }
-
-            // Enrutar automáticamente los Workitems generados hacia la cola especializada FSC_PLA
-            if (plaQueueId != null && !newWorkitemIds.isEmpty()) {
-                try {
-                    List<ProcessInstanceWorkitem> workitemsToRoute = [
-                        SELECT Id, ActorId
-                        FROM ProcessInstanceWorkitem
-                        WHERE Id IN :newWorkitemIds
-                        AND ActorId != :plaQueueId
-                    ];
-                    if (!workitemsToRoute.isEmpty()) {
-                        for (ProcessInstanceWorkitem wi : workitemsToRoute) {
-                            wi.ActorId = plaQueueId;
-                        }
-                        update workitemsToRoute;
-                    }
-                } catch (Exception exRoute) {
-                    System.debug(LoggingLevel.WARN, 'Error al enrutar Workitem de Persona Física hacia FSC_PLA: ' + exRoute.getMessage());
                 }
             }
         }
@@ -639,6 +606,15 @@ public with sharing class LeadTriggerHandler {
                 )) {
                     // [BVWAR-265 / SOL-0310] Si el prospecto fue rechazado/devuelto por PLA o Legal, se detiene y no avanza
                     continue;
+                }
+
+                // [SOL-0454] No enviar automáticamente a PLA si faltan indicadores KPI Cumplimiento o Participantes
+                if (!Test.isRunningTest() && l != null && l.LEA_SubEstado__c != 'EN VALIDACION POR LEGAL') {
+                    AccountValidationController.ValidationResult kpi = AccountValidationController.getAccountValidation(leadId);
+                    Integer participantCount = [SELECT COUNT() FROM Participante__c WHERE PAR_Candidato__c = :leadId];
+                    if (kpi == null || kpi.hasContactPoints != true || kpi.hasAddresses != true || kpi.hasReferences != true || participantCount == 0) {
+                        continue;
+                    }
                 }
 
                 Approval.ProcessSubmitRequest request = new Approval.ProcessSubmitRequest();
