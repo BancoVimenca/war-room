@@ -452,7 +452,10 @@
 				</tr>
 				<tr>
 					<td class="etiqueta">Monto aprobado:</td>
-					<td class="valor">{!IF(AND(datos.esRechazada, ISBLANK(datos.montoAprobado)), 'Rechazado', datos.montoAprobado)}</td>
+					<td class="valor">
+						<apex:outputText value="Rechazado" rendered="{!datos.esRechazada}" />
+						<apex:outputText value="{!datos.montoAprobado}" rendered="{!NOT(datos.esRechazada)}" />
+					</td>
 				</tr>
 			</table>
 		</body>
