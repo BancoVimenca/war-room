@@ -1,0 +1,172 @@
+<template>
+	<template lwc:if={mostrarComponente}>
+		<div class="slds-m-bottom_medium">
+			<lightning-card title="Refinanciamiento y Consolidación BV" icon-name="standard:financial_deal">
+				<div slot="actions">
+					<span class={badgeClass}>{badgeLabel}</span>
+				</div>
+
+				<div class="slds-p-horizontal_medium slds-p-bottom_medium slds-is-relative">
+					<template lwc:if={loading}>
+						<div class="spinner-box">
+							<lightning-spinner alternative-text="Cargando facilidades" size="small"></lightning-spinner>
+						</div>
+					</template>
+
+					<template lwc:else>
+						<template lwc:if={saving}>
+							<lightning-spinner alternative-text="Guardando cambios" size="small"></lightning-spinner>
+						</template>
+
+						<template lwc:if={errorMessage}>
+							<div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_small" role="alert">
+								<span>{errorMessage}</span>
+							</div>
+						</template>
+
+						<div class="kpi-grid slds-m-bottom_medium">
+							<div class="kpi-card">
+								<span class="kpi-label">Deuda Actual BV</span>
+								<span class="kpi-value">
+									<lightning-formatted-number value={deudaConsolidadaBV} format-style="currency" currency-code="DOP"></lightning-formatted-number>
+								</span>
+							</div>
+							<div class="kpi-card">
+								<span class="kpi-label">Monto Solicitado</span>
+								<span class="kpi-value">
+									<lightning-formatted-number value={montoSolicitado} format-style="currency" currency-code="DOP"></lightning-formatted-number>
+								</span>
+							</div>
+							<div class="kpi-card kpi-card_accent">
+								<span class="kpi-label">Monto a Refinanciar</span>
+								<span class="kpi-value">
+									<lightning-formatted-number value={montoRefinanciarPreview} format-style="currency" currency-code="DOP"></lightning-formatted-number>
+								</span>
+							</div>
+							<div class="kpi-card kpi-card_primary">
+								<span class="kpi-label">Monto Comité</span>
+								<span class="kpi-value">
+									<lightning-formatted-number value={montoComitePreview} format-style="currency" currency-code="DOP"></lightning-formatted-number>
+								</span>
+							</div>
+						</div>
+
+						<template lwc:if={puedeEditar}>
+							<div class="slds-grid slds-wrap slds-gutters slds-m-bottom_small">
+								<div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+									<lightning-input
+										type="toggle"
+										label="¿Es Consolidación de Deudas?"
+										checked={esConsolidacion}
+										message-toggle-active="Sí"
+										message-toggle-inactive="No"
+										onchange={handleConsolidacionChange}
+										disabled={saving}
+									></lightning-input>
+								</div>
+								<div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+									<lightning-input
+										type="toggle"
+										label="¿Es Refinanciamiento?"
+										checked={esRefinanciamiento}
+										message-toggle-active="Sí"
+										message-toggle-inactive="No"
+										onchange={handleRefinanciamientoChange}
+										disabled={saving}
+									></lightning-input>
+								</div>
+							</div>
+
+							<template lwc:if={mostrarAlertaSoloConsolidacion}>
+								<div class="info-banner slds-m-bottom_small">
+									Al marcar solo <strong>Consolidación</strong> sin <strong>Refinanciamiento</strong>, el Monto Comité suma toda la Deuda Actual BV. Active <strong>¿Es Refinanciamiento?</strong> para elegir exactamente qué facilidades de Banco Vimenca incluir o excluir.
+								</div>
+							</template>
+
+							<template lwc:if={mostrarAlertaLegacy}>
+								<div class="info-banner slds-m-bottom_small">
+									Esta solicitud no tiene registrada la selección individual de facilidades. Marque los productos que correspondan y presione <strong>Guardar cambios</strong> para actualizar el monto.
+								</div>
+							</template>
+
+							<template lwc:if={esRefinanciamiento}>
+								<template lwc:if={tieneProductos}>
+									<p class="slds-text-body_small slds-text-color_weak slds-m-bottom_x-small">
+										Seleccione las facilidades de Banco Vimenca que desea refinanciar:
+									</p>
+									<lightning-datatable
+										key-field="id"
+										data={productos}
+										columns={columnas}
+										selected-rows={selectedIds}
+										onrowselection={handleRowSelection}
+									></lightning-datatable>
+								</template>
+								<template lwc:else>
+									<p class="slds-text-body_small slds-text-color_weak">
+										El deudor no posee préstamos de consumo ni tarjetas de crédito vigentes en Banco Vimenca.
+									</p>
+								</template>
+							</template>
+
+							<div class="slds-m-top_medium slds-text-align_right">
+								<lightning-button
+									label="Restablecer"
+									onclick={handleRestablecer}
+									disabled={disableActions}
+									class="slds-m-right_x-small"
+								></lightning-button>
+								<lightning-button
+									variant="brand"
+									label="Guardar cambios"
+									onclick={handleGuardar}
+									disabled={disableActions}
+								></lightning-button>
+							</div>
+						</template>
+
+						<template lwc:else>
+							<div class="readonly-banner slds-m-bottom_small">
+								<span>{contexto.motivoSoloLectura}</span>
+							</div>
+
+							<div class="slds-grid slds-wrap slds-gutters slds-m-bottom_small">
+								<div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+									<span class="slds-text-title_caps slds-text-color_weak">¿Es Consolidación de Deudas?: </span>
+									<strong>{esConsolidacionTexto}</strong>
+								</div>
+								<div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+									<span class="slds-text-title_caps slds-text-color_weak">¿Es Refinanciamiento?: </span>
+									<strong>{esRefinanciamientoTexto}</strong>
+								</div>
+							</div>
+
+							<template lwc:if={tieneProductosSoloLectura}>
+								<p class="slds-text-body_small slds-text-color_weak slds-m-bottom_x-small">
+									Facilidades de Banco Vimenca seleccionadas para refinanciamiento:
+								</p>
+								<lightning-datatable
+									key-field="id"
+									data={productosSoloLectura}
+									columns={columnas}
+									hide-checkbox-column
+								></lightning-datatable>
+							</template>
+							<template lwc:elseif={mostrarAlertaLegacySoloLectura}>
+								<p class="slds-text-body_small slds-text-color_weak">
+									Registro histórico sin detalle individual de productos guardado (Monto a refinanciar registrado:
+									<lightning-formatted-number value={montoRefinanciarPreview} format-style="currency" currency-code="DOP"></lightning-formatted-number>).
+								</p>
+							</template>
+							<template lwc:else>
+								<p class="slds-text-body_small slds-text-color_weak">
+									No se seleccionaron facilidades de Banco Vimenca para refinanciar.
+								</p>
+							</template>
+						</template>
+					</template>
+				</div>
+			</lightning-card>
+		</div>
+	</template>
+</template>

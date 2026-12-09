@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FSC_ProductosRefinanciarIds__c</fullName>
+    <description>Lista JSON de IDs de FinServ__FinancialAccount__c seleccionados para refinanciamiento en Consumo.</description>
+    <externalId>false</externalId>
+    <label>Productos BV a Refinanciar (IDs)</label>
+    <length>2000</length>
+    <trackHistory>false</trackHistory>
+    <type>LongTextArea</type>
+    <visibleLines>3</visibleLines>
+</CustomField>

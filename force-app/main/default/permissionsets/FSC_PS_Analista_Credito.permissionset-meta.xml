@@ -1,6 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
     <classAccesses>
+        <apexClass>FSC_MontosConsumoService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>FSC_APIBuroCredito</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -1209,6 +1213,11 @@
         <enabled>true</enabled>
         <externalCredentialPrincipal>esignanywhere_credential-PrincipalAPI</externalCredentialPrincipal>
     </externalCredentialPrincipalAccesses>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ResidentialLoanApplication.FSC_ProductosRefinanciarIds__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
         <field>Account.ACC_Actividad_Economica__c</field>
@@ -6836,6 +6845,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>ResidentialLoanApplication.FSC_CuotaAprobada__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>ResidentialLoanApplication.FSC_CuotaPrestamoBuroDOP__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -7427,11 +7441,6 @@
     <fieldPermissions>
         <editable>false</editable>
         <field>ResidentialLoanApplication.FSC_MontoAprobadoMoneda__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>ResidentialLoanApplication.FSC_CuotaAprobada__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>

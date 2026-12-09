@@ -212,6 +212,12 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>fsc_refinanciamientoConsumoRecord</componentName>
+                <identifier>c_fsc_refinanciamientoConsumoRecord</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentName>fsc_recordMoneyDetails</componentName>
                 <identifier>fsc_recordMoneyDetails</identifier>
             </componentInstance>
