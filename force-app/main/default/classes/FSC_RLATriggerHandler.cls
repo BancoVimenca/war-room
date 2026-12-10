@@ -72,6 +72,7 @@ public with sharing class FSC_RLATriggerHandler {
 
 	public static void beforeInsert(List<ResidentialLoanApplication> newRLA) {
 		assignDefaultCurrency(newRLA);
+		syncFirstPaymentDatesWithInterestRevision(newRLA);
 		recalculateInstallmentAmount(newRLA, null);
 		recalculateApprovedInstallmentAmount(newRLA, null);
 		FSC_CreditPolicyGuard.validateApplications(newRLA, null);
@@ -95,11 +96,29 @@ public with sharing class FSC_RLATriggerHandler {
 		}
 	}
 
+	// Mantiene Fecha primer pago interés y Fecha primer pago capital sincronizadas con FSC_FechaRevisionInteres__c.
+	@TestVisible
+	private static void syncFirstPaymentDatesWithInterestRevision(List<ResidentialLoanApplication> solicitudes) {
+		if (solicitudes == null || solicitudes.isEmpty()) {
+			return;
+		}
+		Date todayDate = Date.today();
+		for (ResidentialLoanApplication rla : solicitudes) {
+			if (rla == null || rla.FSC_PeriodoTasa__c == null) {
+				continue;
+			}
+			Date targetDate = todayDate.addMonths(Integer.valueOf(rla.FSC_PeriodoTasa__c));
+			rla.FSC_FechaPrimerPagoInteres__c = targetDate;
+			rla.FSC_FechaPrimerPagoCapital__c = targetDate;
+		}
+	}
+
 	public static void beforeUpdate(List<ResidentialLoanApplication> newRLA, Map<Id, ResidentialLoanApplication> oldRLA) {
 		recalculateInstallmentAmount(newRLA, oldRLA);
 		recalculateCommitteeAmount(newRLA, oldRLA);
 		FSC_InstanciasCreditoService.completarAprobacion(newRLA, oldRLA);
 		FSC_CreditoAprobadoLockService.validarCamposCriticosSolicitud(newRLA, oldRLA);
+		syncFirstPaymentDatesWithInterestRevision(newRLA);
 		recalculateApprovedInstallmentAmount(newRLA, oldRLA);
 		for (ResidentialLoanApplication rla : newRLA) {
 			if (pendingCreationNames.containsKey(rla.Id)) {
