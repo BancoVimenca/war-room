@@ -177,6 +177,32 @@ private class FSC_CreditWorkspaceControllerTest {
 				FSC_Monto__c = 90000
 			),
 			new ResidentialLoanApplication(
+				Name = 'Crédito Analisis Comite',
+				AccountId = acc.Id,
+				Status = 'En proceso',
+				FSC_Subestado__c = 'Análisis de crédito',
+				FSC_DebeRevisarComite__c = true,
+				FSC_UsuarioComite__c = UserInfo.getUserId(),
+				FSC_Monto__c = 85000
+			),
+			new ResidentialLoanApplication(
+				Name = 'Crédito Analisis Supervisor',
+				AccountId = acc.Id,
+				Status = 'En proceso',
+				FSC_Subestado__c = 'Análisis de crédito',
+				FSC_DebeRevisarSupervisor__c = true,
+				FSC_UsuarioSupervisor__c = UserInfo.getUserId(),
+				FSC_Monto__c = 88000
+			),
+			new ResidentialLoanApplication(
+				Name = 'Crédito Aprobacion Cliente',
+				AccountId = acc.Id,
+				Status = 'En proceso',
+				FSC_Subestado__c = 'Análisis de crédito',
+				FSC_SubetapaAnalisis__c = 'Aprobación de Cliente',
+				FSC_Monto__c = 82000
+			),
+			new ResidentialLoanApplication(
 				Name = 'Crédito Fallback Supervisor',
 				AccountId = acc.Id,
 				Status = 'En proceso',
@@ -472,5 +498,52 @@ private class FSC_CreditWorkspaceControllerTest {
 		Assert.isNotNull(comiteWithWorkitem);
 		Assert.isNotNull(aprobacionesWithoutExc);
 		Assert.isNotNull(metricsWithWi);
+	}
+
+	@IsTest
+	static void shouldIncludeOperacionesAndCapturaInMisCasosAndNotify() {
+		Account acc = new Account(Name = 'Cliente Operaciones SOL0480');
+		insert acc;
+
+		ResidentialLoanApplication rlaCaptura = new ResidentialLoanApplication(
+			Name = 'Crédito Captura SOL0480',
+			AccountId = acc.Id,
+			Status = 'En proceso',
+			FSC_Subestado__c = 'Creación de crédito',
+			FSC_UsuarioCaptura__c = UserInfo.getUserId(),
+			FSC_Monto__c = 50000
+		);
+		ResidentialLoanApplication rlaDesembolso = new ResidentialLoanApplication(
+			Name = 'Crédito Desembolso SOL0480',
+			AccountId = acc.Id,
+			Status = 'En proceso',
+			FSC_Subestado__c = 'Desembolso',
+			FSC_UsuarioOperaciones__c = UserInfo.getUserId(),
+			FSC_Monto__c = 75000
+		);
+
+		Test.startTest();
+		insert new List<ResidentialLoanApplication>{ rlaCaptura, rlaDesembolso };
+		Test.stopTest();
+
+		List<FSC_CreditWorkspaceController.CreditApplicationRow> misCasos =
+			FSC_CreditWorkspaceController.getCreditApplications('mis_casos', '', null);
+		Map<Id, FSC_CreditWorkspaceController.CreditApplicationRow> byId =
+			new Map<Id, FSC_CreditWorkspaceController.CreditApplicationRow>();
+		for (FSC_CreditWorkspaceController.CreditApplicationRow row : misCasos) {
+			byId.put(row.recordId, row);
+		}
+
+		Assert.isTrue(byId.containsKey(rlaCaptura.Id), 'Creación de crédito debe aparecer en mis_casos para FSC_UsuarioCaptura__c');
+		Assert.isTrue(byId.containsKey(rlaDesembolso.Id), 'Desembolso debe aparecer en mis_casos para FSC_UsuarioOperaciones__c');
+		Assert.areEqual(UserInfo.getName(), byId.get(rlaCaptura.Id).turnoActual);
+		Assert.areEqual(UserInfo.getName(), byId.get(rlaDesembolso.Id).turnoActual);
+		Assert.isTrue(byId.get(rlaDesembolso.Id).esAccionablePorUsuario);
+
+		FSC_CreditWorkspaceController.WorkspaceMetrics metrics =
+			FSC_CreditWorkspaceController.getWorkspaceMetrics(null);
+		Assert.isTrue(metrics.misPendientesDirectos >= 2, 'Métricas deben contabilizar Captura y Operaciones');
+
+		Assert.isTrue(!FSC_CapturaOperacionesService.notificacionesEnviadas.isEmpty(), 'Debe registrar envío de notificación al asignar Operaciones/Captura');
 	}
 }

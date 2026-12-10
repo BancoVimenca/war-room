@@ -27,6 +27,7 @@ public with sharing class FSC_RLATriggerHandler {
 		if (newRLA == null || newRLA.isEmpty()) {
 			return;
 		}
+		FSC_CapturaOperacionesService.notificarAsignaciones(newRLA, null);
 		List<ResidentialLoanApplication> recordsToUpdate = new List<ResidentialLoanApplication>();
 		Set<Id> residentialLoanApplicationIds = new Set<Id>();
 		Integer nameLength = ResidentialLoanApplication.Name.getDescribe().getLength();
@@ -184,6 +185,7 @@ public with sharing class FSC_RLATriggerHandler {
 	public static void afterUpdate(List<ResidentialLoanApplication> newRLA, Map<Id, ResidentialLoanApplication> oldRLA) {
 		FSC_LoanDraftPersistenceService.reconcileSubmittedDraftChildren(newRLA, oldRLA);
 		FSC_CapturaOperacionesService.compartirSolicitudes(newRLA, oldRLA);
+		FSC_CapturaOperacionesService.notificarAsignaciones(newRLA, oldRLA);
 		FSC_FormalizacionGarantiasService.compartir(newRLA, oldRLA);
 		FSC_FormalizacionNotificaciones.programar(newRLA, oldRLA);
 		FSC_ServicioDocumentosAnalisisCredito.programarSegunCambioAnalisis(newRLA, oldRLA);
