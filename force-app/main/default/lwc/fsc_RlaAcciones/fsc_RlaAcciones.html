@@ -663,6 +663,16 @@
 							</div>
 						</template>
 
+						<template if:true={showEditarPagareEnFirmas}>
+							<div class="btnRow center">
+								<lightning-button
+									label="Editar pagaré"
+									onclick={handleEditarPagare}
+									disabled={loading}>
+								</lightning-button>
+							</div>
+						</template>
+
 						<template if:true={showConsultarEstadoFirma}>
 							<div class="btnRow center">
 								<lightning-button
@@ -772,6 +782,14 @@
 									variant="brand"
 									label="Documentación cargada, enviar a revisión"
 									onclick={handleDocCargadaEnviarRevision}>
+								</lightning-button>
+							</div>
+							<div class="btnRow center">
+								<lightning-button
+									variant="neutral"
+									label="Regenerar plantilla de crédito"
+									onclick={handleRegenerarPlantillaCredito}
+									disabled={loading}>
 								</lightning-button>
 							</div>
 						</template>
