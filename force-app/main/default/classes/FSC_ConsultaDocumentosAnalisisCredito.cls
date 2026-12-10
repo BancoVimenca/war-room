@@ -468,6 +468,14 @@ public inherited sharing class FSC_ConsultaDocumentosAnalisisCredito {
 		return new DecisionProcesoSelector().seleccionar(solicitudId);
 	}
 
+	/** Devuelve la fecha en que el Analista de Crédito aprobó/decidió su paso en el proceso. */
+	public static Date seleccionarFechaEvaluacionAnalista(Id solicitudId) {
+		if (solicitudId == null) {
+			return null;
+		}
+		return new DecisionProcesoSelector().seleccionarFechaAnalista(solicitudId);
+	}
+
 	private without sharing class DecisionProcesoSelector {
 		public ProcessInstance seleccionar(Id solicitudId) {
 			List<ProcessInstance> procesos = [
@@ -481,6 +489,23 @@ public inherited sharing class FSC_ConsultaDocumentosAnalisisCredito {
 				LIMIT 1
 			];
 			return procesos.isEmpty() ? null : procesos[0];
+		}
+
+		public Date seleccionarFechaAnalista(Id solicitudId) {
+			List<ProcessInstanceNode> nodos = [
+				SELECT CompletedDate
+				FROM ProcessInstanceNode
+				WHERE ProcessInstance.TargetObjectId = :solicitudId
+				AND ProcessInstance.ProcessDefinition.DeveloperName IN :PROCESOS_DECISION_CREDITO
+				AND ProcessInstance.Status != 'Removed'
+				AND ProcessNodeName LIKE 'Analista%'
+				AND NodeStatus IN ('Approved', 'Rejected')
+				AND CompletedDate != NULL
+				WITH SYSTEM_MODE
+				ORDER BY CompletedDate DESC, Id DESC
+				LIMIT 1
+			];
+			return nodos.isEmpty() ? null : nodos[0].CompletedDate.date();
 		}
 	}
 
