@@ -707,20 +707,8 @@ public without sharing class FSC_RlaAccionesController {
 			);
 			return;
 		}
-		List<ProcessInstanceWorkitem> itemsToProcess = new List<ProcessInstanceWorkitem>();
-		Id currentUserId = UserInfo.getUserId();
-		for (ProcessInstanceWorkitem wi : workItems) {
-			if (wi.ActorId == currentUserId) {
-				itemsToProcess.add(wi);
-				break;
-			}
-		}
-		if (itemsToProcess.isEmpty() && !workItems.isEmpty()) {
-			itemsToProcess.add(workItems[0]);
-		}
-
 		List<Approval.ProcessWorkitemRequest> requests = new List<Approval.ProcessWorkitemRequest>();
-		for (ProcessInstanceWorkitem wi : itemsToProcess) {
+		for (ProcessInstanceWorkitem wi : workItems) {
 			Approval.ProcessWorkitemRequest req = new Approval.ProcessWorkitemRequest();
 			req.setWorkitemId(wi.Id);
 			req.setAction('Approve');
@@ -734,9 +722,13 @@ public without sharing class FSC_RlaAccionesController {
 
 			requests.add(req);
 		}
+		Boolean instanciaAprobada = false;
 		for (Approval.ProcessResult result : Approval.process(requests)) {
 			if (!result.isSuccess()) {
 				throw new AuraHandledException('No se pudo aprobar el proceso de aprobación actual.' + getApprovalErrorDetail(result));
+			}
+			if (result.getInstanceStatus() == 'Approved') {
+				instanciaAprobada = true;
 			}
 		}
 
@@ -758,7 +750,7 @@ public without sharing class FSC_RlaAccionesController {
 			LIMIT 1
 		];
 
-		if (esAprobacionSimpleComite && !workItems.isEmpty()) {
+		if (esAprobacionSimpleComite && !workItems.isEmpty() && instanciaAprobada) {
 			rla.FSC_SolicitudAprobadaPorComite__c = true;
 			rla.FSC_FechaYHoraAprobacionComite__c = System.now();
 			// Una aprobacion simple conserva las condiciones solicitadas.
@@ -852,20 +844,8 @@ public without sharing class FSC_RlaAccionesController {
 		List<ProcessInstanceWorkitem> workItems = getActiveWorkItems(residentialLoanApplicationId);
 		validateCurrentUserCanActOnWorkItems(workItems);
 
-		List<ProcessInstanceWorkitem> itemsToProcess = new List<ProcessInstanceWorkitem>();
-		Id currentUserId = UserInfo.getUserId();
-		for (ProcessInstanceWorkitem wi : workItems) {
-			if (wi.ActorId == currentUserId) {
-				itemsToProcess.add(wi);
-				break;
-			}
-		}
-		if (itemsToProcess.isEmpty() && !workItems.isEmpty()) {
-			itemsToProcess.add(workItems[0]);
-		}
-
 		List<Approval.ProcessWorkitemRequest> requests = new List<Approval.ProcessWorkitemRequest>();
-		for (ProcessInstanceWorkitem wi : itemsToProcess) {
+		for (ProcessInstanceWorkitem wi : workItems) {
 			Approval.ProcessWorkitemRequest req = new Approval.ProcessWorkitemRequest();
 			req.setWorkitemId(wi.Id);
 			req.setAction('Reject');
@@ -2083,6 +2063,16 @@ public without sharing class FSC_RlaAccionesController {
 	}
 
 	@AuraEnabled
+	public static Map<String, Object> validarPagareLegal(Id residentialLoanApplicationId) {
+		return FSC_DocumentoLegalService.validarPagare(residentialLoanApplicationId);
+	}
+
+	@AuraEnabled
+	public static Map<String, Object> validarContratoLegal(Id residentialLoanApplicationId) {
+		return FSC_DocumentoLegalService.validarContrato(residentialLoanApplicationId);
+	}
+
+	@AuraEnabled
 	public static void reintentarDocumentosLegales(Id residentialLoanApplicationId) {
 		FSC_DocumentoLegalService.reintentar(residentialLoanApplicationId);
 	}
@@ -3289,5 +3279,52 @@ public without sharing class FSC_RlaAccionesController {
 		}
 
 		return false;
+	}
+
+	@AuraEnabled
+	public static Map<String, Object> regenerarPlantillaCredito(Id rlaId) {
+		if (rlaId == null) {
+			throw new AuraHandledException('Id de solicitud inválido.');
+		}
+
+		ResidentialLoanApplication rla = [
+			SELECT Id, Name
+			FROM ResidentialLoanApplication
+			WHERE Id = :rlaId
+			LIMIT 1
+		];
+
+		PageReference pdfPage = Page.FSC_ConsumoSolicitudPDF;
+		pdfPage.getParameters().put('id', String.valueOf(rlaId));
+		Blob pdfBlob = Test.isRunningTest() ? Blob.valueOf('PDF_TEST') : pdfPage.getContentAsPDF();
+
+		List<ContentDocumentLink> existingLinks = [
+			SELECT ContentDocumentId, ContentDocument.Title
+			FROM ContentDocumentLink
+			WHERE LinkedEntityId = :rlaId
+			AND (ContentDocument.Title LIKE 'Crédito Consumo%' OR ContentDocument.Title LIKE 'Credito Consumo%')
+			ORDER BY ContentDocument.LastModifiedDate DESC
+			LIMIT 1
+		];
+
+		ContentVersion cv = new ContentVersion();
+		if (!existingLinks.isEmpty()) {
+			cv.ContentDocumentId = existingLinks[0].ContentDocumentId;
+			cv.Title = existingLinks[0].ContentDocument.Title;
+			cv.ReasonForChange = 'Regeneración manual desde Recepción de documentos';
+		} else {
+			String docTitle = String.isNotBlank(rla.Name) ? rla.Name : 'Crédito Consumo';
+			cv.Title = docTitle;
+			cv.FirstPublishLocationId = rlaId;
+		}
+		cv.PathOnClient = 'Credito_Consumo_' + String.valueOf(rlaId) + '.pdf';
+		cv.VersionData = pdfBlob;
+		insert cv;
+
+		return new Map<String, Object>{
+			'ok' => true,
+			'contentVersionId' => cv.Id,
+			'message' => 'Plantilla de crédito regenerada correctamente.'
+		};
 	}
 }
