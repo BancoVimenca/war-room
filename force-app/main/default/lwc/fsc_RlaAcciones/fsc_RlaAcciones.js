@@ -32,6 +32,7 @@ import enviarRevisionSupervisor from '@salesforce/apex/FSC_RlaAccionesController
 import enviarDocumentosFirmar from '@salesforce/apex/FSC_FirmarDocumentoUtility.enviarDocumentosFirmar';
 
 import getApprovalContext from '@salesforce/apex/FSC_RlaAccionesController.getApprovalContext';
+import regenerarPlantillaCredito from '@salesforce/apex/FSC_RlaAccionesController.regenerarPlantillaCredito';
 import getAssignableUsers from '@salesforce/apex/FSC_RlaAccionesController.getAssignableUsersForApproval';
 import getPagaresContext from '@salesforce/apex/FSC_RlaAccionesController.getPagaresContext';
 import getDocumentacionContratosContext from '@salesforce/apex/FSC_RlaAccionesController.getDocumentacionContratosContext';
@@ -1755,6 +1756,10 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		return this.showRevisionDocumentosButtons && !!this.revisionDocumentos.pagareId;
 	}
 
+	get showEditarPagareEnFirmas() {
+		return this.allowOficialOrAdmins && this.substatus === 'Gestionar firmas' && !!this.revisionDocumentos.pagareId;
+	}
+
 	get disableValidarDocumentos() {
 		return this.loading || this.cargandoRevisionDocumentos || this.revisionDocumentos.listo !== true;
 	}
@@ -1775,7 +1780,8 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 	async loadRevisionDocumentos() {
 		clearTimeout(this.revisionTimer);
-		if (!this.componentConnected || !this.showRevisionDocumentosButtons) return;
+		const debeCargar = this.showRevisionDocumentosButtons || (this.allowOficialOrAdmins && this.substatus === 'Gestionar firmas');
+		if (!this.componentConnected || !debeCargar) return;
 		const recordId = this.recordId;
 		const request = ++this.revisionRequest;
 		this.cargandoRevisionDocumentos = true;
@@ -4482,6 +4488,27 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		await Promise.all(promises);
 		await this.cargarPlanillaPendienteFirma();
 		await this.loadRevisionDocumentos();
+	}
+
+	async handleRegenerarPlantillaCredito() {
+		if (!this.recordId || this.loading) {
+			return;
+		}
+		this.loading = true;
+		try {
+			const res = await regenerarPlantillaCredito({ rlaId: this.recordId });
+			this.showToast(
+				'Plantilla regenerada',
+				res?.message || 'Plantilla de crédito regenerada correctamente.',
+				'success'
+			);
+			await this.refresh();
+		} catch (e) {
+			const msg = e?.body?.message || e?.message || 'Error al regenerar la plantilla de crédito.';
+			this.showToast('Error', msg, 'error');
+		} finally {
+			this.loading = false;
+		}
 	}
 
 	showToast(title, message, variant) {
