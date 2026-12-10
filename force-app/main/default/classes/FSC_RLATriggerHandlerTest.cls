@@ -488,4 +488,42 @@ private class FSC_RLATriggerHandlerTest {
 		}
 	}
 
+	@IsTest
+	static void syncFirstPaymentDatesMatchesInterestRevisionPeriod() {
+		Id rtId = Schema.SObjectType.ResidentialLoanApplication.getRecordTypeInfosByDeveloperName()
+			.get('FSC_Solicitud_Credito_Consumo')
+			.getRecordTypeId();
+		ResidentialLoanApplication rla = new ResidentialLoanApplication(
+			RecordTypeId = rtId,
+			FSC_PeriodoTasa__c = 12,
+			FSC_FechaPrimerPagoInteres__c = Date.today().addDays(5),
+			FSC_FechaPrimerPagoCapital__c = Date.today().addDays(10)
+		);
+		FSC_RLATriggerHandler.beforeInsert(new List<ResidentialLoanApplication>{ rla });
+
+		Date expectedDate = Date.today().addMonths(12);
+		Assert.areEqual(expectedDate, rla.FSC_FechaPrimerPagoInteres__c, 'Fecha primer pago interés debe igualar fecha revisión interés.');
+		Assert.areEqual(expectedDate, rla.FSC_FechaPrimerPagoCapital__c, 'Fecha primer pago capital debe igualar fecha revisión interés.');
+
+		Id fakeId = Schema.SObjectType.ResidentialLoanApplication.getKeyPrefix() + '000000000001AAA';
+		ResidentialLoanApplication oldRla = new ResidentialLoanApplication(
+			Id = fakeId,
+			RecordTypeId = rtId,
+			FSC_PeriodoTasa__c = 12
+		);
+		ResidentialLoanApplication newRla = oldRla.clone(true, true, false, false);
+		newRla.FSC_PeriodoTasa__c = 6;
+		newRla.FSC_FechaPrimerPagoInteres__c = Date.today().addDays(1);
+		newRla.FSC_FechaPrimerPagoCapital__c = Date.today().addDays(2);
+
+		FSC_RLATriggerHandler.beforeUpdate(
+			new List<ResidentialLoanApplication>{ newRla },
+			new Map<Id, ResidentialLoanApplication>{ fakeId => oldRla }
+		);
+
+		Date expectedUpdated = Date.today().addMonths(6);
+		Assert.areEqual(expectedUpdated, newRla.FSC_FechaPrimerPagoInteres__c, 'Debe resincronizar fecha primer pago interés en update.');
+		Assert.areEqual(expectedUpdated, newRla.FSC_FechaPrimerPagoCapital__c, 'Debe resincronizar fecha primer pago capital en update.');
+	}
+
 }
