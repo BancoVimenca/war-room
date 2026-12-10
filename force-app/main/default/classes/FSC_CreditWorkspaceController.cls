@@ -158,7 +158,8 @@ public with sharing class FSC_CreditWorkspaceController {
 			SELECT Id, Status, FSC_Subestado__c, FSC_SubetapaAnalisis__c, FSC_Monto__c, FSC_SolicitaExcepcionParaRechazoDeBuro__c,
 			       FSC_DebeRevisarComite__c, FSC_DebeRevisarSupervisor__c, OwnerId, CreatedById,
 			       FSC_UsuarioAnalista__c, FSC_UsuarioSupervisor__c, FSC_UsuarioComite__c,
-			       FSC_UsuarioFormalizacion__c, FSC_UsuarioPagaresYContratos__c, FSC_UsuarioGestionPlanilla__c
+			       FSC_UsuarioFormalizacion__c, FSC_UsuarioPagaresYContratos__c, FSC_UsuarioGestionPlanilla__c,
+			       FSC_UsuarioOperaciones__c, FSC_UsuarioCaptura__c
 			FROM ResidentialLoanApplication
 			WHERE Status = 'En proceso' OR Id IN :userActionableRlaIds
 			WITH USER_MODE
@@ -206,6 +207,10 @@ public with sharing class FSC_CreditWorkspaceController {
 				} else if (targetActorIds.contains(rla.FSC_UsuarioFormalizacion__c) && (sub == 'Gestionar firmas' || sub == 'Formalización')) {
 					isDirectActionable = true;
 				} else if (targetActorIds.contains(rla.FSC_UsuarioGestionPlanilla__c) && (sub == 'Recepción Docs Desembolso' || sub == 'Pendiente planilla de desembolso')) {
+					isDirectActionable = true;
+				} else if (targetActorIds.contains(rla.FSC_UsuarioCaptura__c) && sub == 'Creación de crédito') {
+					isDirectActionable = true;
+				} else if (targetActorIds.contains(rla.FSC_UsuarioOperaciones__c) && sub == 'Desembolso') {
 					isDirectActionable = true;
 				}
 			}
@@ -379,7 +384,9 @@ public with sharing class FSC_CreditWorkspaceController {
 		               'FSC_UsuarioComite__c, FSC_UsuarioComite__r.Name, ' +
 		               'FSC_UsuarioPagaresYContratos__c, FSC_UsuarioPagaresYContratos__r.Name, ' +
 		               'FSC_UsuarioFormalizacion__c, FSC_UsuarioFormalizacion__r.Name, ' +
-		               'FSC_UsuarioGestionPlanilla__c, FSC_UsuarioGestionPlanilla__r.Name ' +
+		               'FSC_UsuarioGestionPlanilla__c, FSC_UsuarioGestionPlanilla__r.Name, ' +
+		               'FSC_UsuarioOperaciones__c, FSC_UsuarioOperaciones__r.Name, ' +
+		               'FSC_UsuarioCaptura__c, FSC_UsuarioCaptura__r.Name ' +
 		               'FROM ResidentialLoanApplication WHERE Status != null ';
 
 		Set<Id> targetExceptionRlaIds = new Set<Id>(excepcionesBySolicitud.keySet());
@@ -417,7 +424,9 @@ public with sharing class FSC_CreditWorkspaceController {
 					'OR (FSC_UsuarioComite__c IN :targetActorIds AND FSC_Subestado__c = \'Análisis de crédito\' AND FSC_DebeRevisarComite__c = true) ' +
 					'OR (FSC_UsuarioPagaresYContratos__c IN :targetActorIds AND FSC_Subestado__c IN (\'Generación de pagarés y plantillas\', \'Generación de contrato\')) ' +
 					'OR (FSC_UsuarioFormalizacion__c IN :targetActorIds AND FSC_Subestado__c IN (\'Gestionar firmas\', \'Formalización\')) ' +
-					'OR (FSC_UsuarioGestionPlanilla__c IN :targetActorIds AND FSC_Subestado__c IN (\'Recepción Docs Desembolso\', \'Pendiente planilla de desembolso\'))' +
+					'OR (FSC_UsuarioGestionPlanilla__c IN :targetActorIds AND FSC_Subestado__c IN (\'Recepción Docs Desembolso\', \'Pendiente planilla de desembolso\')) ' +
+					'OR (FSC_UsuarioCaptura__c IN :targetActorIds AND FSC_Subestado__c = \'Creación de crédito\') ' +
+					'OR (FSC_UsuarioOperaciones__c IN :targetActorIds AND FSC_Subestado__c = \'Desembolso\')' +
 				'))) ';
 			}
 		}
@@ -688,6 +697,24 @@ public with sharing class FSC_CreditWorkspaceController {
 				esAccionable = (effectiveRole == 'ADMIN_ALL' || targetActorIds.contains(rla.FSC_UsuarioGestionPlanilla__c));
 			} else {
 				turno = 'Operaciones / Custodia';
+				esAccionable = (effectiveRole == 'ADMIN_ALL' || effectiveRole == 'FORMALIZACION');
+			}
+		}
+		else if (sub == 'Creación de crédito') {
+			if (rla.FSC_UsuarioCaptura__c != null && rla.FSC_UsuarioCaptura__r != null) {
+				turno = rla.FSC_UsuarioCaptura__r.Name;
+				esAccionable = (effectiveRole == 'ADMIN_ALL' || targetActorIds.contains(rla.FSC_UsuarioCaptura__c));
+			} else {
+				turno = 'Captura / Creación de crédito';
+				esAccionable = (effectiveRole == 'ADMIN_ALL' || effectiveRole == 'FORMALIZACION');
+			}
+		}
+		else if (sub == 'Desembolso') {
+			if (rla.FSC_UsuarioOperaciones__c != null && rla.FSC_UsuarioOperaciones__r != null) {
+				turno = rla.FSC_UsuarioOperaciones__r.Name;
+				esAccionable = (effectiveRole == 'ADMIN_ALL' || targetActorIds.contains(rla.FSC_UsuarioOperaciones__c));
+			} else {
+				turno = 'Ejecución de Operaciones';
 				esAccionable = (effectiveRole == 'ADMIN_ALL' || effectiveRole == 'FORMALIZACION');
 			}
 		}
