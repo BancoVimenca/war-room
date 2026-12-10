@@ -271,6 +271,24 @@ private class FSC_CreditWorkspaceControllerTest {
 	}
 
 	@IsTest
+	@isTest
+	static void testGetCreditApplicationsSubetapasYGeneral() {
+		Test.startTest();
+		List<FSC_CreditWorkspaceController.CreditApplicationRow> r1 = FSC_CreditWorkspaceController.getCreditApplications('analisis_validacion', '', 'ANALISTA');
+		List<FSC_CreditWorkspaceController.CreditApplicationRow> r2 = FSC_CreditWorkspaceController.getCreditApplications('analisis_evaluacion', '', 'ANALISTA');
+		List<FSC_CreditWorkspaceController.CreditApplicationRow> r3 = FSC_CreditWorkspaceController.getCreditApplications('analisis_supervisor', '', 'ANALISTA');
+		List<FSC_CreditWorkspaceController.CreditApplicationRow> r4 = FSC_CreditWorkspaceController.getCreditApplications('analisis_comite', '', 'ANALISTA');
+		List<FSC_CreditWorkspaceController.CreditApplicationRow> r5 = FSC_CreditWorkspaceController.getCreditApplications('banca_seguros', '', 'ADMIN_ALL');
+		List<FSC_CreditWorkspaceController.CreditApplicationRow> r6 = FSC_CreditWorkspaceController.getCreditApplications('todas', '', 'ADMIN_ALL');
+		Test.stopTest();
+		System.assertNotEquals(null, r1);
+		System.assertNotEquals(null, r2);
+		System.assertNotEquals(null, r3);
+		System.assertNotEquals(null, r4);
+		System.assertNotEquals(null, r5);
+		System.assertNotEquals(null, r6);
+	}
+
 	static void testGetCreditApplicationsAllTabs() {
 		Test.startTest();
 		List<FSC_CreditWorkspaceController.CreditApplicationRow> allRows =
@@ -281,12 +299,6 @@ private class FSC_CreditWorkspaceControllerTest {
 
 		List<FSC_CreditWorkspaceController.CreditApplicationRow> analisisRows =
 			FSC_CreditWorkspaceController.getCreditApplications('analisis', 'Workspace', 'ANALISTA');
-		FSC_CreditWorkspaceController.getCreditApplications('analisis_validacion', '', 'ANALISTA');
-		FSC_CreditWorkspaceController.getCreditApplications('analisis_evaluacion', '', 'ANALISTA');
-		FSC_CreditWorkspaceController.getCreditApplications('analisis_supervisor', '', 'ANALISTA');
-		FSC_CreditWorkspaceController.getCreditApplications('analisis_comite', '', 'ANALISTA');
-		FSC_CreditWorkspaceController.getCreditApplications('banca_seguros', '', 'ADMIN_ALL');
-		FSC_CreditWorkspaceController.getCreditApplications('todas', '', 'ADMIN_ALL');
 
 		List<FSC_CreditWorkspaceController.CreditApplicationRow> comiteRows =
 			FSC_CreditWorkspaceController.getCreditApplications('comite', '', 'COMITE');
