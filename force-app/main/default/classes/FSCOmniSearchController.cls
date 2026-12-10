@@ -1,7 +1,7 @@
 /**
  * @description       : Controlador para búsqueda unificada guiada en Utility Bar
  *                      Filtra Cuentas estrictamente a Persona Física y Jurídica para usuarios no administradores,
- *                      excluye Oportunidades y permite búsqueda en Leads, Casos, Tareas, Documentos y Notas.
+ *                      excluye Oportunidades y permite búsqueda en Leads, Casos, Solicitudes de Crédito, Tareas, Documentos y Notas.
  * @author            : Keystone Advisors
  * @group             : FSC Vimenca
 **/
@@ -30,6 +30,7 @@ public with sharing class FSCOmniSearchController {
         @AuraEnabled public List<SearchResultItem> accounts = new List<SearchResultItem>();
         @AuraEnabled public List<SearchResultItem> leads = new List<SearchResultItem>();
         @AuraEnabled public List<SearchResultItem> cases = new List<SearchResultItem>();
+        @AuraEnabled public List<SearchResultItem> loanApplications = new List<SearchResultItem>();
         @AuraEnabled public List<SearchResultItem> tasks = new List<SearchResultItem>();
         @AuraEnabled public List<SearchResultItem> files = new List<SearchResultItem>();
         @AuraEnabled public List<SearchResultItem> notes = new List<SearchResultItem>();
@@ -43,15 +44,12 @@ public with sharing class FSCOmniSearchController {
             return results;
         }
 
-        String sanitizedTerm = searchTerm.trim().replace('\'', '\\\'');
-        Boolean isAdmin = isUserAdmin();
-
-        // 1. Cuentas (Filtradas para no-admin)
-        String accountQuery = 'SELECT Id, Name, FinServ__IndividualId__c, ACC_TipoIdentificacion__c, RecordType.Name, RecordType.DeveloperName FROM Account';
-        if (!isAdmin) {
-            accountQuery += ' WHERE RecordType.DeveloperName IN :ALLOWED_ACCOUNT_RTYPES';
+        String sanitizedTerm = sanitizeSoslTerm(searchTerm);
+        if (String.isBlank(sanitizedTerm)) {
+            return results;
         }
-        accountQuery += ' LIMIT 20';
+        Boolean isAdmin = isUserAdmin();
+        Boolean canReadRla = Schema.sObjectType.ResidentialLoanApplication.isAccessible();
 
         String soslQuery = 'FIND \'' + sanitizedTerm + '*\' IN ALL FIELDS RETURNING ' +
             'Account(Id, Name, FinServ__IndividualId__c, ACC_NumIdentificacion__c, ACC_RNC__c, ACC_TipoIdentificacion__c, RecordType.Name, RecordType.DeveloperName ' +
@@ -59,7 +57,8 @@ public with sharing class FSCOmniSearchController {
             'Lead(Id, Name, Company, LEA_NumIdentificacion__c, LEA_RNC__c, LEA_TipoIdentificacion__c, Status, RecordType.Name LIMIT 20), ' +
             'Case(Id, CaseNumber, Subject, Status, Account.Name, Contact.Name, RecordType.Name LIMIT 20), ' +
             'Task(Id, Subject, Status, ActivityDate, Who.Name, What.Name LIMIT 20), ' +
-            'ContentVersion(Id, Title, FileExtension, ContentDocumentId WHERE IsLatest = true LIMIT 20)';
+            'ContentVersion(Id, Title, FileExtension, ContentDocumentId WHERE IsLatest = true LIMIT 20)' +
+            (canReadRla ? ', ResidentialLoanApplication(Id, Name, FSC_NumeroSolicitud__c, Status, FSC_Subestado__c, Account.Name, RecordType.Name LIMIT 20)' : '');
 
         List<List<SObject>> searchList = Search.query(soslQuery);
 
@@ -154,6 +153,24 @@ public with sharing class FSCOmniSearchController {
             }
         }
 
+        // Procesar Solicitudes de Crédito (ResidentialLoanApplication)
+        if (canReadRla && searchList.size() > 5 && searchList[5] != null) {
+            for (SObject sobj : searchList[5]) {
+                ResidentialLoanApplication rla = (ResidentialLoanApplication) sobj;
+                SearchResultItem item = new SearchResultItem();
+                item.id = rla.Id;
+                item.name = (String.isNotBlank(rla.FSC_NumeroSolicitud__c) ? rla.FSC_NumeroSolicitud__c + ' - ' : '') + rla.Name;
+                item.sObjectType = 'ResidentialLoanApplication';
+                item.sObjectLabel = rla.RecordType != null ? rla.RecordType.Name : 'Solicitud de crédito';
+                item.iconName = 'standard:contract';
+
+                item.subtitle = rla.Account != null ? 'Cliente: ' + rla.Account.Name : 'Sin cliente asociado';
+                String estado = String.isNotBlank(rla.FSC_Subestado__c) ? rla.FSC_Subestado__c : rla.Status;
+                item.extraInfo = String.isNotBlank(estado) ? 'Estado: ' + estado : '';
+                results.loanApplications.add(item);
+            }
+        }
+
         // 2. Búsqueda de Notas (ContentNote)
         try {
             String noteTerm = '%' + sanitizedTerm + '%';
@@ -173,9 +190,17 @@ public with sharing class FSCOmniSearchController {
         }
 
         results.totalCount = results.accounts.size() + results.leads.size() + results.cases.size() +
-                             results.tasks.size() + results.files.size() + results.notes.size();
+                             results.loanApplications.size() + results.tasks.size() + results.files.size() + results.notes.size();
 
         return results;
+    }
+
+    @TestVisible
+    private static String sanitizeSoslTerm(String rawTerm) {
+        if (String.isBlank(rawTerm)) {
+            return '';
+        }
+        return String.escapeSingleQuotes(rawTerm.trim().replace('\\', ''));
     }
 
     @TestVisible

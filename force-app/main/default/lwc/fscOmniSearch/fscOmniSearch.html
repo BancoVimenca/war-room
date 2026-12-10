@@ -1,0 +1,101 @@
+<template>
+  <div class="search-panel slds-p-around_small">
+    
+    <!-- Cabecera y Barra de Búsqueda -->
+    <div class="slds-form-element slds-m-bottom_small">
+      <div class="slds-form-element__control slds-input-has-icon slds-input-has-icon_left-right">
+        <lightning-icon icon-name="utility:search" size="x-small" class="slds-icon slds-input__icon slds-input__icon_left"></lightning-icon>
+        <input
+          type="search"
+          class="slds-input custom-search-input"
+          placeholder="Buscar por Cédula, RNC, Nombre, Solicitud, Caso, Tarea o Archivo..."
+          value={searchTerm}
+          oninput={handleSearchInput}
+          onkeydown={handleKeyDown}
+        />
+        <template if:true={searchTerm}>
+          <button class="slds-button slds-button_icon slds-input__icon slds-input__icon_right" title="Limpiar" onclick={handleClear}>
+            <lightning-icon icon-name="utility:clear" size="x-small"></lightning-icon>
+          </button>
+        </template>
+      </div>
+    </div>
+
+    <!-- Píldoras de Filtro de Objetos -->
+    <div class="filter-pills-container slds-m-bottom_small">
+      <template for:each={filterOptions} for:item="filter">
+        <button
+          key={filter.value}
+          class={filter.cssClass}
+          data-value={filter.value}
+          onclick={handleFilterClick}>
+          {filter.label} ({filter.count})
+        </button>
+      </template>
+    </div>
+
+    <!-- Estado de Carga -->
+    <template if:true={isLoading}>
+      <div class="slds-is-relative slds-p-around_large slds-text-align_center">
+        <lightning-spinner alternative-text="Buscando..." size="small"></lightning-spinner>
+        <p class="slds-text-body_small slds-m-top_large">Consultando registros...</p>
+      </div>
+    </template>
+
+    <!-- Lista de Resultados -->
+    <template if:false={isLoading}>
+      <template if:true={hasResults}>
+        <div class="results-scroll-container">
+          <template for:each={filteredResults} for:item="item">
+            <div
+              key={item.id}
+              class="result-item-card slds-p-around_x-small slds-m-bottom_xx-small"
+              data-id={item.id}
+              data-object={item.sObjectType}
+              onclick={handleRecordClick}>
+              
+              <div class="slds-media slds-media_center">
+                <div class="slds-media__figure">
+                  <lightning-icon icon-name={item.iconName} size="small"></lightning-icon>
+                </div>
+                <div class="slds-media__body slds-truncate">
+                  <div class="slds-grid slds-grid_align-spread">
+                    <span class="record-title slds-truncate" title={item.name}>{item.name}</span>
+                    <span class="slds-badge slds-badge_lightest badge-custom">{item.sObjectLabel}</span>
+                  </div>
+                  <div class="slds-grid slds-grid_align-spread slds-m-top_xx-small">
+                    <span class="record-subtitle slds-truncate">{item.subtitle}</span>
+                    <template if:true={item.extraInfo}>
+                      <span class="record-extra-info slds-truncate">{item.extraInfo}</span>
+                    </template>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </template>
+        </div>
+      </template>
+
+      <!-- Mensaje Inicial o Vacío -->
+      <template if:false={hasResults}>
+        <div class="slds-text-align_center slds-p-around_large empty-state-box">
+          <lightning-icon icon-name="utility:search" size="medium" variant="bare" class="slds-m-bottom_x-small"></lightning-icon>
+          <template if:true={searchTerm}>
+            <p class="slds-text-heading_small slds-text-color_weak">No se encontraron resultados</p>
+            <p class="slds-text-body_small slds-text-color_weak">
+              Verifique el término de búsqueda ingresado o pruebe con otro identificador.
+            </p>
+          </template>
+          <template if:false={searchTerm}>
+            <p class="slds-text-heading_small slds-text-color_weak">Búsqueda Rápida FSC</p>
+            <p class="slds-text-body_small slds-text-color_weak">
+              Ingrese al menos 2 caracteres (Cédula, RNC, Nombre, N° de Solicitud, Caso o Tarea).
+            </p>
+          </template>
+        </div>
+      </template>
+    </template>
+
+  </div>
+</template>

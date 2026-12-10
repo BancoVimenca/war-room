@@ -39,6 +39,24 @@ private class FSCOmniSearchControllerTest {
             ActivityDate = Date.today().addDays(3)
         );
         insert tsk;
+
+        // Solicitud de crédito
+        ResidentialLoanApplication rla = new ResidentialLoanApplication(
+            Name = 'Solicitud Prueba OmniSearch',
+            AccountId = acc.Id,
+            Status = 'En proceso',
+            FSC_Subestado__c = 'En Motor Buró'
+        );
+        insert rla;
+
+        // Archivo / Documento
+        ContentVersion cv = new ContentVersion(
+            Title = 'Documento Prueba OmniSearch',
+            PathOnClient = 'DocumentoPrueba.pdf',
+            VersionData = Blob.valueOf('Contenido de prueba'),
+            IsMajorVersion = true
+        );
+        insert cv;
     }
 
     @IsTest
@@ -48,12 +66,16 @@ private class FSCOmniSearchControllerTest {
         List<Lead> leads = [SELECT Id FROM Lead WHERE LastName = 'OmniSearch'];
         List<Case> cases = [SELECT Id FROM Case WHERE Subject = 'Consulta de Saldo Prueba'];
         List<Task> tasks = [SELECT Id FROM Task WHERE Subject = 'Llamada de Seguimiento Prueba'];
+        List<ResidentialLoanApplication> rlas = [SELECT Id FROM ResidentialLoanApplication WHERE AccountId = :accounts[0].Id LIMIT 1];
+        List<ContentVersion> cvs = [SELECT Id FROM ContentVersion WHERE Title = 'Documento Prueba OmniSearch'];
 
         List<Id> fixedSearchResults = new List<Id>{
             accounts[0].Id,
             leads[0].Id,
             cases[0].Id,
-            tasks[0].Id
+            tasks[0].Id,
+            rlas[0].Id,
+            cvs[0].Id
         };
         Test.setFixedSearchResults(fixedSearchResults);
 
@@ -69,7 +91,22 @@ private class FSCOmniSearchControllerTest {
         System.assertEquals(1, results.accounts.size(), 'Debe encontrar la cuenta');
         System.assertEquals(1, results.leads.size(), 'Debe encontrar el lead');
         System.assertEquals(1, results.cases.size(), 'Debe encontrar el caso');
+        System.assertEquals(1, results.loanApplications.size(), 'Debe encontrar la solicitud de crédito');
         System.assertEquals(1, results.tasks.size(), 'Debe encontrar la tarea');
+        System.assertEquals(1, results.files.size(), 'Debe encontrar el archivo');
+    }
+
+    @IsTest
+    static void testHyphenatedSolicitudSearch() {
+        List<ResidentialLoanApplication> rlas = [SELECT Id FROM ResidentialLoanApplication LIMIT 1];
+        Test.setFixedSearchResults(new List<Id>{ rlas[0].Id });
+
+        Test.startTest();
+        FSCOmniSearchController.SearchResults results = FSCOmniSearchController.searchOmni('SOL-CRED-00001');
+        Test.stopTest();
+
+        System.assertEquals(1, results.loanApplications.size(), 'Debe soportar búsqueda con guiones (SOL-CRED-XXXXX)');
+        System.assertEquals('', FSCOmniSearchController.sanitizeSoslTerm(''), 'Término vacío debe retornar vacío');
     }
 
     @IsTest

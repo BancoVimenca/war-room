@@ -1,0 +1,55 @@
+.omni-search-container {
+    background-color: #ffffff;
+    min-height: 100%;
+}
+
+.search-input-box {
+    position: sticky;
+    top: 0;
+    background: #ffffff;
+    z-index: 10;
+}
+
+.filter-pill {
+    padding: 0.25rem 0.65rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    cursor: pointer;
+    background-color: #f3f3f3;
+    color: #444444;
+    border: 1px solid #d8dde6;
+    transition: all 0.2s ease-in-out;
+    white-space: nowrap;
+}
+
+.filter-pill:hover {
+    background-color: #e9e9e9;
+    color: #000000;
+}
+
+.filter-pill.active {
+    background-color: #0176d3;
+    color: #ffffff;
+    border-color: #0176d3;
+    box-shadow: 0 1px 3px rgba(1, 118, 211, 0.3);
+}
+
+.results-list {
+    max-height: 480px;
+    overflow-y: auto;
+}
+
+.result-card {
+    transition: background-color 0.15s ease-in-out, transform 0.1s ease;
+    border-left: 3px solid transparent;
+}
+
+.result-card:hover {
+    background-color: #f4f6f9;
+    border-left: 3px solid #0176d3;
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
