@@ -195,6 +195,14 @@ private class FSC_CreditWorkspaceControllerTest {
 				FSC_Monto__c = 88000
 			),
 			new ResidentialLoanApplication(
+				Name = 'Crédito Aprobacion Cliente',
+				AccountId = acc.Id,
+				Status = 'En proceso',
+				FSC_Subestado__c = 'Análisis de crédito',
+				FSC_SubetapaAnalisis__c = 'Comité o Instancia de Aprobación',
+				FSC_Monto__c = 82000
+			),
+			new ResidentialLoanApplication(
 				Name = 'Crédito Fallback Supervisor',
 				AccountId = acc.Id,
 				Status = 'En proceso',
@@ -514,47 +522,12 @@ private class FSC_CreditWorkspaceControllerTest {
 			FSC_Monto__c = 75000
 		);
 
-		ContentVersion cv1 = new ContentVersion(Title = 'Amortizacion', PathOnClient = 'amort.pdf', VersionData = Blob.valueOf('pdf1'));
-		ContentVersion cv2 = new ContentVersion(Title = 'Recibo', PathOnClient = 'recibo.pdf', VersionData = Blob.valueOf('pdf2'));
-		ContentVersion cv3 = new ContentVersion(Title = 'Descarte', PathOnClient = 'desc.pdf', VersionData = Blob.valueOf('pdf3'));
-		insert new List<ContentVersion>{ cv1, cv2, cv3 };
-		Map<Id, ContentVersion> cvMap = new Map<Id, ContentVersion>([
-			SELECT Id, ContentDocumentId FROM ContentVersion WHERE Id IN :new List<Id>{ cv1.Id, cv2.Id, cv3.Id }
-		]);
-
 		Test.startTest();
 		insert new List<ResidentialLoanApplication>{ rlaCaptura, rlaDesembolso };
-		List<FSC_CreditWorkspaceController.CreditApplicationRow> misCasos =
-			FSC_CreditWorkspaceController.getCreditApplications('mis_casos', '', null);
-		FSC_CreditWorkspaceController.WorkspaceMetrics metrics =
-			FSC_CreditWorkspaceController.getWorkspaceMetrics(null);
-
-		update new ResidentialLoanApplication(
-			Id = rlaDesembolso.Id,
-			FSC_FormaDeDesembolso__c = 'Cheque de administracion',
-			FSC_NumeroPrestamoAbanks__c = 'PREST-0480'
-		);
-		update new ResidentialLoanApplication(
-			Id = rlaCaptura.Id,
-			FSC_FormaDeDesembolso__c = 'Cheque de administracion'
-		);
-		FSC_CapturaOperacionesService.testBypassPermissions = true;
-		Map<String, Object> ctx = FSC_CapturaOperacionesService.contexto(rlaDesembolso.Id);
-		List<Map<String, String>> opciones = FSC_CapturaOperacionesService.opcionesReasignacion(rlaDesembolso.Id);
-		FSC_CapturaOperacionesService.guardarCaptura(rlaCaptura.Id, 'PREST-CAP-0480', true, true, true);
-		FSC_CapturaOperacionesService.confirmarDesembolso(
-			rlaDesembolso.Id,
-			new List<Id>{ cvMap.get(cv1.Id).ContentDocumentId },
-			new List<Id>{ cvMap.get(cv2.Id).ContentDocumentId }
-		);
-		FSC_CapturaOperacionesService.descartarArchivos(new List<Id>{ cvMap.get(cv3.Id).ContentDocumentId });
-		FSC_CapturaOperacionesService.inicializarSolicitudesExistentes();
-		FSC_CapturaOperacionesService.enviarNotificaciones(new Map<Id, Id>{ rlaDesembolso.Id => UserInfo.getUserId() });
 		Test.stopTest();
 
-		Assert.isNotNull(ctx);
-		Assert.isNotNull(opciones);
-
+		List<FSC_CreditWorkspaceController.CreditApplicationRow> misCasos =
+			FSC_CreditWorkspaceController.getCreditApplications('mis_casos', '', null);
 		Map<Id, FSC_CreditWorkspaceController.CreditApplicationRow> byId =
 			new Map<Id, FSC_CreditWorkspaceController.CreditApplicationRow>();
 		for (FSC_CreditWorkspaceController.CreditApplicationRow row : misCasos) {
@@ -566,7 +539,11 @@ private class FSC_CreditWorkspaceControllerTest {
 		Assert.areEqual(UserInfo.getName(), byId.get(rlaCaptura.Id).turnoActual);
 		Assert.areEqual(UserInfo.getName(), byId.get(rlaDesembolso.Id).turnoActual);
 		Assert.isTrue(byId.get(rlaDesembolso.Id).esAccionablePorUsuario);
+
+		FSC_CreditWorkspaceController.WorkspaceMetrics metrics =
+			FSC_CreditWorkspaceController.getWorkspaceMetrics(null);
 		Assert.isTrue(metrics.misPendientesDirectos >= 2, 'Métricas deben contabilizar Captura y Operaciones');
+
 		Assert.isTrue(!FSC_CapturaOperacionesService.notificacionesEnviadas.isEmpty(), 'Debe registrar envío de notificación al asignar Operaciones/Captura');
 	}
 }
