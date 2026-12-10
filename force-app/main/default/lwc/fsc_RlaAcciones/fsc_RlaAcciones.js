@@ -58,8 +58,10 @@ import getUsuariosCapturaOperaciones from '@salesforce/apex/FSC_RlaAccionesContr
 import reasignarCapturaOperaciones from '@salesforce/apex/FSC_RlaAccionesController.reasignarCapturaOperaciones';
 import getUsuariosPagares from '@salesforce/apex/FSC_RlaAccionesController.getUsuariosPagares';
 import reasignarUsuarioPagares from '@salesforce/apex/FSC_RlaAccionesController.reasignarUsuarioPagares';
-import getUsuariosGestionPlanilla from '@salesforce/apex/FSC_RlaAccionesController.getUsuariosGestionPlanilla';
-import reasignarUsuarioGestionPlanilla from '@salesforce/apex/FSC_RlaAccionesController.reasignarUsuarioGestionPlanilla';
+import getUsuariosGestionPlanilla from '@salesforce/apex/FSC_VisadoDesembolsoController.getUsuariosGestionPlanilla';
+import reasignarUsuarioGestionPlanilla from '@salesforce/apex/FSC_VisadoDesembolsoController.reasignarUsuarioGestionPlanilla';
+import getUsuariosControlDocumentos from '@salesforce/apex/FSC_VisadoDesembolsoController.getUsuariosControlDocumentos';
+import reasignarControlDocumentos from '@salesforce/apex/FSC_VisadoDesembolsoController.reasignarControlDocumentos';
 import getUsuariosFormalizacion from '@salesforce/apex/FSC_RlaAccionesController.getUsuariosFormalizacion';
 import reasignarUsuarioFormalizacion from '@salesforce/apex/FSC_RlaAccionesController.reasignarUsuarioFormalizacion';
 import descartarArchivosDesembolso from '@salesforce/apex/FSC_RlaAccionesController.descartarArchivosDesembolso';
@@ -2464,10 +2466,19 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		this.loading = false;
 	}
 
+	get isRecepcionDocsDesembolsoApproval() {
+		return (
+			this.substatus === 'Documentación para desembolso y firmas' &&
+			this.currentProcessDefinitionDeveloperName === PROCESS_RECEPCION_DOCS_DESEMBOLSO
+		);
+	}
+
 	async openModalReasignar() {
 		this.loading = true;
 		try {
-			const users = await getAssignableUsers({ residentialLoanApplicationId: this.recordId });
+			const users = this.isRecepcionDocsDesembolsoApproval
+				? await getUsuariosControlDocumentos({ residentialLoanApplicationId: this.recordId })
+				: await getAssignableUsers({ residentialLoanApplicationId: this.recordId });
 			this.usuariosOptions = users || [];
 			this.usuarioReasignadoId = '';
 			this.showModalReasignar = true;
@@ -2494,10 +2505,17 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		this.showModalReasignar = false;
 		this.loading = true;
 		try {
-			await reasignarProcesoActual({
-				residentialLoanApplicationId: this.recordId,
-				newActorId: this.usuarioReasignadoId,
-			});
+			if (this.isRecepcionDocsDesembolsoApproval) {
+				await reasignarControlDocumentos({
+					residentialLoanApplicationId: this.recordId,
+					newActorId: this.usuarioReasignadoId,
+				});
+			} else {
+				await reasignarProcesoActual({
+					residentialLoanApplicationId: this.recordId,
+					newActorId: this.usuarioReasignadoId,
+				});
+			}
 			this.showToast('Actualizado', 'Proceso de aprobación reasignado correctamente.', 'success');
 			await this.refreshAll();
 		} catch (e) {
