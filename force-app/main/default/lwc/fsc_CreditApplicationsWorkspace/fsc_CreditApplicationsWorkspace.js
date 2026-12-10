@@ -17,6 +17,7 @@ const ROLE_OPTIONS = [
 
 export default class Fsc_CreditApplicationsWorkspace extends NavigationMixin(LightningElement) {
     @track activeTab = 'aprobaciones';
+    @track expandedGroups = { general: false, pipeline: true, analisis: false };
     @track searchKey = '';
     @track selectedRole = 'ADMIN_ALL';
     @track roleOptions = ROLE_OPTIONS;
@@ -250,6 +251,73 @@ export default class Fsc_CreditApplicationsWorkspace extends NavigationMixin(Lig
             this.activeTab = 'pagares';
         } else if (this.selectedRole === 'OFICIAL') {
             this.activeTab = 'recepcion';
+        }
+    }
+
+    get generalIcon() {
+        return this.expandedGroups.general ? 'utility:chevrondown' : 'utility:chevronright';
+    }
+
+    get pipelineIcon() {
+        return this.expandedGroups.pipeline ? 'utility:chevrondown' : 'utility:chevronright';
+    }
+
+    get analisisIcon() {
+        return this.expandedGroups.analisis ? 'utility:chevrondown' : 'utility:chevronright';
+    }
+
+    get generalTabs() {
+        return this._mapTabs([
+            { value: 'finalizadas', label: '📦 Finalizadas / Histórico' },
+            { value: 'todas', label: '📋 Todas las Solicitudes' }
+        ]);
+    }
+
+    get pipelineTabs() {
+        return this._mapTabs([
+            { value: 'recepcion', label: '📩 Solicitudes de Negocio' },
+            { value: 'analisis', label: '🔍 Analista de Crédito' },
+            { value: 'aprobaciones', label: '⚡ Comité de Aprobación' },
+            { value: 'comite', label: '🏛️ Aprobación de Excepciones' },
+            { value: 'pagares', label: '📑 Pagarés y Contratos' },
+            { value: 'firmas', label: '✍️ Gestión de Firmas' },
+            { value: 'desembolso', label: '💰 Desembolso y Custodia' },
+            { value: 'banca_seguros', label: '🛡️ Banca Seguros' }
+        ]);
+    }
+
+    get analisisTabs() {
+        return this._mapTabs([
+            { value: 'analisis', label: '🔍 Analista de Crédito' },
+            { value: 'analisis_validacion', label: '📄 Validación de Documentos' },
+            { value: 'analisis_evaluacion', label: '📊 Realizar Evaluación' },
+            { value: 'analisis_supervisor', label: '👁️ En Revisión Supervisor' },
+            { value: 'analisis_comite', label: '⚖️ Comité e Instancia de Aprobación' }
+        ]);
+    }
+
+    _mapTabs(tabs) {
+        return tabs.map((t) => ({
+            ...t,
+            cssClass: t.value === this.activeTab ? 'tab-pill tab-pill-active' : 'tab-pill'
+        }));
+    }
+
+    handleToggleGroup(event) {
+        const group = event.currentTarget.dataset.group;
+        if (group) {
+            this.expandedGroups = {
+                ...this.expandedGroups,
+                [group]: !this.expandedGroups[group]
+            };
+        }
+    }
+
+    handleTabSelect(event) {
+        const newTab = event.currentTarget.dataset.tab;
+        if (newTab && this.activeTab !== newTab) {
+            this.activeTab = newTab;
+            this.isLoading = true;
         }
     }
 

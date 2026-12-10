@@ -178,210 +178,73 @@
                 </div>
             </div>
 
-            <!-- Navegación por Etapas Operativas (Pestañas Especializadas) -->
-            <lightning-tabset active-tab-value={activeTab} class="stage-tabset">
+            <!-- Navegación por Grupos Expandibles de Etapas Operativas -->
+            <div class="tab-groups-container slds-m-bottom_small">
+                <!-- Grupo 1: General -->
+                <div class="tab-group-row">
+                    <button type="button" class="tab-group-header" data-group="general" onclick={handleToggleGroup}>
+                        <lightning-icon icon-name={generalIcon} size="xx-small" class="slds-m-right_x-small"></lightning-icon>
+                        <span class="tab-group-title">General</span>
+                    </button>
+                    <template if:true={expandedGroups.general}>
+                        <div class="tab-pills-row">
+                            <template for:each={generalTabs} for:item="tab">
+                                <button key={tab.value} type="button" class={tab.cssClass} data-tab={tab.value} onclick={handleTabSelect}>{tab.label}</button>
+                            </template>
+                        </div>
+                    </template>
+                </div>
 
-                <!-- Tab 1: Mis Aprobaciones Pendientes (Centro de Dictamen Directo) -->
-                <lightning-tab label="⚡ Comité de Aprobación" value="aprobaciones" onactive={handleTabActive}>
-                    <template if:true={isLoading}>
-                        <lightning-spinner alternative-text="Cargando aprobaciones..." size="medium"></lightning-spinner>
+                <!-- Grupo 2: Pipeline -->
+                <div class="tab-group-row">
+                    <button type="button" class="tab-group-header" data-group="pipeline" onclick={handleToggleGroup}>
+                        <lightning-icon icon-name={pipelineIcon} size="xx-small" class="slds-m-right_x-small"></lightning-icon>
+                        <span class="tab-group-title">Pipeline</span>
+                    </button>
+                    <template if:true={expandedGroups.pipeline}>
+                        <div class="tab-pills-row">
+                            <template for:each={pipelineTabs} for:item="tab">
+                                <button key={tab.value} type="button" class={tab.cssClass} data-tab={tab.value} onclick={handleTabSelect}>{tab.label}</button>
+                            </template>
+                        </div>
                     </template>
-                    <template if:false={isLoading}>
-                        <lightning-datatable
-                            key-field="recordId"
-                            data={rows}
-                            columns={columns}
-                            hide-checkbox-column
-                            show-row-number-column
-                            sorted-by={sortedBy}
-                            sorted-direction={sortDirection}
-                            onsort={handleSort}
-                            onrowaction={handleRowAction}>
-                        </lightning-datatable>
-                    </template>
-                </lightning-tab>
+                </div>
 
-                <!-- Tab 2: Recepción & Buró -->
-                <lightning-tab label="📩 Solicitudes de Negocios" value="recepcion" onactive={handleTabActive}>
-                    <template if:true={isLoading}>
-                        <lightning-spinner alternative-text="Cargando solicitudes..." size="medium"></lightning-spinner>
+                <!-- Grupo 3: Análisis de Crédito -->
+                <div class="tab-group-row">
+                    <button type="button" class="tab-group-header" data-group="analisis" onclick={handleToggleGroup}>
+                        <lightning-icon icon-name={analisisIcon} size="xx-small" class="slds-m-right_x-small"></lightning-icon>
+                        <span class="tab-group-title">Análisis de Crédito</span>
+                    </button>
+                    <template if:true={expandedGroups.analisis}>
+                        <div class="tab-pills-row">
+                            <template for:each={analisisTabs} for:item="tab">
+                                <button key={tab.value} type="button" class={tab.cssClass} data-tab={tab.value} onclick={handleTabSelect}>{tab.label}</button>
+                            </template>
+                        </div>
                     </template>
-                    <template if:false={isLoading}>
-                        <lightning-datatable
-                            key-field="recordId"
-                            data={rows}
-                            columns={columns}
-                            hide-checkbox-column
-                            show-row-number-column
-                            sorted-by={sortedBy}
-                            sorted-direction={sortDirection}
-                            onsort={handleSort}
-                            onrowaction={handleRowAction}>
-                        </lightning-datatable>
-                    </template>
-                </lightning-tab>
+                </div>
+            </div>
 
-                <!-- Tab 3: Análisis de Riesgo -->
-                <lightning-tab label="🔍 Analista de Crédito" value="analisis" onactive={handleTabActive}>
-                    <template if:true={isLoading}>
-                        <lightning-spinner alternative-text="Cargando solicitudes..." size="medium"></lightning-spinner>
-                    </template>
-                    <template if:false={isLoading}>
-                        <lightning-datatable
-                            key-field="recordId"
-                            data={rows}
-                            columns={columns}
-                            hide-checkbox-column
-                            show-row-number-column
-                            sorted-by={sortedBy}
-                            sorted-direction={sortDirection}
-                            onsort={handleSort}
-                            onrowaction={handleRowAction}>
-                        </lightning-datatable>
-                    </template>
-                </lightning-tab>
-
-                <!-- Tab 4: Excepciones & Comités -->
-                <lightning-tab label="🏛️ Aprobación de excepciones" value="comite" onactive={handleTabActive}>
-                    <template if:true={isLoading}>
-                        <lightning-spinner alternative-text="Cargando solicitudes..." size="medium"></lightning-spinner>
-                    </template>
-                    <template if:false={isLoading}>
-                        <lightning-datatable
-                            key-field="recordId"
-                            data={rows}
-                            columns={columns}
-                            hide-checkbox-column
-                            show-row-number-column
-                            sorted-by={sortedBy}
-                            sorted-direction={sortDirection}
-                            onsort={handleSort}
-                            onrowaction={handleRowAction}>
-                        </lightning-datatable>
-                    </template>
-                </lightning-tab>
-
-                <!-- Tab 5: Pagarés & Contratos -->
-                <lightning-tab label="📑 Pagarés & Contratos" value="pagares" onactive={handleTabActive}>
-                    <template if:true={isLoading}>
-                        <lightning-spinner alternative-text="Cargando solicitudes..." size="medium"></lightning-spinner>
-                    </template>
-                    <template if:false={isLoading}>
-                        <lightning-datatable
-                            key-field="recordId"
-                            data={rows}
-                            columns={columns}
-                            hide-checkbox-column
-                            show-row-number-column
-                            sorted-by={sortedBy}
-                            sorted-direction={sortDirection}
-                            onsort={handleSort}
-                            onrowaction={handleRowAction}>
-                        </lightning-datatable>
-                    </template>
-                </lightning-tab>
-
-                <!-- Tab 6: Gestión de Firmas -->
-                <lightning-tab label="✍️ Gestión de Firmas" value="firmas" onactive={handleTabActive}>
-                    <template if:true={isLoading}>
-                        <lightning-spinner alternative-text="Cargando solicitudes..." size="medium"></lightning-spinner>
-                    </template>
-                    <template if:false={isLoading}>
-                        <lightning-datatable
-                            key-field="recordId"
-                            data={rows}
-                            columns={columns}
-                            hide-checkbox-column
-                            show-row-number-column
-                            sorted-by={sortedBy}
-                            sorted-direction={sortDirection}
-                            onsort={handleSort}
-                            onrowaction={handleRowAction}>
-                        </lightning-datatable>
-                    </template>
-                </lightning-tab>
-
-                <!-- Tab 7: Desembolso & Custodia -->
-                <lightning-tab label="💰 Desembolso & Custodia" value="desembolso" onactive={handleTabActive}>
-                    <template if:true={isLoading}>
-                        <lightning-spinner alternative-text="Cargando solicitudes..." size="medium"></lightning-spinner>
-                    </template>
-                    <template if:false={isLoading}>
-                        <lightning-datatable
-                            key-field="recordId"
-                            data={rows}
-                            columns={columns}
-                            hide-checkbox-column
-                            show-row-number-column
-                            sorted-by={sortedBy}
-                            sorted-direction={sortDirection}
-                            onsort={handleSort}
-                            onrowaction={handleRowAction}>
-                        </lightning-datatable>
-                    </template>
-                </lightning-tab>
-
-                <!-- Tab 8: Mis Solicitudes / Turno -->
-                <lightning-tab label="📂 Mis Solicitudes / Turno" value="mis_casos" onactive={handleTabActive}>
-                    <template if:true={isLoading}>
-                        <lightning-spinner alternative-text="Cargando solicitudes..." size="medium"></lightning-spinner>
-                    </template>
-                    <template if:false={isLoading}>
-                        <lightning-datatable
-                            key-field="recordId"
-                            data={rows}
-                            columns={columns}
-                            hide-checkbox-column
-                            show-row-number-column
-                            sorted-by={sortedBy}
-                            sorted-direction={sortDirection}
-                            onsort={handleSort}
-                            onrowaction={handleRowAction}>
-                        </lightning-datatable>
-                    </template>
-                </lightning-tab>
-
-                <!-- Tab 9: Finalizadas / Histórico -->
-                <lightning-tab label="🏁 Finalizadas / Histórico" value="finalizadas" onactive={handleTabActive}>
-                    <template if:true={isLoading}>
-                        <lightning-spinner alternative-text="Cargando solicitudes..." size="medium"></lightning-spinner>
-                    </template>
-                    <template if:false={isLoading}>
-                        <lightning-datatable
-                            key-field="recordId"
-                            data={rows}
-                            columns={columns}
-                            hide-checkbox-column
-                            show-row-number-column
-                            sorted-by={sortedBy}
-                            sorted-direction={sortDirection}
-                            onsort={handleSort}
-                            onrowaction={handleRowAction}>
-                        </lightning-datatable>
-                    </template>
-                </lightning-tab>
-
-                <!-- Tab 10: Todas las Solicitudes -->
-                <lightning-tab label="🌐 Todas las Solicitudes" value="todos" onactive={handleTabActive}>
-                    <template if:true={isLoading}>
-                        <lightning-spinner alternative-text="Cargando solicitudes..." size="medium"></lightning-spinner>
-                    </template>
-                    <template if:false={isLoading}>
-                        <lightning-datatable
-                            key-field="recordId"
-                            data={rows}
-                            columns={columns}
-                            hide-checkbox-column
-                            show-row-number-column
-                            sorted-by={sortedBy}
-                            sorted-direction={sortDirection}
-                            onsort={handleSort}
-                            onrowaction={handleRowAction}>
-                        </lightning-datatable>
-                    </template>
-                </lightning-tab>
-
-            </lightning-tabset>
+            <!-- Tabla Única Compartida -->
+            <div class="workspace-table-container">
+                <template if:true={isLoading}>
+                    <lightning-spinner alternative-text="Cargando solicitudes..." size="medium"></lightning-spinner>
+                </template>
+                <template if:false={isLoading}>
+                    <lightning-datatable
+                        key-field="recordId"
+                        data={rows}
+                        columns={columns}
+                        hide-checkbox-column
+                        show-row-number-column
+                        sorted-by={sortedBy}
+                        sorted-direction={sortDirection}
+                        onsort={handleSort}
+                        onrowaction={handleRowAction}>
+                    </lightning-datatable>
+                </template>
+            </div>
 
         </div>
 

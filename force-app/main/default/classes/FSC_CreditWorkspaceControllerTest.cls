@@ -281,6 +281,12 @@ private class FSC_CreditWorkspaceControllerTest {
 
 		List<FSC_CreditWorkspaceController.CreditApplicationRow> analisisRows =
 			FSC_CreditWorkspaceController.getCreditApplications('analisis', 'Workspace', 'ANALISTA');
+		FSC_CreditWorkspaceController.getCreditApplications('analisis_validacion', '', 'ANALISTA');
+		FSC_CreditWorkspaceController.getCreditApplications('analisis_evaluacion', '', 'ANALISTA');
+		FSC_CreditWorkspaceController.getCreditApplications('analisis_supervisor', '', 'ANALISTA');
+		FSC_CreditWorkspaceController.getCreditApplications('analisis_comite', '', 'ANALISTA');
+		FSC_CreditWorkspaceController.getCreditApplications('banca_seguros', '', 'ADMIN_ALL');
+		FSC_CreditWorkspaceController.getCreditApplications('todas', '', 'ADMIN_ALL');
 
 		List<FSC_CreditWorkspaceController.CreditApplicationRow> comiteRows =
 			FSC_CreditWorkspaceController.getCreditApplications('comite', '', 'COMITE');

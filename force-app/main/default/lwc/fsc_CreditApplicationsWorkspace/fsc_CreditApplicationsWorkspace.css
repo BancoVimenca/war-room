@@ -24,3 +24,68 @@
 .acta-flow-container {
     min-height: 16rem;
 }
+
+.tab-groups-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.tab-group-row {
+    border: 1px solid #d8dde6;
+    border-radius: 0.375rem;
+    background-color: #f8f9fb;
+    padding: 0.35rem 0.65rem;
+}
+
+.tab-group-header {
+    display: flex;
+    align-items: center;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0.2rem 0;
+    width: 100%;
+    text-align: left;
+    font-weight: 700;
+    font-size: 0.8125rem;
+    color: #16325c;
+}
+
+.tab-pills-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding-top: 0.45rem;
+    padding-bottom: 0.2rem;
+}
+
+.tab-pill {
+    background-color: #ffffff;
+    border: 1px solid #d8dde6;
+    border-radius: 0.25rem;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #3e3e3c;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.tab-pill:hover {
+    background-color: #eef4ff;
+    border-color: #0176d3;
+    color: #0176d3;
+}
+
+.tab-pill-active {
+    background-color: #0176d3;
+    border-color: #0176d3;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.tab-pill-active:hover {
+    background-color: #014486;
+    color: #ffffff;
+}

@@ -403,6 +403,18 @@ public with sharing class FSC_CreditWorkspaceController {
 			filterCondition = 'AND Id NOT IN :targetExceptionRlaIds AND FSC_SolicitaExcepcionParaRechazoDeBuro__c = false AND (FSC_Subestado__c IN (\'Recepción de documentos – Análisis\', \'En validación PEP/Listas\', \'En Motor Buró\', \'Documentación para contratos\') OR (FSC_Subestado__c = \'Análisis de crédito\' AND FSC_SubetapaAnalisis__c = \'Aprobación de Cliente\')) ';
 		} else if (tabName == 'analisis') {
 			filterCondition = 'AND FSC_Subestado__c = \'Análisis de crédito\' AND FSC_SubetapaAnalisis__c != \'Aprobación de Cliente\' ';
+		} else if (tabName == 'analisis_validacion') {
+			filterCondition = 'AND FSC_Subestado__c = \'Análisis de crédito\' AND FSC_SubetapaAnalisis__c = \'Validación de Documentos\' ';
+		} else if (tabName == 'analisis_evaluacion') {
+			filterCondition = 'AND FSC_Subestado__c = \'Análisis de crédito\' AND FSC_SubetapaAnalisis__c = \'Realizar Evaluación\' ';
+		} else if (tabName == 'analisis_supervisor') {
+			filterCondition = 'AND FSC_Subestado__c = \'Análisis de crédito\' AND FSC_SubetapaAnalisis__c = \'En Revisión Supervisor\' ';
+		} else if (tabName == 'analisis_comite') {
+			filterCondition = 'AND FSC_Subestado__c = \'Análisis de crédito\' AND FSC_SubetapaAnalisis__c = \'Comité o Instancia de Aprobación\' ';
+		} else if (tabName == 'banca_seguros') {
+			filterCondition = 'AND FSC_Subestado__c = \'Banca Seguro\' ';
+		} else if (tabName == 'todas') {
+			filterCondition = '';
 		} else if (tabName == 'comite' || tabName == 'excepciones') {
 			filterCondition = 'AND Status = \'En proceso\' AND (Id IN :targetExceptionRlaIds OR FSC_SolicitaExcepcionParaRechazoDeBuro__c = true) ';
 		} else if (tabName == 'pagares') {
