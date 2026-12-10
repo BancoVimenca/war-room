@@ -51,9 +51,10 @@ private with sharing class REST_PersonaFisica_FSC_Test {
         pfDTO.ACC_UNIFICADO_CON_C                       = 'Test Viseo Unificado';
         pfDTO.ACC_Motivo_Rechazo_Cancelacion_c          = 'Test Viseo Motivo Rechazo';
         pfDTO.ACC_CODIGO_DEPOSITANTE_C                  = 'V12345';
-        pfDTO.ejecutivoSiebel                           = 'kbermudez@bv.com.do';
-        pfDTO.codigoOWNER                               = 'KBERM001';
-        pfDTO.codigoUsuarioCaptador                     = 'KBERM001';
+        User activeUser = [SELECT Id, Email, Alias FROM User WHERE IsActive = true AND Email != null AND Alias != null AND UserType = 'Standard' LIMIT 1];
+        pfDTO.ejecutivoSiebel                           = activeUser.Email;
+        pfDTO.codigoOWNER                               = activeUser.Alias;
+        pfDTO.codigoUsuarioCaptador                     = activeUser.Alias;
         //pfDTO.DIRECCION_PRIN= '1-68QVG';
         //pfDTO.VIA_CONTACTO_PRIN= '1-68QVB';
         pfDTO.ACC_Tipo_Identificacion_Anterior_c        = 'Cédula';

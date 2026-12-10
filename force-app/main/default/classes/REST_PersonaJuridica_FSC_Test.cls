@@ -21,9 +21,10 @@ private with sharing class REST_PersonaJuridica_FSC_Test {
         REST_PersonaJuridica_FSC.PersonaJuridicaDTO pjDTO = new REST_PersonaJuridica_FSC.PersonaJuridicaDTO();
         pjDTO.ACC_Id_Externo_Cuenta_c                       = '1-12TEST';
         pjDTO.Actividad_Economica_External_ID               = '1-ECO-TEST';
-        pjDTO.EJECUTIVO_SIEBEL                              = 'kbermudez@bv.com.do';
-        pjDTO.codigoOWNER                                   = 'KBERM001';
-        pjDTO.codigoUsuarioCaptador                         = 'KBERM001';
+        User activeUser = [SELECT Id, Email, Alias FROM User WHERE IsActive = true AND Email != null AND Alias != null AND UserType = 'Standard' LIMIT 1];
+        pjDTO.EJECUTIVO_SIEBEL                              = activeUser.Email;
+        pjDTO.codigoOWNER                                   = activeUser.Alias;
+        pjDTO.codigoUsuarioCaptador                         = activeUser.Alias;
         pjDTO.Id_Externo_Cuenta_Parent                      = '1-11TEST1';
         pjDTO.ACC_Nombre_Corto_Comercial_c                  = 'TIVALSA S A';
         pjDTO.NAME                                          = 'Name Test';
