@@ -41,15 +41,19 @@ private with sharing class FSC_InformeCreditoDecisionTest {
 			150000,
 			true
 		);
-		solicitud.Status = 'Cerrada Perdida';
-		solicitud.FSC_Subestado__c = 'Rechazado por análisis';
-		solicitud.FSC_FechaYHoraAprobacionComite__c = null;
-		solicitud.FSC_FechaAprobacion__c = null;
-		solicitud.FSC_FechaAprobacionCredito__c = null;
-		solicitud.FSC_MontoAprobado__c = null;
-		update solicitud;
-		solicitud.FSC_FechaCierrePerdida__c = Datetime.newInstance(2026, 12, 8, 15, 50, 0);
-		update solicitud;
+		update new ResidentialLoanApplication(
+			Id = solicitud.Id,
+			Status = 'Cerrada Perdida',
+			FSC_Subestado__c = 'Rechazado por análisis',
+			FSC_FechaYHoraAprobacionComite__c = null,
+			FSC_FechaAprobacion__c = null,
+			FSC_FechaAprobacionCredito__c = null,
+			FSC_MontoAprobado__c = null
+		);
+		update new ResidentialLoanApplication(
+			Id = solicitud.Id,
+			FSC_FechaCierrePerdida__c = Datetime.newInstance(2026, 12, 8, 15, 50, 0)
+		);
 
 		ResidentialLoanApplication rechazadaComite = FSC_FabricaDatosDocumentosAnalisisTest.crearSolicitud(
 			cuenta.Id,
@@ -59,11 +63,13 @@ private with sharing class FSC_InformeCreditoDecisionTest {
 			150000,
 			true
 		);
-		rechazadaComite.FSC_DecisionComite__c = 'Rechazada';
-		rechazadaComite.FSC_FechaCierrePerdida__c = null;
-		rechazadaComite.FSC_FechaAprobacion__c = null;
-		rechazadaComite.FSC_MontoAprobado__c = null;
-		update rechazadaComite;
+		update new ResidentialLoanApplication(
+			Id = rechazadaComite.Id,
+			FSC_DecisionComite__c = 'Rechazada',
+			FSC_FechaCierrePerdida__c = null,
+			FSC_FechaAprobacion__c = null,
+			FSC_MontoAprobado__c = null
+		);
 
 		Test.startTest();
 		Map<String, Object> datos = FSC_ControladorDocumentosAnalisisCredito.construirDatos(
@@ -106,11 +112,13 @@ private with sharing class FSC_InformeCreditoDecisionTest {
 			150000,
 			true
 		);
-		enProceso.FSC_FechaAprobacion__c = null;
-		enProceso.FSC_FechaYHoraAprobacionComite__c = null;
-		enProceso.FSC_FechaAprobacionCredito__c = null;
-		enProceso.FSC_MontoAprobado__c = null;
-		update enProceso;
+		update new ResidentialLoanApplication(
+			Id = enProceso.Id,
+			FSC_FechaAprobacion__c = null,
+			FSC_FechaYHoraAprobacionComite__c = null,
+			FSC_FechaAprobacionCredito__c = null,
+			FSC_MontoAprobado__c = null
+		);
 
 		ResidentialLoanApplication aprobadaComite = FSC_FabricaDatosDocumentosAnalisisTest.crearSolicitud(
 			cuenta.Id,
@@ -120,9 +128,11 @@ private with sharing class FSC_InformeCreditoDecisionTest {
 			200000,
 			true
 		);
-		aprobadaComite.FSC_FechaYHoraAprobacionComite__c = Datetime.newInstance(2026, 12, 8, 14, 0, 0);
-		aprobadaComite.FSC_MontoAprobado__c = 180000;
-		update aprobadaComite;
+		update new ResidentialLoanApplication(
+			Id = aprobadaComite.Id,
+			FSC_FechaYHoraAprobacionComite__c = Datetime.newInstance(2026, 12, 8, 14, 0, 0),
+			FSC_MontoAprobado__c = 180000
+		);
 
 		ResidentialLoanApplication aprobadaCredito = FSC_FabricaDatosDocumentosAnalisisTest.crearSolicitud(
 			cuenta.Id,
@@ -132,10 +142,12 @@ private with sharing class FSC_InformeCreditoDecisionTest {
 			100000,
 			true
 		);
-		aprobadaCredito.FSC_FechaYHoraAprobacionComite__c = null;
-		aprobadaCredito.FSC_FechaAprobacionCredito__c = Datetime.newInstance(2026, 12, 7, 11, 0, 0);
-		aprobadaCredito.FSC_MontoAprobado__c = 100000;
-		update aprobadaCredito;
+		update new ResidentialLoanApplication(
+			Id = aprobadaCredito.Id,
+			FSC_FechaYHoraAprobacionComite__c = null,
+			FSC_FechaAprobacionCredito__c = Datetime.newInstance(2026, 12, 7, 11, 0, 0),
+			FSC_MontoAprobado__c = 100000
+		);
 
 		Test.startTest();
 		Map<String, Object> datosEnProceso = FSC_ControladorDocumentosAnalisisCredito.construirDatos(
@@ -174,12 +186,14 @@ private with sharing class FSC_InformeCreditoDecisionTest {
 			1200000,
 			true
 		);
-		hipotecario.FSC_RequiereContratoPagareNotarial__c = false;
-		hipotecario.FSC_DeudaTCBuroDOP__c = 50000;
-		hipotecario.FSC_DeudaPrestamoBuroDOP__c = 120000;
-		hipotecario.FSC_CuotaTCBuroDOP__c = 4000;
-		hipotecario.FSC_CuotaPrestamoBuroDOP__c = 6000;
-		update hipotecario;
+		update new ResidentialLoanApplication(
+			Id = hipotecario.Id,
+			FSC_RequiereContratoPagareNotarial__c = false,
+			FSC_DeudaTCBuroDOP__c = 50000,
+			FSC_DeudaPrestamoBuroDOP__c = 120000,
+			FSC_CuotaTCBuroDOP__c = 4000,
+			FSC_CuotaPrestamoBuroDOP__c = 6000
+		);
 
 		LoanApplicant deudor = new LoanApplicant(
 			LoanApplicationId = hipotecario.Id,
@@ -277,10 +291,12 @@ private with sharing class FSC_InformeCreditoDecisionTest {
 			25000,
 			true
 		);
-		vehiculo.FSC_DeudaTCBuroUSD__c = 1000;
-		vehiculo.FSC_DeudaPrestamoBuroUSD__c = 5000;
-		vehiculo.FSC_CuotaPrestamoBuroUSD__c = 300;
-		update vehiculo;
+		update new ResidentialLoanApplication(
+			Id = vehiculo.Id,
+			FSC_DeudaTCBuroUSD__c = 1000,
+			FSC_DeudaPrestamoBuroUSD__c = 5000,
+			FSC_CuotaPrestamoBuroUSD__c = 300
+		);
 
 		Test.startTest();
 		Map<String, Object> informeHipo = FSC_ControladorDocumentosAnalisisCredito.construirDatos(
@@ -318,19 +334,23 @@ private with sharing class FSC_InformeCreditoDecisionTest {
 			500000,
 			true
 		);
-		pymeRechazada.Status = 'Cerrada Perdida';
-		pymeRechazada.FSC_Subestado__c = 'Rechazado por análisis';
-		pymeRechazada.FSC_FechaAprobacion__c = null;
-		pymeRechazada.FSC_FechaYHoraAprobacionComite__c = null;
-		pymeRechazada.FSC_InstanciaAprobacion__c = 'Analista + Subgerente o Gerente';
-		pymeRechazada.FSC_VentasSalario__c = 400000;
-		pymeRechazada.FSC_Capital__c = 1000000;
-		pymeRechazada.FSC_DiaEstadoSituacion__c = 31;
-		pymeRechazada.FSC_MesEstadoSituacion__c = 'Diciembre';
-		pymeRechazada.FSC_AnoEstadoSituacion__c = 2025;
-		update pymeRechazada;
-		pymeRechazada.FSC_FechaCierrePerdida__c = Datetime.newInstance(2026, 12, 8, 15, 50, 0);
-		update pymeRechazada;
+		update new ResidentialLoanApplication(
+			Id = pymeRechazada.Id,
+			Status = 'Cerrada Perdida',
+			FSC_Subestado__c = 'Rechazado por análisis',
+			FSC_FechaAprobacion__c = null,
+			FSC_FechaYHoraAprobacionComite__c = null,
+			FSC_InstanciaAprobacion__c = 'Analista + Subgerente o Gerente',
+			FSC_VentasSalario__c = 400000,
+			FSC_Capital__c = 1000000,
+			FSC_DiaEstadoSituacion__c = 31,
+			FSC_MesEstadoSituacion__c = 'Diciembre',
+			FSC_AnoEstadoSituacion__c = 2025
+		);
+		update new ResidentialLoanApplication(
+			Id = pymeRechazada.Id,
+			FSC_FechaCierrePerdida__c = Datetime.newInstance(2026, 12, 8, 15, 50, 0)
+		);
 
 		LoanApplicant deudorPyme = new LoanApplicant(
 			LoanApplicationId = pymeRechazada.Id,
