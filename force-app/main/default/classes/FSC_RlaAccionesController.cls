@@ -1323,7 +1323,7 @@ public without sharing class FSC_RlaAccionesController {
 			FSC_TasaInteresAprobada__c = tasaInteresAprobada,
 			FSC_OtrasCondicionesComite__c = otrasCondicionesComite,
 			FSC_Aprobado_con_Condiciones__c = !esPasoAnalista,
-			FSC_SubetapaAnalisis__c = esPasoAnalista ? 'Comité o Instancia de Aprobación' : 'Aprobación de Cliente',
+			FSC_SubetapaAnalisis__c = 'Comité o Instancia de Aprobación',
 			FSC_SolicitudAprobadaPorComite__c = !esInstancia,
 			FSC_FechaYHoraAprobacionComite__c = esInstancia ? null : System.now()
 		);
@@ -2044,7 +2044,18 @@ public without sharing class FSC_RlaAccionesController {
 
 	@AuraEnabled
 	public static Map<String, Object> getRevisionDocumentosLegales(Id residentialLoanApplicationId) {
-		return FSC_DocumentoLegalService.contexto(residentialLoanApplicationId);
+		try {
+			return FSC_DocumentoLegalService.contexto(residentialLoanApplicationId);
+		} catch (AuraHandledException e) {
+			Id pagareId = FSC_DocumentoLegalService.obtenerPagareIdEnFirmas(residentialLoanApplicationId);
+			if (pagareId != null) {
+				return new Map<String, Object>{
+					'pagareId' => pagareId,
+					'listo' => true
+				};
+			}
+			throw e;
+		}
 	}
 
 	@AuraEnabled
@@ -2060,6 +2071,16 @@ public without sharing class FSC_RlaAccionesController {
 	@AuraEnabled
 	public static void validarDocumentosLegales(Id residentialLoanApplicationId) {
 		FSC_DocumentoLegalService.validar(residentialLoanApplicationId);
+	}
+
+	@AuraEnabled
+	public static Map<String, Object> validarPagareLegal(Id residentialLoanApplicationId) {
+		return FSC_DocumentoLegalService.validarPagare(residentialLoanApplicationId);
+	}
+
+	@AuraEnabled
+	public static Map<String, Object> validarContratoLegal(Id residentialLoanApplicationId) {
+		return FSC_DocumentoLegalService.validarContrato(residentialLoanApplicationId);
 	}
 
 	@AuraEnabled
