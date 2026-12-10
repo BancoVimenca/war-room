@@ -66,7 +66,7 @@ private class FSC_ConsumoSolicitudPDFController_Test {
 		setIfFieldExists(rla, rlaFieldMap, 'FSC_EsRefinanciamiento__c', true);
 		setIfFieldExists(rla, rlaFieldMap, 'FSC_EsConsolidacionDeudas__c', false);
 		setIfFieldExists(rla, rlaFieldMap, 'FSC_TipoDeudaCancelar__c', 'Préstamos y Tarjetas');
-		setIfFieldExists(rla, rlaFieldMap, 'FSC_Aplica_Garantia__c', true);
+		setIfFieldExists(rla, rlaFieldMap, 'FSC_Tipo_de_Garantia__c', 'Garantía Solidaria');
 		setIfFieldExists(rla, rlaFieldMap, 'FSC_TipoGarantia__c', 'Solidaria');
 		setIfFieldExists(rla, rlaFieldMap, 'FSC_Valor_de_la_Garantia__c', 300000);
 		setIfFieldExists(rla, rlaFieldMap, 'FSC_Descripcion_de_la_Garantia__c', 'Fiador solidario');
@@ -549,7 +549,7 @@ private class FSC_ConsumoSolicitudPDFController_Test {
 		System.assertEquals('', controller.laborTotalIngresos);
 		System.assertEquals('', controller.laborPrestaciones);
 		System.assertEquals('', controller.laborDescripcionOtrosIngresos);
-		System.assertEquals('No', controller.resumenPrestamoConGarantia);
+		System.assertEquals('Si', controller.resumenPrestamoConGarantia);
 		System.assertEquals('RD$ 90,000.00', controller.resumenMontoSolicitado);
 		System.assertEquals('Debito automatico', controller.resumenFormaPago);
 		System.assertEquals('18', controller.resumenPlazoActual);
