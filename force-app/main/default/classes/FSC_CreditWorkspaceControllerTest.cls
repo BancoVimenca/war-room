@@ -289,6 +289,7 @@ private class FSC_CreditWorkspaceControllerTest {
 		System.assertNotEquals(null, r6);
 	}
 
+	@isTest
 	static void testGetCreditApplicationsAllTabs() {
 		Test.startTest();
 		List<FSC_CreditWorkspaceController.CreditApplicationRow> allRows =
