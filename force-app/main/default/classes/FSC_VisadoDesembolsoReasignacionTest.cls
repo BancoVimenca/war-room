@@ -129,9 +129,9 @@ private class FSC_VisadoDesembolsoReasignacionTest {
 
 		System.runAs(u1) {
 			Test.startTest();
-			List<Map<String, String>> opciones = FSC_RlaAccionesController.getUsuariosGestionPlanilla(rla.Id);
+			List<Map<String, String>> opciones = FSC_VisadoDesembolsoController.getUsuariosGestionPlanilla(rla.Id);
 			System.assert(!opciones.isEmpty(), 'Debe listar los usuarios de la cola.');
-			FSC_RlaAccionesController.reasignarUsuarioGestionPlanilla(rla.Id, u2.Id);
+			FSC_VisadoDesembolsoController.reasignarUsuarioGestionPlanilla(rla.Id, u2.Id);
 			Test.stopTest();
 		}
 
@@ -145,7 +145,7 @@ private class FSC_VisadoDesembolsoReasignacionTest {
 		Boolean rechazoSinPermiso = false;
 		System.runAs(sinPermiso) {
 			try {
-				FSC_RlaAccionesController.getUsuariosGestionPlanilla(rla.Id);
+				FSC_VisadoDesembolsoController.getUsuariosGestionPlanilla(rla.Id);
 			} catch (AuraHandledException e) {
 				rechazoSinPermiso = true;
 			}
@@ -184,7 +184,7 @@ private class FSC_VisadoDesembolsoReasignacionTest {
 
 		System.runAs(u2) {
 			Test.startTest();
-			List<Map<String, String>> opciones = FSC_RlaAccionesController.getAssignableUsersForApproval(rla.Id);
+			List<Map<String, String>> opciones = FSC_VisadoDesembolsoController.getUsuariosControlDocumentos(rla.Id);
 			Boolean contieneU1 = false;
 			Boolean contieneU2 = false;
 			for (Map<String, String> opt : opciones) {
@@ -192,14 +192,14 @@ private class FSC_VisadoDesembolsoReasignacionTest {
 				if (opt.get('value') == u2.Id) contieneU2 = true;
 			}
 			System.assert(contieneU1 && contieneU2, 'Debe listar los miembros de la cola de control de documentos.');
-			FSC_RlaAccionesController.reasignarProcesoActual(rla.Id, u2.Id);
+			FSC_VisadoDesembolsoController.reasignarControlDocumentos(rla.Id, u2.Id);
 			Test.stopTest();
 		}
 
-		// Simular la ejecución administrativa (endpoint REST) para verificar actualización de ActorId y FSC_UsuarioControlDocumentos__c
-		FSC_RlaAccionesController.testBypassPermissions = true;
-		FSC_RlaAccionesController.reasignarProcesoActual(rla.Id, u2.Id);
-		FSC_RlaAccionesController.testBypassPermissions = false;
+		// Simular la ejecución administrativa directa para verificar actualización de ActorId y FSC_UsuarioControlDocumentos__c
+		FSC_VisadoDesembolsoController.testBypassPermissions = true;
+		FSC_VisadoDesembolsoController.reasignarControlDocumentos(rla.Id, u2.Id);
+		FSC_VisadoDesembolsoController.testBypassPermissions = false;
 
 		ResidentialLoanApplication refreshed = [
 			SELECT FSC_UsuarioControlDocumentos__c
