@@ -1354,6 +1354,9 @@ public with sharing class FSC_ConsumoSolicitudPDFController {
 
 	public String resumenPrestamoConGarantia {
 		get {
+			if (garantiasPdfSize > 0) {
+				return 'Si';
+			}
 			Object value = rlaValue('FSC_Prestamo_Con_Garantia__c');
 			if (value != null) {
 				return asBoolean(value) ? 'Si' : 'No';
