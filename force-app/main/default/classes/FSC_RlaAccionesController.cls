@@ -43,6 +43,12 @@ public without sharing class FSC_RlaAccionesController {
 	private static final String PERMISO_COMITE_CREDITO = 'FSC_CP_Comite_Credito';
 	private static final String PERMISO_PREVENCION_LAVADO_ACTIVOS = 'FSC_CP_Prevencion_Lavado_Activos';
 	private static final String PERMISO_CONTROL_DOCUMENTOS = 'FSC_CP_Recepcion_Control_Documentos';
+	private static final String PERMISO_DESEMBOLSO_CREDITOS = 'FSC_CP_Desembolso_Creditos';
+	private static final String PROCESO_RECEPCION_DOCS_DESEMBOLSO = 'FSC_RecepcionDocsDesembolso';
+	private static final Set<String> COLAS_APROBADORES_CONTROL_DOCS = new Set<String>{
+		'FSC_AprobadoresRecepcionYControlDeDocs',
+		'FSC_ColaRecepcionYControlDeDocumentos'
+	};
 	private static final String PERMISO_SUPERVISOR = 'FSC_CP_Supervisor';
 	private static final String PERMISO_OFICIAL_NEGOCIO = 'FSC_CP_Oficial_Negocio';
 	private static final String SUBESTADO_GENERACION_PAGARES = 'Generación de pagarés y plantillas';
@@ -407,8 +413,12 @@ public without sharing class FSC_RlaAccionesController {
 
 	@AuraEnabled(cacheable=true)
 	public static List<Map<String, String>> getAssignableUsersForApproval(Id residentialLoanApplicationId) {
-		validarPermisoSupervisorOAdministrador();
 		List<ProcessInstanceWorkitem> pendientes = getActiveWorkItems(residentialLoanApplicationId);
+		if (!pendientes.isEmpty() && pendientes[0].ProcessInstance.ProcessDefinition.DeveloperName == PROCESO_RECEPCION_DOCS_DESEMBOLSO) {
+			validarPermisoVisadoDesembolsoOSupervisorOAdmin();
+			return opcionesUsuariosColas(COLAS_APROBADORES_CONTROL_DOCS);
+		}
+		validarPermisoSupervisorOAdministrador();
 		if (pendientes.isEmpty() || pendientes[0].ProcessInstance.ProcessDefinition.DeveloperName != FSC_InstanciasCreditoService.PROCESO)
 			return getAssignableUsers();
 		Set<Id> permitidos = FSC_InstanciasCreditoService.usuariosPermitidos(
@@ -855,7 +865,6 @@ public without sharing class FSC_RlaAccionesController {
 
 	@AuraEnabled
 	public static void reasignarProcesoActual(Id residentialLoanApplicationId, Id newActorId) {
-		validarPermisoSupervisorOAdministrador();
 		if (residentialLoanApplicationId == null) {
 			throw new AuraHandledException('Solicitud requerida.');
 		}
@@ -864,6 +873,16 @@ public without sharing class FSC_RlaAccionesController {
 		}
 
 		List<ProcessInstanceWorkitem> workItems = getActiveWorkItems(residentialLoanApplicationId);
+		Boolean esVisadoDocsDesembolso =
+			!workItems.isEmpty() && workItems[0].ProcessInstance.ProcessDefinition.DeveloperName == PROCESO_RECEPCION_DOCS_DESEMBOLSO;
+		if (esVisadoDocsDesembolso) {
+			validarPermisoVisadoDesembolsoOSupervisorOAdmin();
+			if (!testBypassPermissions) {
+				validarUsuarioEnColas(COLAS_APROBADORES_CONTROL_DOCS, newActorId, 'Recepción y control de documentos');
+			}
+		} else {
+			validarPermisoSupervisorOAdministrador();
+		}
 		// El permiso de supervisor solo habilita estas revisiones de crédito.
 		if (!workItems.isEmpty() && workItems[0].ProcessInstance.ProcessDefinition.DeveloperName == FSC_InstanciasCreditoService.PROCESO) {
 			Set<Id> permitidos = FSC_InstanciasCreditoService.usuariosPermitidos(
@@ -880,12 +899,18 @@ public without sharing class FSC_RlaAccionesController {
 				WHERE Id = :residentialLoanApplicationId
 				LIMIT 1
 			];
-			if (solicitud.FSC_Subestado__c != 'Análisis de crédito') {
-				throw new AuraHandledException('El supervisor solo puede reasignar aprobaciones en Análisis de crédito.');
-			}
-			for (ProcessInstanceWorkitem workItem : workItems) {
-				if (!PROCESOS_REASIGNACION_SUPERVISOR.contains(workItem.ProcessInstance.ProcessDefinition.DeveloperName)) {
-					throw new AuraHandledException('El supervisor solo puede reasignar las revisiones de Analista, Supervisor o Comité.');
+			if (esVisadoDocsDesembolso) {
+				if (solicitud.FSC_Subestado__c != SUBESTADO_DOCS_DESEMBOLSO) {
+					throw new AuraHandledException('La solicitud no está en ' + SUBESTADO_DOCS_DESEMBOLSO + '.');
+				}
+			} else {
+				if (solicitud.FSC_Subestado__c != 'Análisis de crédito') {
+					throw new AuraHandledException('El supervisor solo puede reasignar aprobaciones en Análisis de crédito.');
+				}
+				for (ProcessInstanceWorkitem workItem : workItems) {
+					if (!PROCESOS_REASIGNACION_SUPERVISOR.contains(workItem.ProcessInstance.ProcessDefinition.DeveloperName)) {
+						throw new AuraHandledException('El supervisor solo puede reasignar las revisiones de Analista, Supervisor o Comité.');
+					}
 				}
 			}
 		}
@@ -943,6 +968,9 @@ public without sharing class FSC_RlaAccionesController {
 			else
 				cambio.FSC_UsuarioAnalista__c = newActorId;
 			update cambio;
+		} else if (esVisadoDocsDesembolso) {
+			update new ResidentialLoanApplication(Id = residentialLoanApplicationId, FSC_UsuarioControlDocumentos__c = newActorId);
+			FSC_VisadoDesembolsoSharingService.compartirConEquipoVisado(new Set<Id>{ residentialLoanApplicationId });
 		}
 	}
 
@@ -1660,18 +1688,19 @@ public without sharing class FSC_RlaAccionesController {
 
 	@AuraEnabled
 	public static List<Map<String, String>> getUsuariosGestionPlanilla(Id residentialLoanApplicationId) {
-		validarPermisoSupervisorOAdministrador();
+		validarPermisoVisadoDesembolsoOSupervisorOAdmin();
 		validarSolicitudEnSubestado(residentialLoanApplicationId, SUBESTADO_PENDIENTE_PLANILLA);
 		return opcionesUsuariosCola(COLA_GESTION_PLANILLAS);
 	}
 
 	@AuraEnabled
 	public static void reasignarUsuarioGestionPlanilla(Id residentialLoanApplicationId, Id usuarioId) {
-		validarPermisoSupervisorOAdministrador();
+		validarPermisoVisadoDesembolsoOSupervisorOAdmin();
 		validarSolicitudEnSubestado(residentialLoanApplicationId, SUBESTADO_PENDIENTE_PLANILLA);
 		validarUsuarioEnCola(COLA_GESTION_PLANILLAS, usuarioId, 'Gestión de planillas de desembolso');
 
 		update new ResidentialLoanApplication(Id = residentialLoanApplicationId, FSC_UsuarioGestionPlanilla__c = usuarioId);
+		FSC_VisadoDesembolsoSharingService.compartirConEquipoVisado(new Set<Id>{ residentialLoanApplicationId });
 	}
 
 	@AuraEnabled
@@ -1707,15 +1736,23 @@ public without sharing class FSC_RlaAccionesController {
 	}
 
 	private static List<Map<String, String>> opcionesUsuariosCola(String colaDeveloperName) {
+		return opcionesUsuariosColas(new Set<String>{ colaDeveloperName });
+	}
+
+	private static List<Map<String, String>> opcionesUsuariosColas(Set<String> colasDeveloperNames) {
 		List<Map<String, String>> opciones = new List<Map<String, String>>();
-		for (User usuario : obtenerUsuariosCola(colaDeveloperName)) {
+		for (User usuario : obtenerUsuariosColas(colasDeveloperNames)) {
 			opciones.add(new Map<String, String>{ 'label' => usuario.Name, 'value' => usuario.Id });
 		}
 		return opciones;
 	}
 
 	private static void validarUsuarioEnCola(String colaDeveloperName, Id usuarioId, String nombreCola) {
-		for (User usuario : obtenerUsuariosCola(colaDeveloperName)) {
+		validarUsuarioEnColas(new Set<String>{ colaDeveloperName }, usuarioId, nombreCola);
+	}
+
+	private static void validarUsuarioEnColas(Set<String> colasDeveloperNames, Id usuarioId, String nombreCola) {
+		for (User usuario : obtenerUsuariosColas(colasDeveloperNames)) {
 			if (usuario.Id == usuarioId) {
 				return;
 			}
@@ -1723,19 +1760,23 @@ public without sharing class FSC_RlaAccionesController {
 		throw new AuraHandledException('Seleccione un usuario activo de la cola de ' + nombreCola + '.');
 	}
 
-	private static List<User> obtenerUsuariosCola(String colaDeveloperName) {
+	private static List<User> obtenerUsuariosColas(Set<String> colasDeveloperNames) {
 		List<Group> colas = [
 			SELECT Id
 			FROM Group
-			WHERE Type = 'Queue' AND DeveloperName = :colaDeveloperName
-			LIMIT 1
+			WHERE Type = 'Queue' AND DeveloperName IN :colasDeveloperNames
 		];
 		if (colas.isEmpty()) {
 			return new List<User>();
 		}
 
-		Set<Id> miembros = FSC_RandomQueueApproverAction.collectCandidatePrincipalIds(colas[0].Id);
-		return [SELECT Id, Name FROM User WHERE Id IN :miembros AND IsActive = TRUE ORDER BY Name];
+		Set<Id> miembros = new Set<Id>();
+		for (Group cola : colas) {
+			miembros.addAll(FSC_RandomQueueApproverAction.collectCandidatePrincipalIds(cola.Id));
+		}
+		return miembros.isEmpty()
+			? new List<User>()
+			: [SELECT Id, Name FROM User WHERE Id IN :miembros AND IsActive = TRUE ORDER BY Name];
 	}
 
 	@AuraEnabled
@@ -3096,6 +3137,24 @@ public without sharing class FSC_RlaAccionesController {
 			return;
 		if (!FeatureManagement.checkPermission(PERMISO_ADMINISTRADOR)) {
 			throw new AuraHandledException(mensajeError);
+		}
+	}
+
+	private static Boolean tienePermisoVisadoDesembolso() {
+		return FeatureManagement.checkPermission(PERMISO_DESEMBOLSO_CREDITOS) ||
+			FeatureManagement.checkPermission(PERMISO_CONTROL_DOCUMENTOS);
+	}
+
+	private static void validarPermisoVisadoDesembolsoOSupervisorOAdmin() {
+		if (testBypassPermissions) {
+			return;
+		}
+		if (
+			!FeatureManagement.checkPermission(PERMISO_SUPERVISOR) &&
+			!FeatureManagement.checkPermission(PERMISO_ADMINISTRADOR) &&
+			!tienePermisoVisadoDesembolso()
+		) {
+			throw new AuraHandledException('Solo un usuario de visado de desembolso, Supervisor o Administrador puede reasignar esta etapa.');
 		}
 	}
 
