@@ -849,6 +849,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>FSC_VisadoDesembolsoController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>FSC_RlaAccionesControllerPrivilegedTest</apexClass>
         <enabled>true</enabled>
     </classAccesses>
