@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CompactLayout xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FSC_ResumenSolicitudCredito</fullName>
+    <fields>Name</fields>
+    <fields>FSC_NumeroSolicitud__c</fields>
+    <fields>AccountId</fields>
+    <fields>FSC_OficialCreador__c</fields>
+    <fields>FSC_OficinaOficialCreador__c</fields>
+    <fields>Status</fields>
+    <fields>FSC_Subestado__c</fields>
+    <label>Resumen Solicitud de Crédito</label>
+</CompactLayout>
