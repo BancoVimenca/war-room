@@ -722,9 +722,13 @@ public without sharing class FSC_RlaAccionesController {
 
 			requests.add(req);
 		}
+		Boolean instanciaAprobada = false;
 		for (Approval.ProcessResult result : Approval.process(requests)) {
 			if (!result.isSuccess()) {
 				throw new AuraHandledException('No se pudo aprobar el proceso de aprobación actual.' + getApprovalErrorDetail(result));
+			}
+			if (result.getInstanceStatus() == 'Approved') {
+				instanciaAprobada = true;
 			}
 		}
 
@@ -746,7 +750,7 @@ public without sharing class FSC_RlaAccionesController {
 			LIMIT 1
 		];
 
-		if (esAprobacionSimpleComite && !workItems.isEmpty()) {
+		if (esAprobacionSimpleComite && !workItems.isEmpty() && instanciaAprobada) {
 			rla.FSC_SolicitudAprobadaPorComite__c = true;
 			rla.FSC_FechaYHoraAprobacionComite__c = System.now();
 			// Una aprobacion simple conserva las condiciones solicitadas.
