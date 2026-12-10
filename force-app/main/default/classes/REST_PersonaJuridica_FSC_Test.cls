@@ -45,7 +45,7 @@ private with sharing class REST_PersonaJuridica_FSC_Test {
         pjDTO.ACC_CLIENTE_CONOCIDO_C                        = true;
         pjDTO.ACC_CODIGO_DEPOSITANTE_C                      = 'V12345';
         pjDTO.ACC_RESULTADO_VALIDACION_C                    = 'APROBADO';
-        pjDTO.ACC_RELACION_EXTERIOR_C                       = 'Importador';
+        pjDTO.ACC_RELACION_EXTERIOR_C                       = Account.ACC_Relacion_Exterior__c.getDescribe().getPicklistValues()[0].getValue();
         pjDTO.ACC_TIPO_DEPOSITANTE_C                        = 'Mayoristas';
         pjDTO.ACC_TIPO_PERSONA_PJ_C                         = 'E1F';
         pjDTO.ACC_INTERNET_BANKING_C                        = true;
@@ -107,6 +107,6 @@ private with sharing class REST_PersonaJuridica_FSC_Test {
         RestContext.response    = res;
 
         REST_PersonaJuridica_FSC.doPut();
-        System.assertEquals(200, RestContext.response.statusCode);
+        System.assertEquals(200, RestContext.response.statusCode, RestContext.response.responseBody != null ? RestContext.response.responseBody.toString() : 'null');
     }
 }
