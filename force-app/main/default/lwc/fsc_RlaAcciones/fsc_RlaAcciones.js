@@ -163,6 +163,7 @@ import FSC_GARANTIA_OBJECT from '@salesforce/schema/FSC_Garantia__c';
 import VEHICLE_MODEL_FIELD from '@salesforce/schema/FSC_Garantia__c.FSC_Modelo_Vehiculo__c';
 
 const PROCESS_GESTION_PLANILLAS_DESEMBOLSO = 'FSC_GestionPlanillasDeDesembolso';
+const PROCESS_RECEPCION_DOCS_DESEMBOLSO = 'FSC_RecepcionDocsDesembolso';
 const PROCESS_ANALISTA_CREDITO = 'FSC_AnalistasDeCredito';
 const PROCESOS_REASIGNACION_SUPERVISOR = [
 	PROCESS_ANALISTA_CREDITO,
@@ -1146,13 +1147,20 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		return Boolean(TIENE_PERMISO_ARCHIVO_CUSTODIA_VALORES) || this.hasAdminPermission;
 	}
 
+	get allowVisadoDesembolso() {
+		return Boolean(TIENE_PERMISO_DESEMBOLSO_CREDITOS) || Boolean(TIENE_PERMISO_CONTROL_DOCUMENTOS);
+	}
+
 	get allowReassignApproval() {
-		// El supervisor puede reasignar las tres revisiones de Análisis de crédito.
+		// El supervisor puede reasignar las tres revisiones de Análisis de crédito; visado de desembolso puede reasignar Recepción Docs Desembolso.
 		return (
 			this.hasAdminPermission ||
 			(Boolean(TIENE_PERMISO_SUPERVISOR) &&
 				this.substatus === 'Análisis de crédito' &&
-				PROCESOS_REASIGNACION_SUPERVISOR.includes(this.currentProcessDefinitionDeveloperName))
+				PROCESOS_REASIGNACION_SUPERVISOR.includes(this.currentProcessDefinitionDeveloperName)) ||
+			(this.allowVisadoDesembolso &&
+				this.substatus === 'Documentación para desembolso y firmas' &&
+				this.currentProcessDefinitionDeveloperName === PROCESS_RECEPCION_DOCS_DESEMBOLSO)
 		);
 	}
 
@@ -1642,7 +1650,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get showReasignarGestionPlanilla() {
-		return this.allowSupervisorOrAdmins && this.showGestionPlanillaAssignedBanner;
+		return (this.allowSupervisorOrAdmins || this.allowVisadoDesembolso) && this.showGestionPlanillaAssignedBanner;
 	}
 
 	// También se muestra sin usuario asignado para que un supervisor pueda asignarlo si la cola estaba vacía.
