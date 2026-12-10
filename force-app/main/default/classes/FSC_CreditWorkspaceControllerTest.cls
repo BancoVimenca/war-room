@@ -271,7 +271,6 @@ private class FSC_CreditWorkspaceControllerTest {
 	}
 
 	@IsTest
-	@isTest
 	static void testGetCreditApplicationsSubetapasYGeneral() {
 		Test.startTest();
 		List<FSC_CreditWorkspaceController.CreditApplicationRow> r1 = FSC_CreditWorkspaceController.getCreditApplications('analisis_validacion', '', 'ANALISTA');
