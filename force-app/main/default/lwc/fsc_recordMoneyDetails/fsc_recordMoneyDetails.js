@@ -16,8 +16,8 @@ const CREDIT_CREATION_SUBESTADO = 'Creación de crédito';
 const APPLICANT_SECTION = 'Datos del Solicitante';
 const PYME_PRIMARY_SECTION = 'Information';
 const DISBURSEMENT_SECTION = 'Datos del desembolso';
-const MIRROR_DISBURSEMENT_LEFT = ['FSC_InstanciaAprobacion__c', 'FSC_Plazo_meses__c'];
-const MIRROR_DISBURSEMENT_RIGHT = ['FSC_CodigoAprobacion__c'];
+const MIRROR_DISBURSEMENT_LEFT = ['FSC_InstanciaAprobacion__c', 'FSC_Plazo_meses__c', 'FSC_TasaInteresAprobada__c'];
+const MIRROR_DISBURSEMENT_RIGHT = ['FSC_CodigoAprobacion__c', 'FSC_CuotaAprobada__c'];
 const APPLICANT_CURRENCY = `${APPLICANT}.FSC_MonedaSalario__c`;
 const GUARANTEE_CURRENCY = `${GUARANTEE}.FSC_MonedaGarantia__c`;
 const CERTIFICATE_CURRENCY = `${GUARANTEE}.FSC_Moneda_Certificado_Deposito__c`;
@@ -167,14 +167,17 @@ export default class FscRecordMoneyDetails extends LightningElement {
 		if (!fieldInfo) {
 			return [];
 		}
+		const money = fieldInfo.dataType === 'Currency' || field === 'FSC_CuotaAprobada__c';
+		const amount = money ? getFieldValue(this.record.data, `${this.objectApiName}.${field}`) : null;
+		const currency = money ? this.currencyFor(field, sectionHeading) : null;
 		return [{
 			key: `${sectionKey}-${field}`,
 			apiName: field,
 			label: fieldInfo.label,
-			money: false,
-			amount: null,
-			hasAmount: false,
-			currency: null,
+			money,
+			amount,
+			hasAmount: amount != null,
+			currency,
 			editable: false,
 			editing: false,
 			required: false,
