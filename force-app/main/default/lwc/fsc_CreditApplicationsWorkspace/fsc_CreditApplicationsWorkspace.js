@@ -268,6 +268,7 @@ export default class Fsc_CreditApplicationsWorkspace extends NavigationMixin(Lig
 
     get generalTabs() {
         return this._mapTabs([
+            { value: 'mis_casos', label: '👤 Mis Solicitudes' },
             { value: 'finalizadas', label: '📦 Finalizadas / Histórico' },
             { value: 'todas', label: '📋 Todas las Solicitudes' }
         ]);
