@@ -707,8 +707,20 @@ public without sharing class FSC_RlaAccionesController {
 			);
 			return;
 		}
-		List<Approval.ProcessWorkitemRequest> requests = new List<Approval.ProcessWorkitemRequest>();
+		List<ProcessInstanceWorkitem> itemsToProcess = new List<ProcessInstanceWorkitem>();
+		Id currentUserId = UserInfo.getUserId();
 		for (ProcessInstanceWorkitem wi : workItems) {
+			if (wi.ActorId == currentUserId) {
+				itemsToProcess.add(wi);
+				break;
+			}
+		}
+		if (itemsToProcess.isEmpty() && !workItems.isEmpty()) {
+			itemsToProcess.add(workItems[0]);
+		}
+
+		List<Approval.ProcessWorkitemRequest> requests = new List<Approval.ProcessWorkitemRequest>();
+		for (ProcessInstanceWorkitem wi : itemsToProcess) {
 			Approval.ProcessWorkitemRequest req = new Approval.ProcessWorkitemRequest();
 			req.setWorkitemId(wi.Id);
 			req.setAction('Approve');
@@ -840,8 +852,20 @@ public without sharing class FSC_RlaAccionesController {
 		List<ProcessInstanceWorkitem> workItems = getActiveWorkItems(residentialLoanApplicationId);
 		validateCurrentUserCanActOnWorkItems(workItems);
 
-		List<Approval.ProcessWorkitemRequest> requests = new List<Approval.ProcessWorkitemRequest>();
+		List<ProcessInstanceWorkitem> itemsToProcess = new List<ProcessInstanceWorkitem>();
+		Id currentUserId = UserInfo.getUserId();
 		for (ProcessInstanceWorkitem wi : workItems) {
+			if (wi.ActorId == currentUserId) {
+				itemsToProcess.add(wi);
+				break;
+			}
+		}
+		if (itemsToProcess.isEmpty() && !workItems.isEmpty()) {
+			itemsToProcess.add(workItems[0]);
+		}
+
+		List<Approval.ProcessWorkitemRequest> requests = new List<Approval.ProcessWorkitemRequest>();
+		for (ProcessInstanceWorkitem wi : itemsToProcess) {
 			Approval.ProcessWorkitemRequest req = new Approval.ProcessWorkitemRequest();
 			req.setWorkitemId(wi.Id);
 			req.setAction('Reject');
