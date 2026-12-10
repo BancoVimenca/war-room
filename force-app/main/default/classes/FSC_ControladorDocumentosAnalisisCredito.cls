@@ -291,7 +291,8 @@ public with sharing class FSC_ControladorDocumentosAnalisisCredito {
 		datos.oficialNegocios = primerTexto(new List<String>{ solicitud.FSC_CreatedBy_Name__c, solicitud.CreatedBy?.Name });
 		datos.sucursal = resolverEtiquetaSucursal(solicitud.CreatedBy?.FSC_Sucursal__c);
 		datos.analista = texto(solicitud.FSC_UsuarioAnalista__r?.Name);
-		datos.fechaEvaluacion = formatearFecha(Date.today());
+		Date fechaEvaluacionAnalista = FSC_ConsultaDocumentosAnalisisCredito.seleccionarFechaEvaluacionAnalista(solicitud.Id);
+		datos.fechaEvaluacion = formatearFecha(fechaEvaluacionAnalista ?? Date.today());
 		datos.montoSolicitado = formatearDineroSolicitud(montoSolicitado);
 		datos.plazoMeses = primerTexto(new List<String>{ texto(solicitud.FSC_PlazoMeses__c), solicitud.FSC_Plazo_meses__c });
 		datos.tasaInteres = formatearPorcentaje(solicitud.FSC_TasaInteres__c);
