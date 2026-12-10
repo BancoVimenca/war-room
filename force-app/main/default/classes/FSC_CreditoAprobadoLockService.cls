@@ -1,6 +1,7 @@
 public without sharing class FSC_CreditoAprobadoLockService {
 	private static final String PERMISO_ADMINISTRADOR = 'FSC_CP_Administrador';
 	private static final String MENSAJE_BLOQUEO = 'No es posible editar esta información del crédito ya que se encuentra Aprobada';
+	private static final Set<String> SUBESTADOS_EDICION_GARANTIA_PERMITIDA = new Set<String>{ 'Desembolso' };
 	private static final Set<String> CAMPOS_TASADOR_EDITABLES = new Set<String>{
 		'FSC_EsTasadorExterno__c',
 		'FSC_NombreTasadorExterno__c',
@@ -217,6 +218,15 @@ public without sharing class FSC_CreditoAprobadoLockService {
 	}
 
 	public static void validarGarantias(List<FSC_Garantia__c> registros, Map<Id, FSC_Garantia__c> anteriores, Boolean esActualizacion) {
+		validarGarantias(registros, anteriores, esActualizacion, Trigger.isExecuting && Trigger.isDelete);
+	}
+
+	public static void validarGarantias(
+		List<FSC_Garantia__c> registros,
+		Map<Id, FSC_Garantia__c> anteriores,
+		Boolean esActualizacion,
+		Boolean esEliminacion
+	) {
 		if (esAdministrador() || registros == null || registros.isEmpty()) {
 			return;
 		}
@@ -226,9 +236,14 @@ public without sharing class FSC_CreditoAprobadoLockService {
 			return;
 		}
 
+		Boolean esBorrado = esEliminacion == true;
+		Set<Id> solicitudesDesembolso = !esBorrado
+			? obtenerSolicitudesConSubestado(solicitudesAprobadas, SUBESTADOS_EDICION_GARANTIA_PERMITIDA)
+			: new Set<Id>();
+
 		for (FSC_Garantia__c registro : registros) {
 			Id solicitudId = (Id) registro.get('FSC_Residential_Loan_Application__c');
-			if (!solicitudesAprobadas.contains(solicitudId)) {
+			if (!solicitudesAprobadas.contains(solicitudId) || (!esBorrado && solicitudesDesembolso.contains(solicitudId))) {
 				continue;
 			}
 
@@ -326,6 +341,21 @@ public without sharing class FSC_CreditoAprobadoLockService {
 			solicitudesAprobadas.add(solicitud.Id);
 		}
 		return solicitudesAprobadas;
+	}
+
+	private static Set<Id> obtenerSolicitudesConSubestado(Set<Id> solicitudesIds, Set<String> subestadosPermitidos) {
+		Set<Id> resultado = new Set<Id>();
+		if (solicitudesIds == null || solicitudesIds.isEmpty() || subestadosPermitidos == null || subestadosPermitidos.isEmpty()) {
+			return resultado;
+		}
+		for (ResidentialLoanApplication solicitud : [
+			SELECT Id
+			FROM ResidentialLoanApplication
+			WHERE Id IN :solicitudesIds AND FSC_Subestado__c IN :subestadosPermitidos
+		]) {
+			resultado.add(solicitud.Id);
+		}
+		return resultado;
 	}
 
 	// Las claves del describe vienen en minúsculas, por eso todos los conjuntos se comparan en minúsculas.

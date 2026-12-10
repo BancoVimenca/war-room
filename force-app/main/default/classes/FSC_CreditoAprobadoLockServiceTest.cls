@@ -210,4 +210,48 @@ private class FSC_CreditoAprobadoLockServiceTest {
 			Assert.areEqual(esAdmin ? 0 : 1, errores(montoCambiado), 'La planilla nunca cambia un valor ya aprobado.');
 		}
 	}
+
+	@IsTest
+	static void garantiasEnDesembolsoPermitenAgregarYModificarPeroNoEliminar() {
+		User noAdmin = crearUsuarioNoAdministrador();
+		ResidentialLoanApplication rla = createRlaAprobada();
+		update new ResidentialLoanApplication(Id = rla.Id, FSC_Subestado__c = 'Desembolso');
+
+		System.runAs(noAdmin) {
+			Boolean esAdmin = FeatureManagement.checkPermission('FSC_CP_Administrador');
+
+			FSC_Garantia__c garantiaNueva = new FSC_Garantia__c(
+				FSC_Residential_Loan_Application__c = rla.Id,
+				FSC_Descripcion_de_la_Garantia__c = 'Garantía agregada en desembolso'
+			);
+			FSC_CreditoAprobadoLockService.validarGarantias(new List<FSC_Garantia__c>{ garantiaNueva }, null, false, false);
+			Assert.areEqual(0, errores(garantiaNueva), 'En Desembolso debe permitirse agregar garantías.');
+
+			Id garantiaId = fakeId(FSC_Garantia__c.SObjectType, 2);
+			FSC_Garantia__c anterior = new FSC_Garantia__c(
+				Id = garantiaId,
+				FSC_Residential_Loan_Application__c = rla.Id,
+				FSC_Descripcion_de_la_Garantia__c = 'Original'
+			);
+			FSC_Garantia__c actual = new FSC_Garantia__c(
+				Id = garantiaId,
+				FSC_Residential_Loan_Application__c = rla.Id,
+				FSC_Descripcion_de_la_Garantia__c = 'Modificada en desembolso'
+			);
+			FSC_CreditoAprobadoLockService.validarGarantias(
+				new List<FSC_Garantia__c>{ actual },
+				new Map<Id, FSC_Garantia__c>{ garantiaId => anterior },
+				true,
+				false
+			);
+			Assert.areEqual(0, errores(actual), 'En Desembolso debe permitirse modificar garantías.');
+
+			FSC_Garantia__c garantiaEliminada = new FSC_Garantia__c(
+				Id = garantiaId,
+				FSC_Residential_Loan_Application__c = rla.Id
+			);
+			FSC_CreditoAprobadoLockService.validarGarantias(new List<FSC_Garantia__c>{ garantiaEliminada }, null, false, true);
+			Assert.areEqual(esAdmin ? 0 : 1, errores(garantiaEliminada), 'En Desembolso debe mantenerse bloqueada la eliminación.');
+		}
+	}
 }

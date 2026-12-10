@@ -1106,37 +1106,37 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Ano_Vehiculo__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Clase_de_Garantia__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Codigo_Clase_Garantia__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Codigo_Marca_Vehiculo__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Codigo_Modelo_Vehiculo__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Codigo_Tipo_Garantia__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Color_Vehiculo__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1146,32 +1146,32 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Concesionario__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Descripcion_de_la_Garantia__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Emisor_Certificado_Deposito__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_EsTasadorExterno__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Es_Concesionario_Dealer__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Fecha_Certificado_Deposito__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1181,12 +1181,12 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Fecha_Expedicion_Titulo__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Fecha_Expedicion_Vehiculo__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1196,7 +1196,7 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Fecha_Tasacion__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1206,12 +1206,12 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Marca_Vehiculo__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Metros_Cuadrados_de_Construccion__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1221,32 +1221,32 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Modelo_Vehiculo__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_MonedaGarantia__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Moneda_Certificado_Deposito__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Monto_Certificado_Deposito__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Monto_Inicial_Avance_Pagado__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_NombreTasadorExterno__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1261,77 +1261,77 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Numero_Certificado_Deposito__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Numero_Chasis_Vehiculo__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Numero_Matricula__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Numero_Placa_Vehiculo__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Numero_Titulo__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Precio_de_Venta__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Proposito_Garantia_Hipotecario__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Registro_de_Titulos__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_SaldoPrimeraHipoteca__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Serial_Motor_Vehiculo__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Tasado_Por__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Tipo_Vehiculo__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Tipo_de_Garantia__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Tipo_de_Inmueble__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Titular_Certificado_Deposito__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1341,27 +1341,27 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Ubicacion__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Valor_Inmueble__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Valor_Mejoras__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Valor_Tasado__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
+        <editable>true</editable>
         <field>FSC_Garantia__c.FSC_Valor_Vehiculo__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -2269,9 +2269,9 @@
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
     <objectPermissions>
-        <allowCreate>false</allowCreate>
+        <allowCreate>true</allowCreate>
         <allowDelete>false</allowDelete>
-        <allowEdit>false</allowEdit>
+        <allowEdit>true</allowEdit>
         <allowRead>true</allowRead>
         <modifyAllRecords>false</modifyAllRecords>
         <object>FSC_Garantia__c</object>
