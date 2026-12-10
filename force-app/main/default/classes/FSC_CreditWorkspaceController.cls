@@ -227,7 +227,7 @@ public with sharing class FSC_CreditWorkspaceController {
 			}
 
 			// Etapa Análisis de Crédito (exclusiva)
-			if (rla.FSC_Subestado__c == 'Análisis de crédito') {
+			if (rla.FSC_Subestado__c == 'Análisis de crédito' && rla.FSC_SubetapaAnalisis__c != 'Aprobación de Cliente') {
 				metrics.enAnalisis++;
 			}
 
