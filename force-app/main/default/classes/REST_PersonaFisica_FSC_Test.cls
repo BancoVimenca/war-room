@@ -63,7 +63,7 @@ private with sharing class REST_PersonaFisica_FSC_Test {
         pfDTO.ACC_PROVINCIA_NACIMIENTO_C                = '02';
         pfDTO.Ciudad_Nacimiento_Codigo_c                = 101;
         pfDTO.ACC_CIUDAD_DE_NACIMIENTO_C                = 'BONAO';
-        pfDTO.ACC_RELACION_EXTERIOR_C                   = 'Importador';
+        pfDTO.ACC_RELACION_EXTERIOR_C                   = Account.ACC_Relacion_Exterior__c.getDescribe().getPicklistValues()[0].getValue();
         pfDTO.ACC_APLICA_FATCA_C                        = true;
         pfDTO.ACC_TIPO_PERSONA_PF_C                     = 'P6';
         pfDTO.ACC_POSEE_OTRA_NACIONALIDAD_C             = true;
@@ -172,6 +172,6 @@ private with sharing class REST_PersonaFisica_FSC_Test {
 
         Test.setMock(HttpCalloutMock.class, new INT007TestMock('PF'));
         REST_PersonaFisica_FSC.doPut();
-        System.assertEquals(200, RestContext.response.statusCode);
+        System.assertEquals(200, RestContext.response.statusCode, RestContext.response.responseBody != null ? RestContext.response.responseBody.toString() : 'null');
     }
 }
