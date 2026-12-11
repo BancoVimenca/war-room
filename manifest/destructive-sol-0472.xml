@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>AARParticipantDataHomologationBatch</members>
+        <members>AccountDocumentClassifierBatch</members>
+        <members>AccountDocumentClassifierBatchTest</members>
+        <members>AccountMigrationBatch</members>
+        <members>AccountMigrationService</members>
+        <members>AccountMigrationServiceTest</members>
+        <members>AccountNoCustomerConversionBatch</members>
+        <members>AccountNoCustomerConversionService</members>
+        <members>AccountNoCustomerConversionTest</members>
+        <members>AccountNoCustomerRSPBatch</members>
+        <members>AccountNoCustomerRSPBatchTest</members>
+        <members>AccountParticipantRegularizationBatch</members>
+        <members>BackupNoCustomerCIFBatch</members>
+        <members>BackupNoCustomerCIFBatchTest</members>
+        <members>CCRReferenceDataReconciliationBatch</members>
+        <members>CCRReferenceDataReconciliationBatch_Test</members>
+        <members>CCRReferenceRemediationBatch</members>
+        <members>CCRReferenceRemediationBatch_Test</members>
+        <members>CompanyNoCustomerRemediationBatch</members>
+        <members>ConvertDuplicatesBatch</members>
+        <members>ConvertDuplicatesBatchTest</members>
+        <members>CustomerChildHomologationBatch</members>
+        <members>CustomerChildHomologationBatchTest</members>
+        <members>CustomerChildReconciliationService</members>
+        <members>FARSignerAbanksRegularizationBatch</members>
+        <members>LeadSanitizationConversionBatch</members>
+        <members>LeadSanitizationConversionBatchTest</members>
+        <members>SOL00000029_Test</members>
+        <members>VFS_ParticipantesBatch</members>
+        <members>VFS_ParticipantesBatchTest</members>
+        <name>ApexClass</name>
+    </types>
+    <version>66.0</version>
+</Package>

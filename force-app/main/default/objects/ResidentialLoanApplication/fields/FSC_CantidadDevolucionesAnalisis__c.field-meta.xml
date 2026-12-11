@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FSC_CantidadDevolucionesAnalisis__c</fullName>
+    <defaultValue>0</defaultValue>
+    <description>Contador acumulado de veces que la solicitud de crédito ha sido devuelta desde Análisis de Crédito hacia el Oficial de Negocios.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Cantidad acumulada de devoluciones entre Análisis de Crédito y el Oficial de Negocios.</inlineHelpText>
+    <label>Cantidad de devoluciones de análisis</label>
+    <precision>3</precision>
+    <required>false</required>
+    <scale>0</scale>
+    <trackHistory>true</trackHistory>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>

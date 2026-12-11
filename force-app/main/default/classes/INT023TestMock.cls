@@ -1,0 +1,19 @@
+@IsTest
+global class INT023TestMock  implements HttpCalloutMock {
+
+    String pf_pj;
+     
+    global INT023TestMock(String pf_pj){
+        this.pf_pj = pf_pj;
+    }
+    global HttpResponse respond(HttpRequest req) {
+        HttpResponse res = new HttpResponse();
+        res.setHeader('Content-Type', 'application/json');
+        res.setStatusCode(200);
+        if(this.pf_pj.equals('PF'))
+        	res.setBody('<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsa="http://schemas.xmlsoap.org/ws/2004/08/addressing" xmlns:wsse="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd"> <soap:Header> <wsa:Action>http://crmintegration.local/ConsultaBloqueosResponse</wsa:Action> <wsa:MessageID>urn:uuid:d5b0a21a-99c4-4ab7-a1fb-e5a9dd3950d4</wsa:MessageID> <wsa:RelatesTo>urn:uuid:2be7cdcf-26b9-45b9-87ff-98b946126430</wsa:RelatesTo> <wsa:To>http://schemas.xmlsoap.org/ws/2004/08/addressing/role/anonymous</wsa:To> <wsse:Security> <wsu:Timestamp wsu:Id="Timestamp-793a80d5-9786-4ac8-b2a3-a0897133d18e"> <wsu:Created>2018-02-23T10:49:00Z</wsu:Created> <wsu:Expires>2018-02-23T10:54:00Z</wsu:Expires> </wsu:Timestamp> </wsse:Security> </soap:Header> <soap:Body> <ListOfBREAIFuncionGeneral xmlns="http://www.siebel.com/xml/BR%20EAI%20Bloqueos%20Response%20IO"> <Result> <ErrorCode>000</ErrorCode> <ErrorText>TRANSACCION PROCESADA</ErrorText> <Bloqueos> <CausaBloqueo>Impago</CausaBloqueo> <ComentarioBloqueo>Bloqueo 1</ComentarioBloqueo> <DescripcionBloqueo>Bloqueo 1 por impago</DescripcionBloqueo> <FechaBloqueo>03/25/2014</FechaBloqueo> <FechaVencimientoBloqueo>03/25/2015</FechaVencimientoBloqueo> <MontoBloqueo>2000.54</MontoBloqueo> <NumDocumentoBloqueo>345353</NumDocumentoBloqueo> <OficinaBloqueo>65</OficinaBloqueo> <UsuarioBloqueo>U239420 - Pedro G.</UsuarioBloqueo> </Bloqueos> </Result> </ListOfBREAIFuncionGeneral> </soap:Body> </soap:Envelope>');
+        else if (this.pf_pj.equals('PJ'))
+        	res.setBody('<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:wsa="http://schemas.xmlsoap.org/ws/2004/08/addressing" xmlns:wsse="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd" xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd"> <soap:Header> <wsa:Action>http://crmintegration.local/ConsultaRestriccionResponse</wsa:Action> <wsa:MessageID>urn:uuid:2de168be-5be5-4cb0-a8b1-54d859e946f5</wsa:MessageID> <wsa:RelatesTo>urn:uuid:d274f02f-63af-4c75-809e-66e395e98eee</wsa:RelatesTo> <wsa:To>http://schemas.xmlsoap.org/ws/2004/08/addressing/role/anonymous</wsa:To> <wsse:Security> <wsu:Timestamp wsu:Id="Timestamp-4677ed60-ecc2-450e-b9f4-d7b9dc358990"> <wsu:Created>2018-02-24T10:00:03Z</wsu:Created> <wsu:Expires>2018-02-24T10:05:03Z</wsu:Expires> </wsu:Timestamp> </wsse:Security> </soap:Header> <soap:Body> <ListOfBREAIFuncionGeneral xmlns="http://www.siebel.com/xml/BR%20EAI%20Restricciones%20Response%20IO"> <Result> <ErrorCode>000</ErrorCode> <ErrorText>TRANSACCION PROCESADA</ErrorText> <Restricciones> <ComentarioRestriccion>O.J. DETERMINACION HEREDEROS</ComentarioRestriccion> <FechaRestriccion>11/21/2017</FechaRestriccion> <FechaVencimientoRestriccion>04/07/2045</FechaVencimientoRestriccion> <NumDocumentoRestriccion>2873674628</NumDocumentoRestriccion> <OficinaRestriccion>6627</OficinaRestriccion> <OrigenRestriccion>Oficina</OrigenRestriccion> <TipoRestriccion>16</TipoRestriccion> <UsuarioRestriccion>KMANC001</UsuarioRestriccion> <Activa>Y</Activa> </Restricciones> </Result> </ListOfBREAIFuncionGeneral> </soap:Body> </soap:Envelope>');
+        return res; 
+    }
+}

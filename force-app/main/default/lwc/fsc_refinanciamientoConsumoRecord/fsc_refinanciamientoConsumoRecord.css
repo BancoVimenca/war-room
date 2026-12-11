@@ -1,0 +1,77 @@
+.spinner-box {
+	min-height: 4rem;
+	position: relative;
+}
+
+.estado-badge {
+	display: inline-block;
+	padding: 0.2rem 0.6rem;
+	border-radius: 1rem;
+	font-size: 0.75rem;
+	font-weight: 600;
+}
+
+.estado-badge_editable {
+	background-color: #e3f5ec;
+	color: #194e31;
+}
+
+.estado-badge_readonly {
+	background-color: #f3f3f3;
+	color: #444444;
+}
+
+.kpi-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+	gap: 0.5rem;
+}
+
+.kpi-card {
+	background: #f8f9fb;
+	border: 1px solid #e5e5e5;
+	border-radius: 0.375rem;
+	padding: 0.55rem 0.75rem;
+	display: flex;
+	flex-direction: column;
+}
+
+.kpi-card_accent {
+	border-left: 3px solid #0176d3;
+}
+
+.kpi-card_primary {
+	border-left: 3px solid #2e844a;
+}
+
+.kpi-label {
+	font-size: 0.7rem;
+	text-transform: uppercase;
+	color: #5c5c5c;
+	letter-spacing: 0.02em;
+}
+
+.kpi-value {
+	font-size: 0.95rem;
+	font-weight: 700;
+	color: #181818;
+	margin-top: 0.15rem;
+}
+
+.info-banner {
+	background-color: #eef4ff;
+	border-left: 3px solid #0176d3;
+	color: #16325c;
+	padding: 0.5rem 0.75rem;
+	border-radius: 0.25rem;
+	font-size: 0.8125rem;
+}
+
+.readonly-banner {
+	background-color: #f3f3f3;
+	border-left: 3px solid #706e6b;
+	color: #3e3e3c;
+	padding: 0.45rem 0.75rem;
+	border-radius: 0.25rem;
+	font-size: 0.8125rem;
+}

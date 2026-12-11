@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FSC_FechaCierrePerdida__c</fullName>
+    <description>SOL-0386: Fecha y hora exacta en que la solicitud pasó a Cerrada Perdida. Base de la vigencia de 45 días para retomar la solicitud.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Fecha y hora del cierre como Cerrada Perdida. Se limpia al retomar la solicitud.</inlineHelpText>
+    <label>Fecha cierre perdida</label>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <type>DateTime</type>
+</CustomField>
