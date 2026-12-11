@@ -377,9 +377,13 @@ public without sharing class FSC_RlaAccionesController {
 				result.put('isAnalystStage', paso == 'Analista');
 				result.put('isSupervisorReplacement', reemplazoSupervisor);
 				result.put('isCommitteeStage', new Set<String>{ 'VPEjecutivo', 'VPBanca', 'ComiteII', 'ComiteSuperior' }.contains(paso));
+				Boolean analistaPuedeAprobar =
+					solicitud.FSC_InstanciaAprobacion__c == FSC_InstanciasCreditoService.ANALISTA ||
+					solicitud.FSC_InstanciaAprobacion__c == FSC_InstanciasCreditoService.ANALISTA_GERENCIA;
 				result.put(
 					'canApproveWithConditions',
-					new Set<String>{ 'Analista', 'Subgerente', 'Gerente', 'SubgerenteOGerente', 'VPEjecutivo', 'VPBanca', 'ComiteII', 'ComiteSuperior' }.contains(paso)
+					(paso == 'Analista' && analistaPuedeAprobar) ||
+						new Set<String>{ 'Subgerente', 'Gerente', 'SubgerenteOGerente', 'VPEjecutivo', 'VPBanca', 'ComiteII', 'ComiteSuperior' }.contains(paso)
 				);
 				result.put(
 					'isAnalistaGerenciaInstance',
@@ -1314,6 +1318,21 @@ public without sharing class FSC_RlaAccionesController {
 			!new Set<String>{ 'Analista', 'Subgerente', 'Gerente', 'SubgerenteOGerente', 'VPEjecutivo', 'VPBanca', 'ComiteII', 'ComiteSuperior' }.contains(pasoActual)
 		) {
 			throw new AuraHandledException('Las condiciones no pueden registrarse en esta etapa del proceso.');
+		}
+		if (esInstancia && esPasoAnalista) {
+			ResidentialLoanApplication rlaInstancia = [
+				SELECT FSC_InstanciaAprobacion__c
+				FROM ResidentialLoanApplication
+				WHERE Id = :residentialLoanApplicationId
+				WITH USER_MODE
+				LIMIT 1
+			];
+			if (
+				rlaInstancia.FSC_InstanciaAprobacion__c != FSC_InstanciasCreditoService.ANALISTA &&
+				rlaInstancia.FSC_InstanciaAprobacion__c != FSC_InstanciasCreditoService.ANALISTA_GERENCIA
+			) {
+				throw new AuraHandledException('En esta instancia el analista solo puede recomendar o desestimar.');
+			}
 		}
 
 		ResidentialLoanApplication upd = new ResidentialLoanApplication(
