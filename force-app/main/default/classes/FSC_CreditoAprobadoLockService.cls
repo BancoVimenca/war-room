@@ -1,7 +1,10 @@
 public without sharing class FSC_CreditoAprobadoLockService {
 	private static final String PERMISO_ADMINISTRADOR = 'FSC_CP_Administrador';
 	private static final String MENSAJE_BLOQUEO = 'No es posible editar esta información del crédito ya que se encuentra Aprobada';
-	private static final Set<String> SUBESTADOS_EDICION_GARANTIA_PERMITIDA = new Set<String>{ 'Desembolso' };
+	private static final Set<String> SUBESTADOS_EDICION_GARANTIA_PERMITIDA = new Set<String>{
+		'Desembolso',
+		'Pendiente Planilla de Desembolso'
+	};
 	private static final Set<String> CAMPOS_TASADOR_EDITABLES = new Set<String>{
 		'FSC_EsTasadorExterno__c',
 		'FSC_NombreTasadorExterno__c',
