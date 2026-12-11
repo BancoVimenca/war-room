@@ -570,7 +570,7 @@
   &quot;dataType&quot; : &quot;Text&quot;,
   &quot;dateFormat&quot; : &quot;MM-dd-yyyy&quot;,
   &quot;disOnTplt&quot; : false,
-  &quot;expression&quot; : &quot;%IP_ObtenerDatosUser:User|1:Name%&quot;,
+  &quot;expression&quot; : &quot;IF(%IP_ObtenerDatosRLA:RLA|1:FSC_Vendedor__c% != null &amp;&amp; %IP_ObtenerDatosRLA:RLA|1:FSC_Vendedor__c% != \&quot;\&quot;, %IP_ObtenerDatosRLA:RLA|1:FSC_Vendedor__c%, %IP_ObtenerDatosRLA:RLA|1:CreatedBy.Name%)&quot;,
   &quot;hide&quot; : false,
   &quot;hideGroupSep&quot; : false,
   &quot;inputWidth&quot; : 12,
@@ -2268,6 +2268,144 @@
 }</propertySetConfig>
             <sequenceNumber>6.0</sequenceNumber>
             <type>Custom Lightning Web Component</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_EsRefinanciamiento__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  &quot;HTMLTemplateId&quot; : &quot;&quot;,
+  &quot;accessibleInFutureSteps&quot; : false,
+  &quot;conditionType&quot; : &quot;Hide if False&quot;,
+  &quot;controlWidth&quot; : 2,
+  &quot;defaultValue&quot; : &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_EsRefinanciamiento__c%&quot;,
+  &quot;disOnTplt&quot; : false,
+  &quot;help&quot; : false,
+  &quot;helpText&quot; : &quot;&quot;,
+  &quot;hide&quot; : false,
+  &quot;inputWidth&quot; : 12,
+  &quot;label&quot; : &quot;¿ES REFINANCIAMIENTO?&quot;,
+  &quot;readOnly&quot; : true,
+  &quot;repeat&quot; : false,
+  &quot;required&quot; : false,
+  &quot;show&quot; : null,
+  &quot;showInputWidth&quot; : false
+}</propertySetConfig>
+            <sequenceNumber>47.0</sequenceNumber>
+            <type>Checkbox</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_SolicitudMedianteReferidor__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  &quot;HTMLTemplateId&quot; : &quot;&quot;,
+  &quot;accessibleInFutureSteps&quot; : false,
+  &quot;conditionType&quot; : &quot;Hide if False&quot;,
+  &quot;controlWidth&quot; : 2,
+  &quot;defaultValue&quot; : &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_SolicitudMedianteReferidor__c%&quot;,
+  &quot;disOnTplt&quot; : false,
+  &quot;help&quot; : false,
+  &quot;helpText&quot; : &quot;&quot;,
+  &quot;hide&quot; : false,
+  &quot;inputWidth&quot; : 12,
+  &quot;label&quot; : &quot;¿SOLICITUD MEDIANTE REFERIDOR?&quot;,
+  &quot;readOnly&quot; : true,
+  &quot;repeat&quot; : false,
+  &quot;required&quot; : false,
+  &quot;show&quot; : null,
+  &quot;showInputWidth&quot; : false
+}</propertySetConfig>
+            <sequenceNumber>48.0</sequenceNumber>
+            <type>Checkbox</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_Referidor__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  &quot;HTMLTemplateId&quot; : &quot;&quot;,
+  &quot;accessibleInFutureSteps&quot; : false,
+  &quot;conditionType&quot; : &quot;Hide if False&quot;,
+  &quot;controlWidth&quot; : 3,
+  &quot;defaultValue&quot; : &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_Referidor__c%&quot;,
+  &quot;disOnTplt&quot; : false,
+  &quot;help&quot; : false,
+  &quot;helpText&quot; : &quot;&quot;,
+  &quot;hide&quot; : false,
+  &quot;inputWidth&quot; : 12,
+  &quot;label&quot; : &quot;NOMBRE DEL REFERIDOR&quot;,
+  &quot;readOnly&quot; : true,
+  &quot;repeat&quot; : false,
+  &quot;required&quot; : false,
+  &quot;show&quot; : null,
+  &quot;showInputWidth&quot; : false
+}</propertySetConfig>
+            <sequenceNumber>49.0</sequenceNumber>
+            <type>Text</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_Vendedor__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  &quot;HTMLTemplateId&quot; : &quot;&quot;,
+  &quot;accessibleInFutureSteps&quot; : false,
+  &quot;conditionType&quot; : &quot;Hide if False&quot;,
+  &quot;controlWidth&quot; : 3,
+  &quot;defaultValue&quot; : &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_Vendedor__c%&quot;,
+  &quot;disOnTplt&quot; : false,
+  &quot;help&quot; : false,
+  &quot;helpText&quot; : &quot;&quot;,
+  &quot;hide&quot; : false,
+  &quot;inputWidth&quot; : 12,
+  &quot;label&quot; : &quot;VENDEDOR&quot;,
+  &quot;readOnly&quot; : true,
+  &quot;repeat&quot; : false,
+  &quot;required&quot; : false,
+  &quot;show&quot; : null,
+  &quot;showInputWidth&quot; : false
+}</propertySetConfig>
+            <sequenceNumber>50.0</sequenceNumber>
+            <type>Text</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>DiasParaPago</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  &quot;HTMLTemplateId&quot; : &quot;&quot;,
+  &quot;accessibleInFutureSteps&quot; : false,
+  &quot;conditionType&quot; : &quot;Hide if False&quot;,
+  &quot;controlWidth&quot; : 2,
+  &quot;defaultValue&quot; : 30,
+  &quot;disOnTplt&quot; : false,
+  &quot;help&quot; : false,
+  &quot;helpText&quot; : &quot;Ingrese un valor entre 15 y 45 días&quot;,
+  &quot;hide&quot; : false,
+  &quot;inputWidth&quot; : 12,
+  &quot;label&quot; : &quot;DÍAS PARA PAGO&quot;,
+  &quot;mask&quot; : null,
+  &quot;maxValue&quot; : 45,
+  &quot;minValue&quot; : 15,
+  &quot;readOnly&quot; : false,
+  &quot;repeat&quot; : false,
+  &quot;required&quot; : true,
+  &quot;show&quot; : null,
+  &quot;showInputWidth&quot; : false
+}</propertySetConfig>
+            <sequenceNumber>51.0</sequenceNumber>
+            <type>Number</type>
         </childElements>
         <childElements>
             <isActive>true</isActive>
