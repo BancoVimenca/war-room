@@ -940,21 +940,31 @@
             <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
             <propertySetConfig>{
   &quot;HTMLTemplateId&quot; : &quot;&quot;,
+  &quot;accessibleInFutureSteps&quot; : false,
+  &quot;conditionType&quot; : &quot;Hide if False&quot;,
   &quot;controlWidth&quot; : 2,
-  &quot;dataType&quot; : &quot;Date&quot;,
   &quot;dateFormat&quot; : &quot;dd-MM-yyyy&quot;,
+  &quot;dateType&quot; : &quot;string&quot;,
+  &quot;defaultValue&quot; : null,
   &quot;disOnTplt&quot; : false,
-  &quot;expression&quot; : &quot;MOMENT(TODAY()).add(60, &apos;days&apos;)&quot;,
+  &quot;help&quot; : false,
+  &quot;helpText&quot; : &quot;&quot;,
   &quot;hide&quot; : false,
-  &quot;hideGroupSep&quot; : false,
   &quot;inputWidth&quot; : 12,
   &quot;label&quot; : &quot;FECHA VENCIMIENTO&quot;,
-  &quot;mask&quot; : null,
+  &quot;maxDate&quot; : &quot;&quot;,
+  &quot;minDate&quot; : &quot;&quot;,
+  &quot;modelDateFormat&quot; : &quot;yyyy-MM-dd&quot;,
+  &quot;readOnly&quot; : false,
+  &quot;repeat&quot; : false,
+  &quot;repeatClone&quot; : false,
+  &quot;repeatLimit&quot; : null,
+  &quot;required&quot; : false,
   &quot;show&quot; : null,
   &quot;showInputWidth&quot; : false
 }</propertySetConfig>
             <sequenceNumber>55.0</sequenceNumber>
-            <type>Formula</type>
+            <type>Date</type>
         </childElements>
         <childElements>
             <isActive>true</isActive>
