@@ -887,6 +887,68 @@ public with sharing class FSC_DocumentoLegalService {
     };
   }
 
+  private static final Set<String> CLASES_GARANTIA_SALTO_FIRMAS = new Set<String>{
+    'A SOLA FIRMA',
+    'CARTA COMPROMISO EMPRESARIAL',
+    'CARTA DE COMPROMISO',
+    'CARTA DE DESCUENTO NOMINA',
+    'PAGARE SIMPLE'
+  };
+
+  public static Boolean esConsumoSaltoDirectoFirmas(Id solicitudId) {
+    if (solicitudId == null) {
+      return false;
+    }
+    return filtrarConsumoSaltoDirectoFirmas(new Set<Id>{ solicitudId }).contains(solicitudId);
+  }
+
+  /**
+   * Retorna los IDs de solicitudes de Crédito Consumo que tienen al menos una garantía
+   * elegible para salto directo a 'Gestionar firmas'.
+   */
+  public static Set<Id> filtrarConsumoSaltoDirectoFirmas(Set<Id> solicitudIds) {
+    Set<Id> elegibles = new Set<Id>();
+    if (solicitudIds == null || solicitudIds.isEmpty()) {
+      return elegibles;
+    }
+    Set<Id> consumoIds = new Set<Id>();
+    for (ResidentialLoanApplication rla : [
+      SELECT Id, RecordType.DeveloperName
+      FROM ResidentialLoanApplication
+      WHERE Id IN :solicitudIds
+    ]) {
+      if (rla.RecordType?.DeveloperName == 'FSC_Solicitud_Credito_Consumo') {
+        consumoIds.add(rla.Id);
+      }
+    }
+    if (consumoIds.isEmpty()) {
+      return elegibles;
+    }
+    for (FSC_Garantia__c g : [
+      SELECT FSC_Residential_Loan_Application__c, FSC_Clase_de_Garantia__c
+      FROM FSC_Garantia__c
+      WHERE FSC_Residential_Loan_Application__c IN :consumoIds
+    ]) {
+      if (CLASES_GARANTIA_SALTO_FIRMAS.contains(normalizarClaseGarantia(g.FSC_Clase_de_Garantia__c))) {
+        elegibles.add(g.FSC_Residential_Loan_Application__c);
+      }
+    }
+    return elegibles;
+  }
+
+  private static String normalizarClaseGarantia(String valor) {
+    if (String.isBlank(valor)) {
+      return '';
+    }
+    return valor.trim()
+      .toUpperCase()
+      .replace('Á', 'A')
+      .replace('É', 'E')
+      .replace('Í', 'I')
+      .replace('Ó', 'O')
+      .replace('Ú', 'U');
+  }
+
   public static void notificarOficialPagareNoNotarial(Id solicitudId) {
     if (solicitudId == null) {
       return;
