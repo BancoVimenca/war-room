@@ -173,9 +173,8 @@ private class VFS_LeadAreaResponsableServiceTest {
         Test.stopTest();
 
         System.assertNotEquals(null, info);
-        System.assertEquals('Bandeja Validación Legal', info.areaResponsable);
-        System.assertEquals(true, info.isLegal);
-        System.assertEquals('El prospecto se encuentra actualmente en revisión documental por:', info.messagePrefix);
+        System.assertNotEquals('Bandeja Validación Legal', info.areaResponsable, 'Sin proceso de aprobación activo no debe mostrar Bandeja Validación Legal');
+        System.assertEquals(false, info.isLegal);
     }
 
     @IsTest

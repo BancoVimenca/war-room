@@ -125,24 +125,20 @@ public without sharing class VFS_LeadAreaResponsableService {
             return info;
         }
 
-        // 4. Revisar si tiene documentos con observaciones devueltos a Negocios o en revisión por Legal
+        // 4. Revisar si tiene documentos con observaciones devueltos a Negocios
         List<AggregateResult> docCounts = [
             SELECT DOC_Estado__c estado, COUNT(Id) total
             FROM Documentacion_Legal__c
             WHERE DOC_Candidato__c = :recordId
-            AND DOC_Estado__c IN ('EN REVISION LEGAL', 'DEVUELTO')
+            AND DOC_Estado__c = 'DEVUELTO'
             GROUP BY DOC_Estado__c
         ];
 
-        Integer enRevisionLegal = 0;
         Integer devueltos = 0;
         for (AggregateResult ar : docCounts) {
-            String est = (String) ar.get('estado');
             Integer tot = (Integer) ar.get('total');
-            if (est == 'EN REVISION LEGAL') {
-                enRevisionLegal += tot;
-            } else if (est == 'DEVUELTO') {
-                devueltos = tot;
+            if (tot != null) {
+                devueltos += tot;
             }
         }
 
@@ -152,12 +148,6 @@ public without sharing class VFS_LeadAreaResponsableService {
             info.bannerClass = 'slds-notify slds-notify_alert slds-alert_warning alert-container';
             info.iconName = 'utility:warning';
             info.iconVariant = 'warning';
-            return info;
-        }
-
-        if (enRevisionLegal > 0) {
-            AreaResponsableInfo info = buildDefaultResponse('Bandeja Validación Legal', false);
-            info.messagePrefix = 'El prospecto se encuentra actualmente en revisión documental por:';
             return info;
         }
 
@@ -284,7 +274,7 @@ public without sharing class VFS_LeadAreaResponsableService {
             return info;
         }
 
-        if (enRevisionLegal > 0 || acc.ACC_Resultado_Validacion__c == 'En revisión' || acc.ACC_Resultado_Validacion__c == 'En Revisión Legal' || acc.ACC_SubEstado__c == 'EN REVISIÓN') {
+        if (acc.ACC_Resultado_Validacion__c == 'En revisión' || acc.ACC_Resultado_Validacion__c == 'En Revisión Legal' || acc.ACC_SubEstado__c == 'EN REVISIÓN') {
             AreaResponsableInfo info = buildDefaultResponse('Bandeja Validación Legal', true);
             info.messagePrefix = 'El cliente se encuentra actualmente en revisión documental por:';
             return info;
