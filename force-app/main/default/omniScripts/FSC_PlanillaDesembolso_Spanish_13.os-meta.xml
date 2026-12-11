@@ -1377,7 +1377,7 @@
   &quot;conditionType&quot; : &quot;Hide if False&quot;,
   &quot;controlWidth&quot; : 2,
   &quot;debounceValue&quot; : 0,
-  &quot;defaultValue&quot; : &quot;30-91-5093&quot;,
+  &quot;defaultValue&quot; : &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_NumeroPolizaSeguroDeVida__c%&quot;,
   &quot;disOnTplt&quot; : false,
   &quot;help&quot; : false,
   &quot;helpText&quot; : &quot;&quot;,
