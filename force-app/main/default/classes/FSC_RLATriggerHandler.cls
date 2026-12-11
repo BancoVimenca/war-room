@@ -130,10 +130,41 @@ public with sharing class FSC_RLATriggerHandler {
 		stampLostClosureDate(newRLA, oldRLA);
 		FSC_CreditPolicyGuard.validateApplications(newRLA, oldRLA);
 		FSC_FormalizacionGarantiasService.encaminar(newRLA, oldRLA);
+		redireccionarSaltoDirectoFirmas(newRLA, oldRLA);
 		FSC_CapturaOperacionesService.asignarResponsables(newRLA);
 		FSC_DocumentacionContratosService.encaminarEntradas(newRLA, oldRLA);
 		FSC_GarantiaFormalizacionService.validarCierre(newRLA, oldRLA);
 		validateUniquePagareFields(newRLA, oldRLA);
+	}
+
+	private static void redireccionarSaltoDirectoFirmas(
+		List<ResidentialLoanApplication> newRLA,
+		Map<Id, ResidentialLoanApplication> oldRLA
+	) {
+		Set<Id> candidatos = new Set<Id>();
+		for (ResidentialLoanApplication rla : newRLA) {
+			ResidentialLoanApplication oldRecord = oldRLA != null ? oldRLA.get(rla.Id) : null;
+			if (
+				oldRecord != null &&
+				oldRecord.FSC_Subestado__c != rla.FSC_Subestado__c &&
+				rla.FSC_Subestado__c == 'Generación de pagarés y plantillas'
+			) {
+				candidatos.add(rla.Id);
+			}
+		}
+		if (candidatos.isEmpty()) {
+			return;
+		}
+		Set<Id> elegibles = FSC_DocumentoLegalService.filtrarConsumoSaltoDirectoFirmas(candidatos);
+		for (ResidentialLoanApplication rla : newRLA) {
+			if (!elegibles.contains(rla.Id)) {
+				continue;
+			}
+			rla.FSC_Subestado__c = 'Gestionar firmas';
+			if (rla.OwnerId != null) {
+				rla.FSC_UsuarioFormalizacion__c = rla.OwnerId;
+			}
+		}
 	}
 
 	private static void recalculateCommitteeAmount(

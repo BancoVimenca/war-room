@@ -533,6 +533,12 @@ private class FSC_DocumentoLegalServiceTest {
   @IsTest
   static void editorAnalisisPymeSigueGuardandoSoloCambiosDelPdf() {
     ResidentialLoanApplication rla = crear('FSC_Solicitud_Credito_PYME', false);
+    insert new FSC_Garantia__c(
+      Name = 'Garantia PYME',
+      FSC_Residential_Loan_Application__c = rla.Id,
+      FSC_Clase_de_Garantia__c = 'VEHICULOS USADOS-P2',
+      FSC_Tipo_de_Garantia__c = 'VEHICULOS USADOS'
+    );
     update new ResidentialLoanApplication(
       Id = rla.Id,
       FSC_Subestado__c = 'Análisis de crédito',
@@ -826,16 +832,16 @@ private class FSC_DocumentoLegalServiceTest {
       'FSC_Solicitud_Credito_Consumo',
       false
     );
-    update new ResidentialLoanApplication(
-      Id = rla.Id,
-      FSC_Subestado__c = 'Análisis de crédito',
-      FSC_UsuarioPagaresYContratos__c = otroLegal.Id
-    );
     insert new FSC_Garantia__c(
       Name = 'Carta compromiso',
       FSC_Residential_Loan_Application__c = rla.Id,
       FSC_Clase_de_Garantia__c = 'CARTA DE COMPROMISO',
       FSC_Tipo_de_Garantia__c = 'CARTA DE COMPROMISO'
+    );
+    update new ResidentialLoanApplication(
+      Id = rla.Id,
+      FSC_Subestado__c = 'Análisis de crédito',
+      FSC_UsuarioPagaresYContratos__c = otroLegal.Id
     );
 
     update new ResidentialLoanApplication(
@@ -844,14 +850,19 @@ private class FSC_DocumentoLegalServiceTest {
     );
 
     ResidentialLoanApplication actualizado = [
-      SELECT OwnerId, FSC_UsuarioPagaresYContratos__c
+      SELECT OwnerId, FSC_Subestado__c, FSC_UsuarioFormalizacion__c
       FROM ResidentialLoanApplication
       WHERE Id = :rla.Id
     ];
     System.assertEquals(
+      'Gestionar firmas',
+      actualizado.FSC_Subestado__c,
+      'Consumo con Carta de Compromiso debe saltar directo a Gestionar firmas'
+    );
+    System.assertEquals(
       actualizado.OwnerId,
-      actualizado.FSC_UsuarioPagaresYContratos__c,
-      'Consumo con Carta de Compromiso y pagaré no notarial debe quedar asignado al Oficial (OwnerId)'
+      actualizado.FSC_UsuarioFormalizacion__c,
+      'Consumo con Carta de Compromiso debe quedar asignado al Oficial (OwnerId) en Formalización'
     );
   }
 }
