@@ -210,6 +210,7 @@ public with sharing class FSC_ActaComitePDFController {
 					FSC_CondicionComite__c,
 					FSC_OtrasCondicionesComite__c,
 					FSC_Tipo_de_Garantia__c,
+					FSC_Descripcion_de_la_Garantia__c,
 					FSC_Monto_De_La_Cuota__c,
 					FSC_CuotaAprobada__c,
 					FSC_MontoCuotaRegular__c,
@@ -466,13 +467,19 @@ public with sharing class FSC_ActaComitePDFController {
 			LoanApplicationAsset gar1 = (assetsForRLA != null && assetsForRLA.size() > 0) ? assetsForRLA[0] : null;
 			LoanApplicationAsset gar2 = (assetsForRLA != null && assetsForRLA.size() > 1) ? assetsForRLA[1] : null;
 
-			r.garantiaPrincipal = isPyme
+			r.garantiaPrincipal = (isPyme || gar1 == null || gar1.AssetType == null)
 				? getPicklistLabel(ResidentialLoanApplication.FSC_Tipo_de_Garantia__c, a.FSC_Tipo_de_Garantia__c)
-				: ((gar1 != null && gar1.AssetType != null) ? String.valueOf(gar1.AssetType) : '');
-			r.valorGarantiaPrincipal = fmtAssetMoney(gar1, commercialAssetCurrencies);
-			r.descGarantiaPrincipal = (gar1 != null)
+				: String.valueOf(gar1.AssetType);
+			r.valorGarantiaPrincipal = (gar1 != null && gar1.CashOrMarketValue != null)
+				? fmtAssetMoney(gar1, commercialAssetCurrencies)
+				: ((a.FSC_Valor_de_la_Garantia__c != null)
+					? fmtMoney(a.FSC_Valor_de_la_Garantia__c)
+					: (!String.isBlank(r.garantiaPrincipal) ? fmtMoney(0) : ''));
+			r.descGarantiaPrincipal = (gar1 != null && !String.isBlank(gar1.FSC_Descripcion_de_la_Garantia__c))
 				? getPicklistLabel(LoanApplicationAsset.FSC_Descripcion_de_la_Garantia__c, gar1.FSC_Descripcion_de_la_Garantia__c)
-				: '';
+				: (!String.isBlank(a.FSC_Descripcion_de_la_Garantia__c)
+					? a.FSC_Descripcion_de_la_Garantia__c
+					: r.garantiaPrincipal);
 
 			r.garantiaSecundaria = (gar2 != null && gar2.AssetType != null) ? String.valueOf(gar2.AssetType) : '';
 			r.valorGarantiaSecundaria = fmtAssetMoney(gar2, commercialAssetCurrencies);
