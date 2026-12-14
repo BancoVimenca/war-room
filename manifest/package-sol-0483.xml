@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>ActualizacionClienteREST_FSC</members>
+        <members>ActualizacionClienteREST_FSC_Test</members>
+        <members>FinancialAccountTriggerHandler</members>
+        <members>FinancialAccountTriggerHandlerTest</members>
+        <members>REST_PersonaFisica_FSC</members>
+        <members>REST_PersonaFisica_FSC_Test</members>
+        <members>REST_PersonaJuridica_FSC</members>
+        <members>REST_PersonaJuridica_FSC_Test</members>
+        <name>ApexClass</name>
+    </types>
+    <version>65.0</version>
+</Package>

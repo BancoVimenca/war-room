@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>FSC_CreditoAprobadoLockService</members>
+        <members>FSC_CreditoAprobadoLockServiceTest</members>
+        <members>FSC_RLATriggerHandler</members>
+        <members>FSC_RLATriggerHandlerTest</members>
+        <members>FSC_RlaAccionesController</members>
+        <members>FSC_RlaAccionesControllerTest</members>
+        <members>FSC_RlaApprovalAdminService</members>
+        <members>FSC_RlaApprovalAdminServiceTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>ResidentialLoanApplication.FSC_FechaCierrePerdida__c</members>
+        <members>ResidentialLoanApplication.FSC_FechaRetomaSolicitud__c</members>
+        <members>ResidentialLoanApplication.FSC_MotivoRetomaSolicitud__c</members>
+        <members>ResidentialLoanApplication.FSC_SolicitudRetomada__c</members>
+        <name>CustomField</name>
+    </types>
+    <types>
+        <members>fsc_RlaAcciones</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    <types>
+        <members>FSC_PS_Administrador</members>
+        <members>FSC_PS_Analista_Credito</members>
+        <members>FSC_PS_Comite_Credito</members>
+        <members>FSC_PS_Oficial_Negocio</members>
+        <members>FSC_PS_Supervisor</members>
+        <name>PermissionSet</name>
+    </types>
+    <version>62.0</version>
+</Package>

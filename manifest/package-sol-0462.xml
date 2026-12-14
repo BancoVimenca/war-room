@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>FSC_ChecklistDocsController</members>
+        <members>FSC_ChecklistDocsControllerTest</members>
+        <members>FSC_DevolucionesCreditoAuditController</members>
+        <members>FSC_DevolucionesCreditoAuditTest</members>
+        <members>FSC_RlaApprovalAdminService</members>
+        <members>FSC_RlaApprovalAdminServiceTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>fsc_ChecklistDocs</members>
+        <members>fsc_RlaAcciones</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    <version>65.0</version>
+</Package>

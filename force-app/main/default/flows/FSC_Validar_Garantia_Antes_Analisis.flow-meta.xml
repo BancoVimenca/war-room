@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>66.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <customErrors>
+        <name>Error_Garantia_Requerida</name>
+        <label>Error Garantía Requerida</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <customErrorMessages>
+            <errorMessage>{!MensajeErrorGarantia}</errorMessage>
+            <isFieldError>false</isFieldError>
+        </customErrorMessages>
+    </customErrors>
+    <decisions>
+        <name>Validar_Existencia_Garantia</name>
+        <label>¿Tiene garantía válida?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>Tiene Garantía</defaultConnectorLabel>
+        <rules>
+            <name>Sin_Garantia_Valida</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Obtener_Garantia_Valida</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Error_Garantia_Requerida</targetReference>
+            </connector>
+            <label>Sin Garantía Válida</label>
+        </rules>
+    </decisions>
+    <description>SOL-0464: Valida que toda solicitud de crédito tenga al menos una garantía (FSC_Garantia__c con FSC_Clase_de_Garantia__c informada) antes de pasar a Análisis de Crédito.</description>
+    <environments>Default</environments>
+    <interviewLabel>FSC - Validar Garantía Antes de Análisis {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>FSC - Validar Garantía Antes de Análisis</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>Obtener_Garantia_Valida</name>
+        <label>Obtener Garantía Válida</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Validar_Existencia_Garantia</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>FSC_Residential_Loan_Application__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>FSC_Clase_de_Garantia__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>FSC_Garantia__c</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Obtener_Garantia_Valida</targetReference>
+        </connector>
+        <filterFormula>AND(
+NOT(ISPICKVAL({!$Record__Prior.FSC_Subestado__c}, &apos;Análisis de crédito&apos;)),
+OR(
+    ISPICKVAL({!$Record.FSC_Subestado__c}, &apos;Análisis de crédito&apos;),
+    AND(
+        {!$Record.FSC_Doc_Completa_Analisis__c} = true,
+        {!$Record__Prior.FSC_Doc_Completa_Analisis__c} = false,
+        OR(
+            ISPICKVAL({!$Record.FSC_Subestado__c}, &apos;Recepción de documentos – Análisis&apos;),
+            ISPICKVAL({!$Record__Prior.FSC_Subestado__c}, &apos;Recepción de documentos – Análisis&apos;)
+        )
+    )
+)
+)</filterFormula>
+        <object>ResidentialLoanApplication</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordBeforeSave</triggerType>
+    </start>
+    <status>Active</status>
+    <textTemplates>
+        <name>MensajeErrorGarantia</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Debe registrar al menos una garantía antes de enviar la solicitud a Análisis de Crédito. Ingrese a la pestaña Relacionado &gt; Garantías y cree la garantía correspondiente. Si el crédito es sin garantía real/prendaria, créela seleccionando A sola firma o Carta de compromiso o Firma solidaria o Pagaré.</text>
+    </textTemplates>
+</Flow>

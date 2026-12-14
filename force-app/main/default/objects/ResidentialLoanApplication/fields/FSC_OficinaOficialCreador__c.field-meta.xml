@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FSC_OficinaOficialCreador__c</fullName>
+    <externalId>false</externalId>
+    <formula>CASE(TEXT(CreatedBy.USE_Oficina__c),
+  &apos;1&apos;, &apos;AGENCIA PRINCIPAL&apos;,
+  &apos;2&apos;, &apos;MEGACENTRO&apos;,
+  &apos;3&apos;, &apos;SANTIAGO&apos;,
+  &apos;4&apos;, &apos;BAVARO&apos;,
+  &apos;5&apos;, &apos;PASEO 27&apos;,
+  &apos;6&apos;, &apos;LOPE DE VEGA&apos;,
+  &apos;7&apos;, &apos;AGORA MALL&apos;,
+  &apos;8&apos;, &apos;PATIO COLOMBIA&apos;,
+  &apos;9&apos;, &apos;INDEPENDENCIA&apos;,
+  &apos;10&apos;, &apos;VILLA MELLA&apos;,
+  &apos;11&apos;, &apos;SAN ISIDRO&apos;,
+  &apos;12&apos;, &apos;COLINAS MALL&apos;,
+  &apos;13&apos;, &apos;SAN CRISTOBAL&apos;,
+  &apos;14&apos;, &apos;SANTIAGO CENTER&apos;,
+  IF(NOT(ISBLANK(CreatedBy.USE_Oficina_texto__c)), CreatedBy.USE_Oficina_texto__c, CreatedBy.Department)
+)</formula>
+    <formulaTreatBlanksAs>BlankAsZero</formulaTreatBlanksAs>
+    <label>Oficina / Sucursal del Oficial</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

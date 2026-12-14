@@ -1,0 +1,98 @@
+.table-wrapper {
+	width: 100%;
+	overflow-x: auto;
+}
+
+.checklist-table {
+	width: 100%;
+	min-width: 68rem;
+	table-layout: fixed;
+}
+
+.checklist-table th,
+.checklist-table td {
+	vertical-align: top;
+	white-space: normal;
+	word-break: break-word;
+	overflow-wrap: anywhere;
+}
+
+.checklist-table th {
+	word-break: normal;
+	overflow-wrap: normal;
+}
+
+.checklist-table .slds-truncate {
+	white-space: normal !important;
+	overflow: visible !important;
+	text-overflow: unset !important;
+}
+
+.col-doc {
+	width: 15%;
+}
+
+.col-archivo {
+	width: 18%;
+}
+
+.col-no-aplica {
+	width: 6%;
+}
+
+.col-estado {
+	width: 11%;
+}
+
+.col-comentario-oficial {
+	width: 16%;
+}
+
+.col-comentario {
+	width: 16%;
+}
+
+.col-modifica {
+	width: 9%;
+}
+
+.col-fecha {
+	width: 9%;
+}
+
+.doc-wrap,
+.cell-wrap,
+.file-name,
+.file-row {
+	white-space: normal;
+	word-break: break-word;
+	overflow-wrap: anywhere;
+}
+
+.file-name {
+	display: inline;
+}
+
+.file-delete {
+	margin-left: 0.25rem;
+	vertical-align: middle;
+}
+
+.checklist-table lightning-input,
+.checklist-table lightning-combobox,
+.checklist-table lightning-formatted-date-time {
+	width: 100%;
+	display: block;
+}
+
+.comment-textarea {
+	width: 100%;
+	min-height: 8rem;
+	resize: vertical;
+}
+
+.comment-readonly {
+	white-space: pre-wrap;
+	word-break: break-word;
+	overflow-wrap: anywhere;
+}

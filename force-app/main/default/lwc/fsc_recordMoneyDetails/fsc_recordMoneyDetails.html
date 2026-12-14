@@ -1,0 +1,90 @@
+<template>
+	<template lwc:if={ready}>
+		<lightning-record-edit-form
+			record-id={recordId}
+			object-api-name={objectApiName}
+			onsubmit={handleSubmit}
+			onsuccess={handleSaveSuccess}
+			onerror={handleSaveError}>
+			<template for:each={sections} for:item="section">
+				<details key={section.key} class="detail-section" open={section.isOpen}>
+					<summary class="section-heading">
+						<lightning-icon class="section-chevron" icon-name="utility:chevronright" size="xx-small" aria-hidden="true"></lightning-icon>
+						<span>{section.label}</span>
+					</summary>
+					<div class="section-content">
+						<template for:each={section.rows} for:item="row">
+							<div key={row.key} class={section.gridClass}>
+								<template for:each={row.cells} for:item="cell">
+									<div key={cell.key} class="detail-cell">
+										<template for:each={cell.fields} for:item="field">
+											<div key={field.key} class={field.rowClass}>
+												<iframe lwc:if={field.frame} src={field.frame} title={field.label} height={field.height}></iframe>
+												<template lwc:elseif={field.editing}>
+													<lightning-input
+														lwc:if={field.money}
+														data-editor={field.key}
+														data-amount-field={field.key}
+														type="number"
+														label={field.amountLabel}
+														value={field.amount}
+														step={field.amountStep}
+														required={field.required}
+														disabled={saving}></lightning-input>
+													<lightning-input-field
+														lwc:else
+														data-editor={field.apiName}
+														field-name={field.apiName}
+														variant="label-stacked"
+														required={field.required}
+														disabled={saving}></lightning-input-field>
+												</template>
+												<template lwc:else>
+													<template lwc:if={field.money}>
+														<div class="money-field">
+															<span class="slds-form-element__label">{field.label}</span>
+															<div class="money-value">
+																<template lwc:if={field.hasAmount}>
+																	<lightning-formatted-number value={field.amount} minimum-fraction-digits="2" maximum-fraction-digits="2"></lightning-formatted-number>
+																	<span>{field.currency}</span>
+																</template>
+															</div>
+														</div>
+													</template>
+													<lightning-output-field lwc:else field-name={field.apiName} variant="label-stacked"></lightning-output-field>
+													<lightning-button-icon
+														lwc:if={field.editable}
+														class="field-pencil"
+														data-field={field.apiName}
+														data-pencil={field.apiName}
+														icon-name="utility:edit"
+														variant="bare"
+														size="small"
+														alternative-text={field.editLabel}
+														title={field.editLabel}
+														disabled={saving}
+														onclick={startEdit}></lightning-button-icon>
+												</template>
+											</div>
+										</template>
+									</div>
+								</template>
+							</div>
+						</template>
+					</div>
+				</details>
+			</template>
+			<div lwc:if={editing} class={editFooterClass}>
+				<lightning-messages></lightning-messages>
+				<div class="edit-actions">
+					<lightning-button label="Cancelar" disabled={saving} onclick={cancelEdit}></lightning-button>
+					<lightning-button label="Guardar" type="submit" variant="brand" disabled={saving}></lightning-button>
+				</div>
+			</div>
+		</lightning-record-edit-form>
+	</template>
+	<template lwc:elseif={hasError}>
+		<lightning-record-form record-id={recordId} object-api-name={objectApiName} layout-type="Full" mode="view"></lightning-record-form>
+	</template>
+	<lightning-spinner lwc:else size="small" alternative-text="Cargando detalles"></lightning-spinner>
+</template>

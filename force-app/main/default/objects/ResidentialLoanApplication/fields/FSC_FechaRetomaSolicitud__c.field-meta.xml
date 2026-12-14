@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FSC_FechaRetomaSolicitud__c</fullName>
+    <description>SOL-0386: Fecha y hora en que el Oficial de Negocios o un Administrador retomó la solicitud.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Fecha y hora en que se retomó la solicitud.</inlineHelpText>
+    <label>Fecha retoma de solicitud</label>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <type>DateTime</type>
+</CustomField>

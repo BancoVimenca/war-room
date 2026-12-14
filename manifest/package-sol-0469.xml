@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>AARTriggerHandler</members>
+        <members>INT007_FSC</members>
+        <members>INT007_FSC_Test</members>
+        <members>INT008_FSC</members>
+        <members>INT008_FSC_Test</members>
+        <members>LeadCandidatePolicy</members>
+        <members>LeadCandidatePolicyTest</members>
+        <members>LeadParticipantRelationSyncService</members>
+        <members>TechnicalAccountCleanupBatch</members>
+        <members>TechnicalAccountCleanupService</members>
+        <members>TechnicalAccountCleanupServiceTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>AARTrigger</members>
+        <members>LeadCandidateConversionGuard</members>
+        <members>ParticipanteTrigger</members>
+        <name>ApexTrigger</name>
+    </types>
+    <version>65.0</version>
+</Package>

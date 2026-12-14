@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <allowInChatterGroups>false</allowInChatterGroups>
+    <compactLayoutAssignment>SYSTEM</compactLayoutAssignment>
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Registro de auditoría histórica de las devoluciones y subsanaciones entre Análisis de Crédito y el Oficial de Negocios sobre una Solicitud de Crédito.</description>
+    <enableActivities>false</enableActivities>
+    <enableBulkApi>true</enableBulkApi>
+    <enableFeeds>false</enableFeeds>
+    <enableHistory>false</enableHistory>
+    <enableLicensing>false</enableLicensing>
+    <enableReports>true</enableReports>
+    <enableSearch>true</enableSearch>
+    <enableSharing>true</enableSharing>
+    <enableStreamingApi>true</enableStreamingApi>
+    <externalSharingModel>Read</externalSharingModel>
+    <gender>Masculine</gender>
+    <label>Historial de Devolución de Crédito</label>
+    <nameField>
+        <displayFormat>DEV-{00000}</displayFormat>
+        <label>Código de Auditoría</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Historial de Devoluciones de Crédito</pluralLabel>
+    <searchLayouts/>
+    <sharingModel>Read</sharingModel>
+    <visibility>Public</visibility>
+</CustomObject>

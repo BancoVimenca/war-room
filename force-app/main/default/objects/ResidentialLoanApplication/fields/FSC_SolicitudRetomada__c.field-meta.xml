@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FSC_SolicitudRetomada__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>SOL-0386: Candado permanente. Indica que la solicitud ya fue retomada desde Cerrada Perdida; solo se permite una reapertura por solicitud.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Verdadero si la solicitud ya fue retomada una vez.</inlineHelpText>
+    <label>Solicitud retomada</label>
+    <trackHistory>true</trackHistory>
+    <type>Checkbox</type>
+</CustomField>
