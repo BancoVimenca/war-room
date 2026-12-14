@@ -176,9 +176,9 @@ private class FSC_ActaComitePDFControllerTest {
 		FSC_ActaComitePDFController.ActaRow row = ctrl.actas[0];
 
 		Assert.areEqual('Crédito Consumo sin garantía', row.tipoFacilidad, 'Sin registros hijos debe indicar sin garantía');
-		Assert.areEqual('', row.garantiaPrincipal, 'No debe mostrar garantía principal');
-		Assert.areEqual('', row.valorGarantiaPrincipal, 'No debe mostrar valor de garantía principal');
-		Assert.areEqual('', row.descGarantiaPrincipal, 'No debe mostrar descripción de garantía principal');
+		Assert.areEqual('Garantía Real', row.garantiaPrincipal, 'Debe mostrar garantía principal desde RLA cuando no hay activos');
+		Assert.areEqual('$ 0', row.valorGarantiaPrincipal, 'Debe mostrar $ 0 cuando no hay valor de tasación');
+		Assert.areEqual('Garantía Real', row.descGarantiaPrincipal, 'Debe mostrar descripción de garantía principal de respaldo');
 		Assert.areEqual('', row.garantiaSecundaria, 'No debe mostrar garantía secundaria');
 		Assert.areEqual('', row.valorGarantiaSecundaria, 'No debe mostrar valor de garantía secundaria');
 		Assert.areEqual('', row.descGarantiaSecundaria, 'No debe mostrar descripción de garantía secundaria');
