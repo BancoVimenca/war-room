@@ -2,9 +2,9 @@ public without sharing class LeadCandidatePolicy {
     public static Boolean bypassValidation = false;
 
     public static Boolean canValidateLists(Lead candidate) {
-        return candidate != null && candidate.Status != null && (
-            new Set<String>{'INICIADO', 'CALIFICADO', 'VALIDADO', 'APROBADO'}
-                .contains(candidate.Status.toUpperCase())
+        return candidate != null && (
+            candidate.Status == 'Calificado' ||
+            (candidate.LEA_TipoIdentificacion__c == 'Pasaporte' && candidate.Status == 'Iniciado')
         );
     }
 
@@ -103,7 +103,10 @@ public without sharing class LeadCandidatePolicy {
         // Errores transaccionales o de límites internos de Salesforce no corresponden a fallos
         // de negocio de la integración externa ni de la cédula/RNC, por lo que no deben
         // derivar el prospecto a la cola de tecnología.
-        if (lowerDetail.contains('uncommitted work pending') ||
+        if (lowerDetail.contains('solo puede calificarse si está en estado iniciado') ||
+            lowerDetail.contains('ya se encuentra calificado') ||
+            lowerDetail.contains('tipo de identificación') ||
+            lowerDetail.contains('uncommitted work pending') ||
             lowerDetail.contains('callout after dml') ||
             lowerDetail.contains('limite') ||
             lowerDetail.contains('system.limitexception')) {
