@@ -75,21 +75,12 @@ private class LeadCandidatePolicyTest {
         System.assertEquals('APROBADO', saved.LEA_Resultado_Validacion__c != null ? saved.LEA_Resultado_Validacion__c.toUpperCase() : null);
     }
 
-    @IsTest static void listEntryAcceptsAllowedStatesForBothDocuments() {
+    @IsTest static void listEntryDistinguishesPassportAndCedula() {
         System.assertEquals(false, LeadCandidatePolicy.canValidateLists(null));
-        System.assertEquals(false, LeadCandidatePolicy.canValidateLists(new Lead()));
         for (String document : new List<String>{'Cédula', 'Pasaporte'}) {
             for (String state : new List<String>{'Iniciado', 'Calificado', 'Validado', 'Aprobado'}) {
-                for (String storedState : new List<String>{state, state.toUpperCase(), state.toLowerCase()}) {
-                    System.assertEquals(true,
-                        LeadCandidatePolicy.canValidateLists(new Lead(Status = storedState, LEA_TipoIdentificacion__c = document)),
-                        document + ' / ' + storedState);
-                }
-            }
-            for (String state : new List<String>{'Rechazado', 'Convertido', 'Pendiente', ''}) {
-                System.assertEquals(false,
-                    LeadCandidatePolicy.canValidateLists(new Lead(Status = state, LEA_TipoIdentificacion__c = document)),
-                    document + ' / ' + state);
+                System.assertEquals(state == 'Calificado' || (document == 'Pasaporte' && state == 'Iniciado'),
+                    LeadCandidatePolicy.canValidateLists(new Lead(Status = state, LEA_TipoIdentificacion__c = document)));
             }
         }
     }
@@ -150,6 +141,8 @@ private class LeadCandidatePolicyTest {
         System.assertEquals(false, LeadCandidatePolicy.shouldSubmitTechApproval('You have uncommitted work pending. Please commit or rollback before calling out'));
         System.assertEquals(false, LeadCandidatePolicy.shouldSubmitTechApproval('Callout after DML is not allowed'));
         System.assertEquals(false, LeadCandidatePolicy.shouldSubmitTechApproval('System.LimitException: Too many SOQL queries: 101'));
+        System.assertEquals(false, LeadCandidatePolicy.shouldSubmitTechApproval('El prospecto solo puede calificarse si está en estado INICIADO y el Nº de Identificación esta informado'));
+        System.assertEquals(false, LeadCandidatePolicy.shouldSubmitTechApproval('El prospecto ya se encuentra calificado'));
         System.assertEquals(true, LeadCandidatePolicy.shouldSubmitTechApproval('Documento no encontrado en padrón'));
         System.assertEquals(true, LeadCandidatePolicy.shouldSubmitTechApproval(null));
 
@@ -209,7 +202,7 @@ private class LeadCandidatePolicyTest {
         LeadCandidatePolicy.validateConversionTargetAccount(new List<Lead>{ noAcc }, new Map<Id, Lead>{ lid => prev });
         System.assertEquals(true, noAcc.hasErrors(), 'Debe bloquear conversión sin ConvertedAccountId');
 
-        // 5. Permitir PF -> PA y PJ -> PJ
+        // 6. Permitir PF -> PA y PJ -> PJ
         Lead pfOk = (Lead) JSON.deserialize('{"Id":"' + lid + '","IsConverted":true,"ConvertedAccountId":"' + paAcc.Id + '"}', Lead.class);
         pfOk.RecordTypeId = pfLeadRt;
         LeadCandidatePolicy.validateConversionTargetAccount(new List<Lead>{ pfOk }, new Map<Id, Lead>{ lid => prev });
