@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FSC_UsuarioControlDocumentos__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <label>Usuario control documentos</label>
+    <referenceTo>User</referenceTo>
+    <relationshipName>Residential_Loan_Applications1</relationshipName>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <type>Lookup</type>
+</CustomField>
