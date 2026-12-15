@@ -654,6 +654,7 @@ public without sharing class FSC_RlaAccionesController {
 				Id,
 				FSC_Subestado__c,
 				FSC_SubetapaAnalisis__c,
+				FSC_InstanciaAprobacion__c,
 				FSC_DebeRevisarComite__c,
 				FSC_DebeRevisarSupervisor__c,
 				FSC_Aprobado_con_Condiciones__c,
@@ -703,13 +704,16 @@ public without sharing class FSC_RlaAccionesController {
 			if (exigirHistorialAnalista)
 				actualizacion.FSC_HistorialPago__c = historialPago.trim();
 			update actualizacion;
-			FSC_DevolucionesCreditoAuditController.registrarEventoAuditoria(
-				residentialLoanApplicationId,
-				'Recomendación',
-				'Analista de crédito',
-				comentario.trim()
-			);
-			return;
+			// En Instancia A (solo Analista), el mismo analista aprueba posteriormente en esa subetapa.
+			if (rlaAntesAprobacion.FSC_InstanciaAprobacion__c == FSC_InstanciasCreditoService.ANALISTA) {
+				FSC_DevolucionesCreditoAuditController.registrarEventoAuditoria(
+					residentialLoanApplicationId,
+					'Recomendación',
+					'Analista de crédito',
+					comentario.trim()
+				);
+				return;
+			}
 		}
 		List<Approval.ProcessWorkitemRequest> requests = new List<Approval.ProcessWorkitemRequest>();
 		for (ProcessInstanceWorkitem wi : workItems) {

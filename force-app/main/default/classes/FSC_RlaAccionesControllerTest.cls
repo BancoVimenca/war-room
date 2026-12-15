@@ -1376,10 +1376,47 @@ private class FSC_RlaAccionesControllerTest {
 	@IsTest
 	static void getCuentasDesembolsoOptions_filtraPorClienteYGuardaNumero() {
 		FSC_RlaAccionesController.testBypassPermissions = true;
-		ResidentialLoanApplication rla = createRla('ACT228', SUBESTADO_PAGARES);
-		ResidentialLoanApplication otherRla = createRla('ACT229', SUBESTADO_PAGARES);
-		FinServ__FinancialAccount__c validAccount = createFinancialAccount(rla.AccountId, '102083476');
-		createFinancialAccount(otherRla.AccountId, '999999999');
+		insert new Bypass_Trigger__c(Usernames_Allowed__c = UserInfo.getUserName());
+		Id pjRtId = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Personas_Juridicas').getRecordTypeId();
+		Account acc1 = new Account(Name = 'Cliente Desembolso 1', RecordTypeId = pjRtId);
+		Account acc2 = new Account(Name = 'Cliente Desembolso 2', RecordTypeId = pjRtId);
+		insert new List<Account>{ acc1, acc2 };
+		Id consumoRtId = getRecordTypeId('FSC_Solicitud_Credito_Consumo');
+		ResidentialLoanApplication rla = new ResidentialLoanApplication(
+			Name = 'RLA Desembolso 1',
+			AccountId = acc1.Id,
+			RecordTypeId = consumoRtId,
+			Status = 'En proceso',
+			FSC_Subestado__c = SUBESTADO_PAGARES,
+			FSC_ActoNumeroPagare__c = 'ACT228',
+			FSC_Pagares_y_Plantillas_Generados__c = false,
+			FSC_Monto__c = 5000,
+			FSC_Plazo_meses__c = '24',
+			FSC_TasaInteres__c = 14,
+			FSC_Aprobado_con_Condiciones__c = false,
+			FSC_lineaFinanciera__c = '32',
+			FSC_subAplicacion__c = '401',
+			FSC_FechaVencimiento__c = Date.today().addMonths(24)
+		);
+		ResidentialLoanApplication otherRla = new ResidentialLoanApplication(
+			Name = 'RLA Desembolso 2',
+			AccountId = acc2.Id,
+			RecordTypeId = consumoRtId,
+			Status = 'En proceso',
+			FSC_Subestado__c = SUBESTADO_PAGARES,
+			FSC_ActoNumeroPagare__c = 'ACT229',
+			FSC_Pagares_y_Plantillas_Generados__c = false,
+			FSC_Monto__c = 5000,
+			FSC_Plazo_meses__c = '24',
+			FSC_TasaInteres__c = 14,
+			FSC_Aprobado_con_Condiciones__c = false,
+			FSC_lineaFinanciera__c = '32',
+			FSC_subAplicacion__c = '401',
+			FSC_FechaVencimiento__c = Date.today().addMonths(24)
+		);
+		insert new List<ResidentialLoanApplication>{ rla, otherRla };
+		FinServ__FinancialAccount__c validAccount = createFinancialAccount(acc1.Id, '102083476');
+		createFinancialAccount(acc2.Id, '999999999');
 
 		Test.startTest();
 		List<Map<String, String>> options = FSC_RlaAccionesController.getCuentasDesembolsoOptions(rla.Id);
@@ -3048,6 +3085,81 @@ private class FSC_RlaAccionesControllerTest {
 			fallo = true;
 		}
 		Assert.isTrue(fallo, 'Debe exigir la solicitud.');
+	}
+
+	@IsTest
+	static void aprobarProcesoActual_instanciaComiteIIAvanzaEnUnSoloPaso() {
+		User comiteUser = createApprovalSupervisor();
+		ResidentialLoanApplication rla = createRla('INSTCOM2', SUBESTADO_ANALISIS);
+		setPymeRecordType(rla);
+		update new ResidentialLoanApplication(
+			Id = rla.Id,
+			FSC_Monto__c = 10000000,
+			FSC_Moneda__c = '1',
+			FSC_InstanciaAprobacion__c = FSC_InstanciasCreditoService.COMITE_II,
+			FSC_SubetapaAnalisis__c = 'Realizar Evaluación',
+			FSC_DocumentacionValidadaAnalista__c = true,
+			FSC_UsuarioAnalista__c = UserInfo.getUserId(),
+			FSC_UsuarioComite__c = comiteUser.Id
+		);
+		FSC_ChecklistDocumentos__c document = createChecklistDoc(CAT_ANALISIS, 91);
+		createJoin(rla.Id, document.Id, true, 'Aprobado');
+		submitApproval(rla.Id, FSC_InstanciasCreditoService.PROCESO);
+
+		Test.startTest();
+		FSC_RlaAccionesController.aprobarProcesoActual(rla.Id, 'Recomendado a Comité II');
+		Test.stopTest();
+
+		ResidentialLoanApplication refreshed = [
+			SELECT FSC_SubetapaAnalisis__c, FSC_Recomendaciones__c
+			FROM ResidentialLoanApplication
+			WHERE Id = :rla.Id
+		];
+		List<ProcessInstanceWorkitem> pendientes = [
+			SELECT ActorId, ProcessInstanceId
+			FROM ProcessInstanceWorkitem
+			WHERE ProcessInstance.TargetObjectId = :rla.Id
+		];
+		Assert.areEqual('Comité o Instancia de Aprobación', refreshed.FSC_SubetapaAnalisis__c);
+		Assert.areEqual('Recomendado a Comité II', refreshed.FSC_Recomendaciones__c);
+		Assert.areEqual(1, pendientes.size(), 'Debe existir workitem pendiente en Comité II.');
+		Assert.areEqual(comiteUser.Id, pendientes[0].ActorId, 'Debe avanzar al representante de Comité II en la misma transacción.');
+		Assert.areEqual('ComiteII', FSC_InstanciasCreditoService.pasoPendiente(pendientes[0].ProcessInstanceId));
+	}
+
+	@IsTest
+	static void aprobarProcesoActual_instanciaAnalistaMantieneWorkitemEnSubetapaComite() {
+		ResidentialLoanApplication rla = createRla('INSTANA1', SUBESTADO_ANALISIS);
+		setPymeRecordType(rla);
+		update new ResidentialLoanApplication(
+			Id = rla.Id,
+			FSC_InstanciaAprobacion__c = FSC_InstanciasCreditoService.ANALISTA,
+			FSC_SubetapaAnalisis__c = 'Realizar Evaluación',
+			FSC_DocumentacionValidadaAnalista__c = true,
+			FSC_UsuarioAnalista__c = UserInfo.getUserId()
+		);
+		FSC_ChecklistDocumentos__c document = createChecklistDoc(CAT_ANALISIS, 92);
+		createJoin(rla.Id, document.Id, true, 'Aprobado');
+		submitApproval(rla.Id, FSC_InstanciasCreditoService.PROCESO);
+
+		Test.startTest();
+		FSC_RlaAccionesController.aprobarProcesoActual(rla.Id, 'Recomendación previa Instancia A');
+		Test.stopTest();
+
+		ResidentialLoanApplication refreshed = [
+			SELECT FSC_SubetapaAnalisis__c, FSC_Recomendaciones__c
+			FROM ResidentialLoanApplication
+			WHERE Id = :rla.Id
+		];
+		List<ProcessInstanceWorkitem> pendientes = [
+			SELECT ActorId, ProcessInstanceId
+			FROM ProcessInstanceWorkitem
+			WHERE ProcessInstance.TargetObjectId = :rla.Id
+		];
+		Assert.areEqual('Comité o Instancia de Aprobación', refreshed.FSC_SubetapaAnalisis__c);
+		Assert.areEqual(1, pendientes.size(), 'En Instancia A debe permanecer el workitem en el Analista.');
+		Assert.areEqual(UserInfo.getUserId(), pendientes[0].ActorId);
+		Assert.areEqual('Analista', FSC_InstanciasCreditoService.pasoPendiente(pendientes[0].ProcessInstanceId));
 	}
 
 }
