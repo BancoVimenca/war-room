@@ -7,6 +7,13 @@
  **/
 @SuppressWarnings('PMD')
 public with sharing class INT007_FSC {
+  // Carga masiva (docs/tasks/carga-masiva): mientras KS_ConversionCandidatoService convierte, creteClient y
+  // modifiClient no encolan el @future; el alta la pide explicitamente KS_AltaClienteCoreService.
+  public static Boolean suprimirAltaAutomatica = false;
+  // Terminal que se informa al core cuando no hay sesion de login (procesos en segundo plano).
+  public static final String TERMINAL_SIN_SESION = '0.0.0.0';
+  // Usuario que se informa al core; si es null se usa el usuario en curso.
+  public static String usuarioIntegracion;
   public class Response extends INTResponse {
     public final List<String> fieldList = new List<String>{ 'CIF' };
     //Account => Pasar a Lead lo de Account
@@ -620,10 +627,16 @@ public with sharing class INT007_FSC {
   }
 
   public static void creteClient(Id idClient) {
+    if (suprimirAltaAutomatica) {
+      return;
+    }
     createOrModifyPF(idClient, 'C');
   }
 
   public static void modifiClient(Id idClient, String action) {
+    if (suprimirAltaAutomatica) {
+      return;
+    }
     createOrModifyPF(idClient, action);
   }
 
@@ -635,6 +648,14 @@ public with sharing class INT007_FSC {
 
   @future(callout=true)
   public static void createOrModifyPF(Id idClient, String action) {
+    enviarCliente(idClient, action);
+  }
+
+  /**
+   * Arma y envia la trama al core de forma sincrona (mismo proceso que createOrModifyPF),
+   * actualiza el CIF en la cuenta y devuelve la respuesta. Lo usa KS_AltaClienteCoreService.
+   */
+  public static INT007_FSC.Response enviarCliente(Id idClient, String action) {
     List<StaticResource> srList = [SELECT id, name, body FROM StaticResource WHERE name = 'INT007_request_frame'];
     List<AuthSession> authList = [
       SELECT id, SourceIP, Users.Name, LoginType, NumSecondsValid, CreatedDate
@@ -659,7 +680,7 @@ public with sharing class INT007_FSC {
 
     if (TechnicalAccountCleanupService.isTechnicalAccount(clientActividadEconomica)) {
       System.debug(LoggingLevel.WARN, 'INT007_FSC: Bloqueado envío a Abanks de cuenta técnica NoCustomer Id=' + idClient);
-      return;
+      return new INT007_FSC.Response();
     }
 
     String codigoActividadEconomica = '';
@@ -698,10 +719,10 @@ public with sharing class INT007_FSC {
       //frame = frame.replace('[ws_password]', 'Crm!user0001');
       // Set Callout parameters.
 
-      frame = frame.replace('[function_username]', UserInfo.getUserName());
+      frame = frame.replace('[function_username]', String.isNotBlank(usuarioIntegracion) ? usuarioIntegracion : UserInfo.getUserName());
       frame = frame.replace('[function_requestdate]', System.now().format('dd/MM/yyyy'));
       frame = frame.replace('[function_requesttime]', System.now().format('hh:mm:ss'));
-      frame = frame.replace('[function_terminal]', authList[0].SourceIp);
+      frame = frame.replace('[function_terminal]', authList.isEmpty() || String.isBlank(authList[0].SourceIp) ? TERMINAL_SIN_SESION : authList[0].SourceIp);
       frame = frame.replace('[function_action]', action);
       frame = frame.replace('[function_codActEconSIB]', codigoActividadEconomica);
 
@@ -737,5 +758,6 @@ public with sharing class INT007_FSC {
     } else {
       throw new XmlException('Static resource with the request template named "INT007_request_frame" could not be found.');
     }
+    return responseServer;
   }
 }
