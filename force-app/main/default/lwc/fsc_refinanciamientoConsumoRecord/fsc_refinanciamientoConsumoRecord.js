@@ -40,6 +40,11 @@ const COLUMNAS_REFINANCIAMIENTO = [
 	}
 ];
 
+const COLUMNAS_REFINANCIAMIENTO_SOLO_LECTURA = [
+	{ label: 'Marcada', fieldName: 'seleccionada', type: 'boolean', initialWidth: 95 },
+	...COLUMNAS_REFINANCIAMIENTO
+];
+
 const COLUMNAS_CONSOLIDACION = [
 	{ label: 'Entidad', fieldName: 'entidad', type: 'text' },
 	{ label: 'Producto', fieldName: 'producto', type: 'text' },
@@ -54,11 +59,18 @@ const COLUMNAS_CONSOLIDACION = [
 	}
 ];
 
+const COLUMNAS_CONSOLIDACION_SOLO_LECTURA = [
+	{ label: 'Marcada', fieldName: 'seleccionada', type: 'boolean', initialWidth: 95 },
+	...COLUMNAS_CONSOLIDACION
+];
+
 export default class FscRefinanciamientoConsumoRecord extends LightningElement {
 	@api recordId;
 
 	columnasRefinanciamiento = COLUMNAS_REFINANCIAMIENTO;
+	columnasRefinanciamientoSoloLectura = COLUMNAS_REFINANCIAMIENTO_SOLO_LECTURA;
 	columnasConsolidacion = COLUMNAS_CONSOLIDACION;
+	columnasConsolidacionSoloLectura = COLUMNAS_CONSOLIDACION_SOLO_LECTURA;
 	contexto;
 	esConsolidacion = false;
 	esRefinanciamiento = false;
@@ -155,7 +167,10 @@ export default class FscRefinanciamientoConsumoRecord extends LightningElement {
 
 	get productosRefinanciamientoSoloLectura() {
 		const ids = new Set(this.selectedRefinanciamientoIds);
-		return this.productosRefinanciamiento.filter((item) => ids.has(item.id));
+		return this.productosRefinanciamiento.map((item) => ({
+			...item,
+			seleccionada: ids.has(item.id)
+		}));
 	}
 
 	get tieneProductosRefinanciamientoSoloLectura() {
@@ -164,7 +179,10 @@ export default class FscRefinanciamientoConsumoRecord extends LightningElement {
 
 	get productosConsolidacionSoloLectura() {
 		const ids = new Set(this.selectedConsolidacionIds);
-		return this.productosConsolidacion.filter((item) => ids.has(item.id));
+		return this.productosConsolidacion.map((item) => ({
+			...item,
+			seleccionada: ids.has(item.id)
+		}));
 	}
 
 	get tieneProductosConsolidacionSoloLectura() {
