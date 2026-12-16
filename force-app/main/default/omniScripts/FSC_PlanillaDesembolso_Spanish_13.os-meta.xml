@@ -12,6 +12,132 @@
     <language>Spanish</language>
     <name>FSC_PlanillaDesembolso</name>
     <omniProcessElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>TextBlockConfirmacionGuardar</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  &quot;HTMLTemplateId&quot; : &quot;&quot;,
+  &quot;controlWidth&quot; : 12,
+  &quot;dataJSON&quot; : false,
+  &quot;label&quot; : &quot;Confirmación de Guardado&quot;,
+  &quot;sanitize&quot; : false,
+  &quot;show&quot; : null,
+  &quot;text&quot; : &quot;&lt;p&gt;&lt;strong&gt;¿Desea guardar los cambios de la Planilla de Desembolso?&lt;/strong&gt;&lt;/p&gt;&lt;p&gt;Al confirmar, se sincronizarán los valores actualizados en la Solicitud de Crédito y en el registro de Seguro antes de generar el documento.&lt;/p&gt;&quot;,
+  &quot;textKey&quot; : &quot;&quot;
+}</propertySetConfig>
+            <sequenceNumber>1.0</sequenceNumber>
+            <type>Text Block</type>
+        </childElements>
+        <isActive>true</isActive>
+        <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+        <level>0.0</level>
+        <name>PasoConfirmacionGuardar</name>
+        <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+        <propertySetConfig>{
+  &quot;HTMLTemplateId&quot; : &quot;&quot;,
+  &quot;allowSaveForLater&quot; : false,
+  &quot;businessCategory&quot; : &quot;&quot;,
+  &quot;businessEvent&quot; : &quot;&quot;,
+  &quot;cancelLabel&quot; : &quot;Cancelar&quot;,
+  &quot;cancelMessage&quot; : &quot;¿Desea cancelar?&quot;,
+  &quot;chartLabel&quot; : null,
+  &quot;completeLabel&quot; : &quot;Confirmar&quot;,
+  &quot;completeMessage&quot; : &quot;&quot;,
+  &quot;conditionType&quot; : &quot;Hide if False&quot;,
+  &quot;errorMessage&quot; : {
+    &quot;custom&quot; : [ ],
+    &quot;default&quot; : null
+  },
+  &quot;instruction&quot; : &quot;&quot;,
+  &quot;instructionKey&quot; : &quot;&quot;,
+  &quot;knowledgeOptions&quot; : {
+    &quot;dataCategoryCriteria&quot; : &quot;&quot;,
+    &quot;keyword&quot; : &quot;&quot;,
+    &quot;language&quot; : &quot;United States&quot;,
+    &quot;publishStatus&quot; : &quot;Online&quot;,
+    &quot;remoteTimeout&quot; : 30000,
+    &quot;typeFilter&quot; : &quot;&quot;
+  },
+  &quot;label&quot; : &quot;Confirmar Guardado&quot;,
+  &quot;nextLabel&quot; : &quot;Confirmar y Guardar&quot;,
+  &quot;nextWidth&quot; : 3,
+  &quot;previousLabel&quot; : &quot;Volver&quot;,
+  &quot;previousWidth&quot; : 3,
+  &quot;remoteClass&quot; : &quot;&quot;,
+  &quot;remoteMethod&quot; : &quot;&quot;,
+  &quot;remoteOptions&quot; : { },
+  &quot;remoteTimeout&quot; : 30000,
+  &quot;saveLabel&quot; : &quot;&quot;,
+  &quot;saveMessage&quot; : &quot;&quot;,
+  &quot;show&quot; : null,
+  &quot;showPersistentComponent&quot; : [ true, false ],
+  &quot;validationRequired&quot; : true
+}</propertySetConfig>
+        <sequenceNumber>3.5</sequenceNumber>
+        <type>Step</type>
+    </omniProcessElements>
+    <omniProcessElements>
+        <isActive>true</isActive>
+        <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+        <level>0.0</level>
+        <name>IP_SincronizarPlanillaDesembolso</name>
+        <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+        <propertySetConfig>{
+  &quot;HTMLTemplateId&quot; : &quot;&quot;,
+  &quot;controlWidth&quot; : 12,
+  &quot;disOnTplt&quot; : false,
+  &quot;enableActionMessage&quot; : false,
+  &quot;enableDefaultAbort&quot; : false,
+  &quot;errorMessage&quot; : {
+    &quot;custom&quot; : [ ],
+    &quot;default&quot; : null
+  },
+  &quot;extraPayload&quot; : {
+    &quot;Id&quot; : &quot;%ContextId%&quot;
+  },
+  &quot;failureAbortLabel&quot; : &quot;Abort&quot;,
+  &quot;failureAbortMessage&quot; : &quot;Are you sure?&quot;,
+  &quot;failureGoBackLabel&quot; : &quot;Go Back&quot;,
+  &quot;failureNextLabel&quot; : &quot;Continue&quot;,
+  &quot;inProgressMessage&quot; : &quot;Sincronizando datos...&quot;,
+  &quot;integrationProcedureKey&quot; : &quot;FSC_SincronizarPlanillaDesembolso&quot;,
+  &quot;label&quot; : &quot;IP_SincronizarPlanillaDesembolso&quot;,
+  &quot;message&quot; : { },
+  &quot;postMessage&quot; : &quot;Done&quot;,
+  &quot;postTransformBundle&quot; : &quot;&quot;,
+  &quot;preTransformBundle&quot; : &quot;&quot;,
+  &quot;pubsub&quot; : false,
+  &quot;redirectNextLabel&quot; : &quot;Next&quot;,
+  &quot;redirectNextWidth&quot; : 3,
+  &quot;redirectPageName&quot; : &quot;&quot;,
+  &quot;redirectPreviousLabel&quot; : &quot;Previous&quot;,
+  &quot;redirectPreviousWidth&quot; : 3,
+  &quot;redirectTemplateUrl&quot; : &quot;vlcAcknowledge.html&quot;,
+  &quot;remoteOptions&quot; : {
+    &quot;chainable&quot; : false,
+    &quot;postTransformBundle&quot; : &quot;&quot;,
+    &quot;preTransformBundle&quot; : &quot;&quot;,
+    &quot;useFuture&quot; : false
+  },
+  &quot;remoteTimeout&quot; : 30000,
+  &quot;responseJSONNode&quot; : &quot;IP_SincronizarPlanillaDesembolso&quot;,
+  &quot;responseJSONPath&quot; : &quot;&quot;,
+  &quot;sendJSONNode&quot; : &quot;&quot;,
+  &quot;sendJSONPath&quot; : &quot;PasoSolicitud&quot;,
+  &quot;show&quot; : null,
+  &quot;showPersistentComponent&quot; : [ true, false ],
+  &quot;sso&quot; : false,
+  &quot;useContinuation&quot; : false,
+  &quot;validationRequired&quot; : &quot;Step&quot;,
+  &quot;wpm&quot; : false
+}</propertySetConfig>
+        <sequenceNumber>3.8</sequenceNumber>
+        <type>Integration Procedure Action</type>
+    </omniProcessElements>
+    <omniProcessElements>
         <isActive>true</isActive>
         <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
         <level>0.0</level>
@@ -249,7 +375,7 @@
   &quot;repeatLimit&quot; : null,
   &quot;show&quot; : null
 }</propertySetConfig>
-            <sequenceNumber>38.0</sequenceNumber>
+            <sequenceNumber>39.0</sequenceNumber>
             <type>Block</type>
         </childElements>
         <childElements>
@@ -1169,7 +1295,7 @@
   },
   &quot;showInputWidth&quot; : false
 }</propertySetConfig>
-            <sequenceNumber>40.0</sequenceNumber>
+            <sequenceNumber>37.0</sequenceNumber>
             <type>Select</type>
         </childElements>
         <childElements>
@@ -1220,7 +1346,7 @@
     }
   }
 }</propertySetConfig>
-            <sequenceNumber>41.0</sequenceNumber>
+            <sequenceNumber>37.5</sequenceNumber>
             <type>Select</type>
         </childElements>
         <childElements>
@@ -1351,7 +1477,7 @@
   &quot;repeatClone&quot; : false,
   &quot;required&quot; : true,
   &quot;showInputWidth&quot; : false,
-  &quot;defaultValue&quot; : &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_lineaFinanciera__c%&quot;
+  &quot;defaultValue&quot; : &quot;=IF(%IP_ObtenerDatosRLA:RLA|1:FSC_lineaFinanciera__c% != null &amp;&amp; %IP_ObtenerDatosRLA:RLA|1:FSC_lineaFinanciera__c% != \&quot;\&quot;, %IP_ObtenerDatosRLA:RLA|1:FSC_lineaFinanciera__c%, NULL)&quot;
 }</propertySetConfig>
             <sequenceNumber>18.0</sequenceNumber>
             <type>Select</type>
@@ -1648,7 +1774,7 @@
   &quot;repeatClone&quot; : false,
   &quot;required&quot; : true,
   &quot;showInputWidth&quot; : false,
-  &quot;defaultValue&quot; : &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_productoBanco__c%&quot;
+  &quot;defaultValue&quot; : &quot;=IF(%IP_ObtenerDatosRLA:RLA|1:FSC_productoBanco__c% != null &amp;&amp; %IP_ObtenerDatosRLA:RLA|1:FSC_productoBanco__c% != \&quot;\&quot;, %IP_ObtenerDatosRLA:RLA|1:FSC_productoBanco__c%, NULL)&quot;
 }</propertySetConfig>
             <sequenceNumber>20.0</sequenceNumber>
             <type>Select</type>
@@ -1760,7 +1886,7 @@
     &quot;source&quot; : &quot;&quot;,
     &quot;type&quot; : &quot;&quot;
   },
-  &quot;defaultValue&quot; : &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_subAplicacion__c%&quot;,
+  &quot;defaultValue&quot; : &quot;=IF(%IP_ObtenerDatosRLA:RLA|1:FSC_subAplicacion__c% != null &amp;&amp; %IP_ObtenerDatosRLA:RLA|1:FSC_subAplicacion__c% != \&quot;\&quot;, %IP_ObtenerDatosRLA:RLA|1:FSC_subAplicacion__c%, NULL)&quot;,
   &quot;disOnTplt&quot; : false,
   &quot;help&quot; : false,
   &quot;helpText&quot; : &quot;&quot;,
@@ -2364,7 +2490,7 @@
   &quot;lwcName&quot; : &quot;fsc_ShowDynamicFieldsOmni&quot;,
   &quot;show&quot; : null
 }</propertySetConfig>
-            <sequenceNumber>39.0</sequenceNumber>
+            <sequenceNumber>40.0</sequenceNumber>
             <type>Custom Lightning Web Component</type>
         </childElements>
         <childElements>
@@ -2574,7 +2700,7 @@
   &quot;text&quot; : &quot;&lt;p style=\&quot;text-align: center;\&quot;&gt;&amp;nbsp;&lt;/p&gt;\n&lt;p style=\&quot;text-align: center;\&quot;&gt;&lt;strong&gt;DESCUENTOS APLICABLES AL PRESTAMO&lt;/strong&gt;&lt;/p&gt;&quot;,
   &quot;textKey&quot; : &quot;&quot;
 }</propertySetConfig>
-            <sequenceNumber>37.0</sequenceNumber>
+            <sequenceNumber>38.0</sequenceNumber>
             <type>Text Block</type>
         </childElements>
         <childElements>
@@ -2929,7 +3055,7 @@
     &quot;SetValuesGastosTramitacion&quot; : &quot;=IF((%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115) &lt; 1000, 1000, %IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115)&quot;,
     &quot;PasoSolicitud:FSC_GastosTramitacion__c&quot; : &quot;=IF((%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115) &lt; 1000, 1000, %IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115)&quot;,
     &quot;PasoSolicitud:CurrencyMontoDesembolsar&quot; : &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c%&quot;,
-    &quot;PasoSolicitud:FSC_Mora__c&quot; : &quot;=IF(%IP_ObtenerDatosRLA:Garantia|1:FSC_Clase_de_Garantia__c% == &apos;CARTA DE COMPROMISO&apos;, 0, IF(%IP_ObtenerDatosRLA:Garantia|1:FSC_Clase_de_Garantia__c% == &apos;A SOLA FIRMA&apos;, 5, NULL))&quot;
+    &quot;PasoSolicitud:FSC_Mora__c&quot; : &quot;=IF(%IP_ObtenerDatosRLA:Garantia|1:FSC_Clase_de_Garantia__c% == &apos;CARTA DE COMPROMISO&apos;, 0, IF(%IP_ObtenerDatosRLA:Garantia|1:FSC_Clase_de_Garantia__c% == &apos;A SOLA FIRMA&apos; || %IP_ObtenerDatosRLA:RLA|1:FSC_Tipo_de_Garantia__c% == &apos;A SOLA FIRMA&apos;, 5, NULL))&quot;
   },
   &quot;label&quot; : &quot;SVHelper&quot;,
   &quot;message&quot; : { },

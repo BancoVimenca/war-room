@@ -39,6 +39,21 @@
     <omniDataTransformItem>
         <disabled>false</disabled>
         <filterGroup>0.0</filterGroup>
+        <globalKey>a1b2c3d4-5678-49ab-cdef-0123456789ab</globalKey>
+        <inputFieldName>FSC_NumeroPolizaSeguroDeVida__c</inputFieldName>
+        <inputObjectName>ResidentialLoanApplication</inputObjectName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>FSCGetRLA</name>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>RLA</outputFieldName>
+        <outputObjectName>Turbo Extract</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
         <globalKey>c93ec4ee-c33b-4e9d-9324-83f8aea50a30</globalKey>
         <inputFieldName>FSC_lineaFinanciera__c</inputFieldName>
         <inputObjectName>ResidentialLoanApplication</inputObjectName>
