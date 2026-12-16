@@ -2546,7 +2546,7 @@
   "remoteOptions": {},
   "remoteTimeout": 30000,
   "saveChangesLabel": "Save Changes",
-  "saveLabel": "Save for later",
+  "saveLabel": "Guardar Borrador",
   "saveMessage": "Are you sure you want to save it for later?",
   "show": null,
   "showPersistentComponent": [
@@ -2957,7 +2957,8 @@
   "timeTracking": false,
   "trackingCustomData": {},
   "visualforcePagesAvailableInPreview": {},
-  "wpm": false
+  "wpm": false,
+  "saveLabel": "Guardar Borrador"
 }</propertySetConfig>
     <subType>PlanillaDesembolso</subType>
     <type>FSC</type>
