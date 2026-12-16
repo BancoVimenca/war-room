@@ -52,3 +52,7 @@ La regresión amplia también detectó fallos existentes del catálogo Account.A
 Se consultó Groq (openai/gpt-oss-120b) con el método y los resultados de pruebas, sin datos personales ni credenciales. El revisor principal contrastó sus observaciones con Apex y las pruebas reales; descartó advertencias incorrectas sobre comparaciones nulas y un caso que ya estaba cubierto.
 
 La revisión se completó con una protección adicional: si se cambia la línea y se borra explícitamente un Monto Comité previamente informado, se conserva el recálculo anterior. Se agregó esa prueba y se corrigió la aserción del borrador para comprobar el objeto efectivamente procesado.
+
+## Compatibilidad con los checks protegidos de GitHub
+
+GitHub exige `Quality Gates & Gobernanza` en qa y `🧪 Quality Gates & Gobernanza` en main. El workflow anterior solo publicaba el segundo, dejando qa bloqueada incluso con revisión aprobada. Se usa una matriz con ambos nombres: ambas ejecuciones realizan todos los controles originales. No se alteran protecciones ni se crean estados aprobados manualmente.
