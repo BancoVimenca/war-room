@@ -3266,4 +3266,70 @@ private class FSC_RlaAccionesControllerTest {
 		Assert.areEqual('Analista', FSC_InstanciasCreditoService.pasoPendiente(pendientes[0].ProcessInstanceId));
 	}
 
+	@IsTest
+	static void aprobarConCondicion_instanciaGerenciaRespetaPasoSecuencial() {
+		ResidentialLoanApplication rla = createRla('INSTCOND1', SUBESTADO_ANALISIS);
+		update new ResidentialLoanApplication(
+			Id = rla.Id,
+			FSC_Monto__c = 2000000,
+			FSC_Moneda__c = '1',
+			FSC_InstanciaAprobacion__c = FSC_InstanciasCreditoService.GERENCIA,
+			FSC_SubetapaAnalisis__c = 'Comité o Instancia de Aprobación',
+			FSC_DocumentacionValidadaAnalista__c = true,
+			FSC_UsuarioAnalista__c = UserInfo.getUserId(),
+			FSC_UsuarioSubgerente__c = UserInfo.getUserId(),
+			FSC_UsuarioGerente__c = UserInfo.getUserId()
+		);
+		FSC_ChecklistDocumentos__c document = new FSC_ChecklistDocumentos__c(
+			FSC_TipoDeSolicitudDeCredito__c = 'Solicitud de crédito consumo a sola firma',
+			FSC_CategoriaDelDocumento__c = CAT_ANALISIS,
+			FSC_NroDeDocumento__c = 93,
+			FSC_NombreDelDocumento__c = 'Documento 93'
+		);
+		insert document;
+		createJoin(rla.Id, document.Id, true, 'Aprobado');
+		submitApproval(rla.Id, FSC_InstanciasCreditoService.PROCESO);
+		// Avanzar el paso inicial (Analista) para quedar en Subgerente
+		FSC_RlaAccionesController.aprobarProcesoActual(rla.Id, 'Recomendado a Subgerente');
+
+		Test.startTest();
+		// Paso 1 de comité (Subgerente) aprueba con condición: NO debe pasar a Aprobación de Cliente todavía
+		FSC_RlaAccionesController.aprobarConCondicion(rla.Id, 2000000, 24, 12.0, 'Anexar contrato promesa');
+		ResidentialLoanApplication trasSubgerente = [
+			SELECT FSC_SubetapaAnalisis__c, FSC_Aprobado_con_Condiciones__c, FSC_SolicitudAprobadaPorComite__c, FSC_MontoAprobado__c
+			FROM ResidentialLoanApplication
+			WHERE Id = :rla.Id
+		];
+		List<ProcessInstanceWorkitem> pendientesGerente = [
+			SELECT Id, ProcessInstanceId
+			FROM ProcessInstanceWorkitem
+			WHERE ProcessInstance.TargetObjectId = :rla.Id
+		];
+		Assert.areEqual('Comité o Instancia de Aprobación', trasSubgerente.FSC_SubetapaAnalisis__c, 'Debe permanecer en comité mientras falte Gerente.');
+		Assert.isFalse(trasSubgerente.FSC_Aprobado_con_Condiciones__c, 'No debe marcarse aprobado con condiciones antes del último aprobador.');
+		Assert.isFalse(trasSubgerente.FSC_SolicitudAprobadaPorComite__c, 'No debe marcarse aprobado por comité antes del último aprobador.');
+		Assert.areEqual(2000000, trasSubgerente.FSC_MontoAprobado__c, 'Debe conservar el monto condicionado propuesto.');
+		Assert.areEqual(1, pendientesGerente.size(), 'Debe existir workitem pendiente para Gerente.');
+		Assert.areEqual('Gerente', FSC_InstanciasCreditoService.pasoPendiente(pendientesGerente[0].ProcessInstanceId));
+
+		// Paso 2 final de comité (Gerente) aprueba: ahora sí debe pasar a Aprobación de Cliente
+		FSC_RlaAccionesController.aprobarProcesoActual(rla.Id, 'Aprobado por Gerencia con condiciones previas');
+		Test.stopTest();
+
+		ResidentialLoanApplication trasFinal = [
+			SELECT FSC_SubetapaAnalisis__c, FSC_Aprobado_con_Condiciones__c, FSC_SolicitudAprobadaPorComite__c
+			FROM ResidentialLoanApplication
+			WHERE Id = :rla.Id
+		];
+		List<ProcessInstanceWorkitem> pendientesFinal = [
+			SELECT Id
+			FROM ProcessInstanceWorkitem
+			WHERE ProcessInstance.TargetObjectId = :rla.Id
+		];
+		Assert.isTrue(pendientesFinal.isEmpty(), 'No deben quedar workitems pendientes tras el último aprobador.');
+		Assert.isTrue(trasFinal.FSC_Aprobado_con_Condiciones__c, 'Debe activarse aprobado con condiciones al cerrar la instancia.');
+		Assert.areEqual('Aprobación de Cliente', trasFinal.FSC_SubetapaAnalisis__c, 'Debe avanzar a Aprobación de Cliente solo al aprobar toda la instancia.');
+		Assert.isTrue(trasFinal.FSC_SolicitudAprobadaPorComite__c, 'Debe marcarse aprobada por comité al completar la instancia.');
+	}
+
 }
