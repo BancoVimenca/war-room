@@ -2503,7 +2503,53 @@
             <sequenceNumber>14.4</sequenceNumber>
             <type>Text</type>
         </childElements>
-        <isActive>true</isActive>
+        <childElements><isActive>true</isActive><isOmniScriptEmbeddable>false</isOmniScriptEmbeddable><level>1.0</level><name>BtnGuardarBorrador</name><omniProcessVersionNumber>0.0</omniProcessVersionNumber><propertySetConfig>{
+  "HTMLTemplateId": "",
+  "controlWidth": 3,
+  "disOnTplt": false,
+  "enableActionMessage": false,
+  "enableDefaultAbort": false,
+  "errorMessage": {
+    "custom": [],
+    "default": null
+  },
+  "extraPayload": {
+    "Id": "%ContextId%"
+  },
+  "failureAbortLabel": "Abort",
+  "failureAbortMessage": "Are you sure?",
+  "failureGoBackLabel": "Go Back",
+  "failureNextLabel": "Continue",
+  "inProgressMessage": "Guardando borrador...",
+  "integrationProcedureKey": "FSC_SincronizarPlanillaDesembolso",
+  "label": "Guardar Borrador",
+  "message": {},
+  "postMessage": "Borrador guardado correctamente",
+  "postTransformBundle": "",
+  "preTransformBundle": "",
+  "pubsub": false,
+  "remoteOptions": {
+    "chainable": false,
+    "postTransformBundle": "",
+    "preTransformBundle": "",
+    "useFuture": false
+  },
+  "remoteTimeout": 30000,
+  "responseJSONNode": "BtnGuardarBorrador",
+  "responseJSONPath": "",
+  "sendJSONNode": "",
+  "sendJSONPath": "PasoSolicitud",
+  "show": null,
+  "showPersistentComponent": [
+    true,
+    false
+  ],
+  "sso": false,
+  "toastComplete": true,
+  "useContinuation": false,
+  "validationRequired": "None",
+  "wpm": false
+}</propertySetConfig><sequenceNumber>82.0</sequenceNumber><type>Integration Procedure Action</type></childElements><isActive>true</isActive>
         <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
         <level>0.0</level>
         <name>PasoSolicitud</name>
@@ -2511,7 +2557,7 @@
         <propertySetConfig>{
   "HTMLTemplateId": "",
   "allowSaveChanges": false,
-  "allowSaveForLater": true,
+  "allowSaveForLater": false,
   "businessCategory": "",
   "businessEvent": "",
   "cancelLabel": "Cancel",
@@ -2863,7 +2909,7 @@
   "accessibilityToggle": true,
   "allowCancel": true,
   "allowSaveChanges": false,
-  "allowSaveForLater": true,
+  "allowSaveForLater": false,
   "autoFocus": false,
   "autoSaveOnStepNext": false,
   "bLK": false,
