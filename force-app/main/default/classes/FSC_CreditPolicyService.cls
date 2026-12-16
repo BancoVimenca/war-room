@@ -216,9 +216,11 @@ public with sharing class FSC_CreditPolicyService {
 			if (String.isBlank(request.nationality) || !nationalities.contains(request.nationality)) {
 				return fail(result, 'Complete una nacionalidad válida del deudor principal.');
 			}
+			/*
 			if (request.dualNationality == true) {
 				return fail(result, 'La doble nacionalidad requiere revisión de la política antes de continuar.');
 			}
+			*/
 			result.profile = key(request.nationality) == 'REPUBLICADOMINICANA' ? 'LOCAL' : 'EXTRANJERO';
 		}
 		if (guarantees.isEmpty())
