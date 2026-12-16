@@ -2509,50 +2509,53 @@
         <name>PasoSolicitud</name>
         <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
         <propertySetConfig>{
-  "HTMLTemplateId" : "",
-  "allowSaveChanges" : false,
-  "allowSaveForLater" : false,
-  "businessCategory" : "",
-  "businessEvent" : "",
-  "cancelLabel" : "Cancel",
-  "cancelMessage" : "Are you sure?",
-  "chartLabel" : null,
-  "completeLabel" : "Complete",
-  "completeMessage" : "Are you sure you want to complete the script?",
-  "conditionType" : "Hide if False",
-  "errorMessage" : {
-    "custom" : [ ],
-    "default" : null
+  "HTMLTemplateId": "",
+  "allowSaveChanges": false,
+  "allowSaveForLater": true,
+  "businessCategory": "",
+  "businessEvent": "",
+  "cancelLabel": "Cancel",
+  "cancelMessage": "Are you sure?",
+  "chartLabel": null,
+  "completeLabel": "Complete",
+  "completeMessage": "Are you sure you want to complete the script?",
+  "conditionType": "Hide if False",
+  "errorMessage": {
+    "custom": [],
+    "default": null
   },
-  "instruction" : "",
-  "instructionKey" : "",
-  "knowledgeOptions" : {
-    "dataCategoryCriteria" : "",
-    "keyword" : "",
-    "language" : "English",
-    "publishStatus" : "Online",
-    "remoteTimeout" : 30000,
-    "typeFilter" : ""
+  "instruction": "",
+  "instructionKey": "",
+  "knowledgeOptions": {
+    "dataCategoryCriteria": "",
+    "keyword": "",
+    "language": "English",
+    "publishStatus": "Online",
+    "remoteTimeout": 30000,
+    "typeFilter": ""
   },
-  "label" : "PLANILLA DE DESEMBOLSO DE PRESTAMO",
-  "message" : { },
-  "nextLabel" : "Siguiente",
-  "nextWidth" : 3,
-  "previousLabel" : "Volver",
-  "previousWidth" : 3,
-  "pubsub" : false,
-  "remoteClass" : "",
-  "remoteMethod" : "",
-  "remoteOptions" : { },
-  "remoteTimeout" : 30000,
-  "saveChangesLabel" : "Save Changes",
-  "saveLabel" : "Save for later",
-  "saveMessage" : "Are you sure you want to save it for later?",
-  "show" : null,
-  "showPersistentComponent" : [ true, false ],
-  "ssm" : false,
-  "validationRequired" : true,
-  "wpm" : false
+  "label": "PLANILLA DE DESEMBOLSO DE PRESTAMO",
+  "message": {},
+  "nextLabel": "Siguiente",
+  "nextWidth": 3,
+  "previousLabel": "Volver",
+  "previousWidth": 3,
+  "pubsub": false,
+  "remoteClass": "",
+  "remoteMethod": "",
+  "remoteOptions": {},
+  "remoteTimeout": 30000,
+  "saveChangesLabel": "Save Changes",
+  "saveLabel": "Save for later",
+  "saveMessage": "Are you sure you want to save it for later?",
+  "show": null,
+  "showPersistentComponent": [
+    true,
+    false
+  ],
+  "ssm": false,
+  "validationRequired": true,
+  "wpm": false
 }</propertySetConfig>
         <sequenceNumber>3.0</sequenceNumber>
         <type>Step</type>
@@ -2856,7 +2859,106 @@
         <type>Set Values</type>
     </omniProcessElements>
     <omniProcessType>OmniScript</omniProcessType>
-    <propertySetConfig>{"accessibilityToggle":true,"allowCancel":true,"allowSaveChanges":false,"allowSaveForLater":true,"autoFocus":false,"autoSaveOnStepNext":false,"bLK":false,"cancelRedirectPageName":"OmniScriptCancelled","cancelRedirectTemplateUrl":"vlcCancelled.html","cancelSource":"%ContextId%","cancelType":"SObject","consoleTabIcon":"custom:custom18","consoleTabLabel":"","consoleTabTitle":null,"currencyCode":"","currentLanguage":"en_US","disableUnloadWarn":true,"elementTypeToHTMLTemplateMapping":{},"enableKnowledge":false,"errorMessage":{"custom":[]},"hideStepChart":true,"knowledgeArticleTypeQueryFieldsMap":{},"lkObjName":null,"mergeSavedData":false,"message":{},"persistentComponent":[{"id":"vlcCart","itemsKey":"cartItems","label":"","modalConfigurationSetting":{"modalController":"ModalProductCtrl","modalHTMLTemplateId":"vlcProductConfig.html","modalSize":"lg"},"postTransformBundle":"","preTransformBundle":"","remoteClass":"","remoteMethod":"","remoteOptions":{"postTransformBundle":"","preTransformBundle":""},"remoteTimeout":30000,"render":false,"responseJSONNode":"","responseJSONPath":"","sendJSONNode":"","sendJSONPath":""},{"dispOutsideOmni":false,"id":"vlcKnowledge","itemsKey":"knowledgeItems","label":"","modalConfigurationSetting":{"modalController":"","modalHTMLTemplateId":"","modalSize":"lg"},"postTransformBundle":"","preTransformBundle":"","remoteClass":"","remoteMethod":"","remoteOptions":{"postTransformBundle":"","preTransformBundle":""},"remoteTimeout":30000,"render":false}],"pubsub":false,"rtpSeed":false,"saveContentEncoded":false,"saveExpireInDays":null,"saveForLaterRedirectPageName":"sflRedirect","saveForLaterRedirectTemplateUrl":"vlcSaveForLaterAcknowledge.html","saveNameTemplate":null,"saveObjectId":"%ContextId%","saveURLPatterns":{},"scrollBehavior":"auto","seedDataJSON":{},"showInputWidth":false,"ssm":false,"stepChartPlacement":"right","stylesheet":{"lightning":"","lightningRtl":"","newport":"","newportRtl":""},"timeTracking":false,"trackingCustomData":{},"visualforcePagesAvailableInPreview":{},"wpm":false}</propertySetConfig>
+    <propertySetConfig>{
+  "accessibilityToggle": true,
+  "allowCancel": true,
+  "allowSaveChanges": false,
+  "allowSaveForLater": true,
+  "autoFocus": false,
+  "autoSaveOnStepNext": false,
+  "bLK": false,
+  "cancelRedirectPageName": "OmniScriptCancelled",
+  "cancelRedirectTemplateUrl": "vlcCancelled.html",
+  "cancelSource": "%ContextId%",
+  "cancelType": "SObject",
+  "consoleTabIcon": "custom:custom18",
+  "consoleTabLabel": "",
+  "consoleTabTitle": null,
+  "currencyCode": "",
+  "currentLanguage": "en_US",
+  "disableUnloadWarn": true,
+  "elementTypeToHTMLTemplateMapping": {},
+  "enableKnowledge": false,
+  "errorMessage": {
+    "custom": []
+  },
+  "hideStepChart": true,
+  "knowledgeArticleTypeQueryFieldsMap": {},
+  "lkObjName": null,
+  "mergeSavedData": false,
+  "message": {},
+  "persistentComponent": [
+    {
+      "id": "vlcCart",
+      "itemsKey": "cartItems",
+      "label": "",
+      "modalConfigurationSetting": {
+        "modalController": "ModalProductCtrl",
+        "modalHTMLTemplateId": "vlcProductConfig.html",
+        "modalSize": "lg"
+      },
+      "postTransformBundle": "",
+      "preTransformBundle": "",
+      "remoteClass": "",
+      "remoteMethod": "",
+      "remoteOptions": {
+        "postTransformBundle": "",
+        "preTransformBundle": ""
+      },
+      "remoteTimeout": 30000,
+      "render": false,
+      "responseJSONNode": "",
+      "responseJSONPath": "",
+      "sendJSONNode": "",
+      "sendJSONPath": ""
+    },
+    {
+      "dispOutsideOmni": false,
+      "id": "vlcKnowledge",
+      "itemsKey": "knowledgeItems",
+      "label": "",
+      "modalConfigurationSetting": {
+        "modalController": "",
+        "modalHTMLTemplateId": "",
+        "modalSize": "lg"
+      },
+      "postTransformBundle": "",
+      "preTransformBundle": "",
+      "remoteClass": "",
+      "remoteMethod": "",
+      "remoteOptions": {
+        "postTransformBundle": "",
+        "preTransformBundle": ""
+      },
+      "remoteTimeout": 30000,
+      "render": false
+    }
+  ],
+  "pubsub": false,
+  "rtpSeed": false,
+  "saveContentEncoded": false,
+  "saveExpireInDays": null,
+  "saveForLaterRedirectPageName": "sflRedirect",
+  "saveForLaterRedirectTemplateUrl": "vlcSaveForLaterAcknowledge.html",
+  "saveNameTemplate": null,
+  "saveObjectId": "%ContextId%",
+  "saveURLPatterns": {},
+  "scrollBehavior": "auto",
+  "seedDataJSON": {},
+  "showInputWidth": false,
+  "ssm": false,
+  "stepChartPlacement": "right",
+  "stylesheet": {
+    "lightning": "",
+    "lightningRtl": "",
+    "newport": "",
+    "newportRtl": ""
+  },
+  "timeTracking": false,
+  "trackingCustomData": {},
+  "visualforcePagesAvailableInPreview": {},
+  "wpm": false
+}</propertySetConfig>
     <subType>PlanillaDesembolso</subType>
     <type>FSC</type>
     <uniqueName>FSC_PlanillaDesembolso_Spanish_13</uniqueName>
