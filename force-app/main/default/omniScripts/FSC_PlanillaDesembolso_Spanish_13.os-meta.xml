@@ -2887,7 +2887,6 @@
     "PasoSolicitud:CurrencyMontoDesembolsar": "%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c%",
     "PasoSolicitud:FSC_Mora__c": "=IF(%IP_ObtenerDatosRLA:Garantia|1:FSC_Clase_de_Garantia__c% == 'CARTA DE COMPROMISO', 0, IF(%IP_ObtenerDatosRLA:Garantia|1:FSC_Clase_de_Garantia__c% == 'A SOLA FIRMA' || %IP_ObtenerDatosRLA:RLA|1:FSC_Tipo_de_Garantia__c% == 'A SOLA FIRMA', 5, NULL))",
     "PasoSolicitud:FormulaOficialActuante": "=IF(%IP_ObtenerDatosRLA:RLA|1:CreatedBy:Name% != null &amp;&amp; %IP_ObtenerDatosRLA:RLA|1:CreatedBy:Name% != \"\", %IP_ObtenerDatosRLA:RLA|1:CreatedBy:Name%, %IP_ObtenerDatosRLA:RLA|1:Owner:Name%)",
-    "PasoSolicitud:FSC_Sucursal__c": "=IF(%IP_ObtenerDatosRLA:RLA|1:FSC_OficinaOficialCreador__c% != null &amp;&amp; %IP_ObtenerDatosRLA:RLA|1:FSC_OficinaOficialCreador__c% != \"\", %IP_ObtenerDatosRLA:RLA|1:FSC_OficinaOficialCreador__c%, \"AGENCIA PRINCIPAL\")",
     "PasoSolicitud:FSC_FechaVencimiento__c": "=ADDMONTHS(TODAY(), %IP_ObtenerDatosRLA:RLA|1:FSC_Plazo_meses__c%)"
   },
   "label": "SVHelper",
