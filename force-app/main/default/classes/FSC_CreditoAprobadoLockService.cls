@@ -125,6 +125,7 @@ public without sharing class FSC_CreditoAprobadoLockService {
 	private static Boolean permitirPlanillaDesembolso = false;
 	private static Boolean permitirDatosContrato = false;
 	private static Boolean permitirRetomaSolicitud = false;
+	private static Boolean permitirProcesoPostAprobacion = false;
 
 	public static void iniciarDecisionComite() {
 		permitirDecisionComite = true;
@@ -159,6 +160,15 @@ public without sharing class FSC_CreditoAprobadoLockService {
 
 	public static void finalizarRetomarSolicitud() {
 		permitirRetomaSolicitud = false;
+	}
+
+	// Procesos normales posteriores a la aprobación (Formalización, Documentación para desembolso, etc.)
+	public static void iniciarProcesoPostAprobacion() {
+		permitirProcesoPostAprobacion = true;
+	}
+
+	public static void finalizarProcesoPostAprobacion() {
+		permitirProcesoPostAprobacion = false;
 	}
 
 	public static void validarParticipantes(List<LoanApplicant> registros) {
@@ -227,7 +237,7 @@ public without sharing class FSC_CreditoAprobadoLockService {
 		Boolean esActualizacion,
 		Boolean esEliminacion
 	) {
-		if (esAdministrador() || registros == null || registros.isEmpty()) {
+		if (esAdministrador() || permitirProcesoPostAprobacion || registros == null || registros.isEmpty()) {
 			return;
 		}
 
@@ -268,7 +278,7 @@ public without sharing class FSC_CreditoAprobadoLockService {
 		Set<String> permitidos,
 		Set<String> montosPermitidos
 	) {
-		if (esAdministrador() || registros == null || registros.isEmpty()) {
+		if (esAdministrador() || permitirProcesoPostAprobacion || registros == null || registros.isEmpty()) {
 			return;
 		}
 		Set<Id> solicitudesAprobadas = obtenerSolicitudesAprobadas(registros, campoSolicitud);
@@ -284,7 +294,7 @@ public without sharing class FSC_CreditoAprobadoLockService {
 	}
 
 	public static void validarCamposCriticosSolicitud(List<ResidentialLoanApplication> registros, Map<Id, ResidentialLoanApplication> anteriores) {
-		if (esAdministrador() || permitirDecisionComite || permitirRetomaSolicitud || registros == null || anteriores == null) {
+		if (esAdministrador() || permitirDecisionComite || permitirRetomaSolicitud || permitirProcesoPostAprobacion || registros == null || anteriores == null) {
 			return;
 		}
 
@@ -307,7 +317,7 @@ public without sharing class FSC_CreditoAprobadoLockService {
 	}
 
 	private static void validarRegistrosBloqueados(List<SObject> registros, String campoSolicitud) {
-		if (esAdministrador() || registros == null || registros.isEmpty()) {
+		if (esAdministrador() || permitirProcesoPostAprobacion || registros == null || registros.isEmpty()) {
 			return;
 		}
 
