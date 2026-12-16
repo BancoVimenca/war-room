@@ -8,7 +8,12 @@ on:
 
 jobs:
   quality-gates:
-    name: 🧪 Quality Gates & Gobernanza
+    name: ${{ matrix.gate_name }}
+    strategy:
+      matrix:
+        gate_name:
+          - Quality Gates & Gobernanza
+          - 🧪 Quality Gates & Gobernanza
     runs-on: ubuntu-latest
     steps:
       - name: 📥 Clonar Repositorio
