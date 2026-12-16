@@ -667,7 +667,11 @@ public without sharing class FSC_RlaAccionesController {
 				FSC_Monto__c,
 				FSC_Plazo_meses__c,
 				FSC_TasaInteres__c,
-				FSC_Monto_De_La_Cuota__c
+				FSC_Monto_De_La_Cuota__c,
+				FSC_MontoAprobado__c,
+				FSC_PlazoMesesAprobado__c,
+				FSC_TasaInteresAprobada__c,
+				FSC_OtrasCondicionesComite__c
 			FROM ResidentialLoanApplication
 			WHERE Id = :residentialLoanApplicationId
 			WITH USER_MODE
@@ -780,6 +784,26 @@ public without sharing class FSC_RlaAccionesController {
 				update rla;
 			} finally {
 				FSC_CreditoAprobadoLockService.finalizarDecisionComite();
+			}
+		} else if (esInstanciasCredito && instanciaAprobada && !esProcesoAnalista) {
+			Boolean tieneCondicionesPrevias =
+				rlaAntesAprobacion.FSC_MontoAprobado__c != null ||
+				rlaAntesAprobacion.FSC_PlazoMesesAprobado__c != null ||
+				rlaAntesAprobacion.FSC_TasaInteresAprobada__c != null ||
+				String.isNotBlank(rlaAntesAprobacion.FSC_OtrasCondicionesComite__c);
+			if (tieneCondicionesPrevias) {
+				FSC_CreditoAprobadoLockService.iniciarDecisionComite();
+				try {
+					update new ResidentialLoanApplication(
+						Id = residentialLoanApplicationId,
+						FSC_Aprobado_con_Condiciones__c = true,
+						FSC_SubetapaAnalisis__c = 'Aprobación de Cliente',
+						FSC_SolicitudAprobadaPorComite__c = true,
+						FSC_FechaYHoraAprobacionComite__c = System.now()
+					);
+				} finally {
+					FSC_CreditoAprobadoLockService.finalizarDecisionComite();
+				}
 			}
 		}
 		FSC_DevolucionesCreditoAuditController.registrarEventoAuditoria(
@@ -1351,8 +1375,8 @@ public without sharing class FSC_RlaAccionesController {
 			FSC_PlazoMesesAprobado__c = plazoMesesAprobado,
 			FSC_TasaInteresAprobada__c = tasaInteresAprobada,
 			FSC_OtrasCondicionesComite__c = otrasCondicionesComite,
-			FSC_Aprobado_con_Condiciones__c = !esPasoAnalista,
-			FSC_SubetapaAnalisis__c = esPasoAnalista ? 'Comité o Instancia de Aprobación' : 'Aprobación de Cliente',
+			FSC_Aprobado_con_Condiciones__c = !esInstancia,
+			FSC_SubetapaAnalisis__c = esInstancia ? 'Comité o Instancia de Aprobación' : 'Aprobación de Cliente',
 			FSC_SolicitudAprobadaPorComite__c = !esInstancia,
 			FSC_FechaYHoraAprobacionComite__c = esInstancia ? null : System.now()
 		);
@@ -1361,8 +1385,22 @@ public without sharing class FSC_RlaAccionesController {
 		if (esInstancia) {
 			String msgCondicion = esPasoAnalista
 				? 'Recomendado con condiciones para revisión de instancia superior.'
-				: 'Aprobado con condiciones. Pendiente de aceptación del cliente.';
+				: 'Aprobado con condiciones. Pendiente de validación de instancia/cliente.';
 			aprobarProcesoActualInterno(residentialLoanApplicationId, msgCondicion, null, false);
+			if (getActiveWorkItems(residentialLoanApplicationId).isEmpty()) {
+				FSC_CreditoAprobadoLockService.iniciarDecisionComite();
+				try {
+					update new ResidentialLoanApplication(
+						Id = residentialLoanApplicationId,
+						FSC_Aprobado_con_Condiciones__c = true,
+						FSC_SubetapaAnalisis__c = 'Aprobación de Cliente',
+						FSC_SolicitudAprobadaPorComite__c = true,
+						FSC_FechaYHoraAprobacionComite__c = System.now()
+					);
+				} finally {
+					FSC_CreditoAprobadoLockService.finalizarDecisionComite();
+				}
+			}
 		}
 		FSC_DevolucionesCreditoAuditController.registrarEventoAuditoria(
 			residentialLoanApplicationId,
