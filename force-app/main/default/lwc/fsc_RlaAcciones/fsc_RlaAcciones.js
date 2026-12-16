@@ -16,6 +16,7 @@ import TIENE_PERMISO_OFICIAL_NEGOCIO from '@salesforce/customPermission/FSC_CP_O
 import TIENE_PERMISO_PREVENCION_LAVADO_ACTIVOS from '@salesforce/customPermission/FSC_CP_Prevencion_Lavado_Activos';
 import TIENE_PERMISO_CONTROL_DOCUMENTOS from '@salesforce/customPermission/FSC_CP_Recepcion_Control_Documentos';
 import TIENE_PERMISO_SUPERVISOR from '@salesforce/customPermission/FSC_CP_Supervisor';
+import TIENE_PERMISO_SUPERVISOR_LEGAL from '@salesforce/customPermission/FSC_CP_Supervisor_Legal';
 import TIENE_PERMISO_DESEMBOLSO_CREDITOS from '@salesforce/customPermission/FSC_CP_Desembolso_Creditos';
 import TIENE_PERMISO_FORMALIZACION_CREDITOS from '@salesforce/customPermission/FSC_CP_Formalizacion_Creditos';
 import TIENE_PERMISO_BANCA_SEGURO from '@salesforce/customPermission/FSC_CP_BancaSeguro';
@@ -919,6 +920,10 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		return this.normalize(this.substatus) === this.normalize('Generacion de pagares y plantillas');
 	}
 
+	get isSubstatusGeneracionContrato() {
+		return this.normalize(this.substatus) === this.normalize('Generacion de contrato');
+	}
+
 	get approvalContext() {
 		return (
 			this.wiredApprovalContextResult?.data || {
@@ -1144,6 +1149,10 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 	get allowSupervisorOrAdmins() {
 		return Boolean(TIENE_PERMISO_SUPERVISOR) || this.hasAdminPermission;
+	}
+
+	get allowSupervisorLegal() {
+		return Boolean(TIENE_PERMISO_SUPERVISOR_LEGAL);
 	}
 
 	get allowArchivoCustodiaOrAdmins() {
@@ -1649,7 +1658,11 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get showReasignarPagares() {
-		return this.allowSupervisorOrAdmins && this.showPagaresAssignedBanner;
+		return (
+			(this.allowSupervisorOrAdmins || this.allowSupervisorLegal) &&
+			this.status === 'En proceso' &&
+			(this.showPagaresAssignedBanner || this.isSubstatusGeneracionPagares || this.isSubstatusGeneracionContrato)
+		);
 	}
 
 	get showReasignarGestionPlanilla() {
@@ -1658,7 +1671,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 	// También se muestra sin usuario asignado para que un supervisor pueda asignarlo si la cola estaba vacía.
 	get showReasignarFormalizacion() {
-		return this.allowSupervisorOrAdmins && this.status === 'En proceso' && this.substatus === SUBSTATUS_FORMALIZACION;
+		return (this.allowSupervisorOrAdmins || this.allowSupervisorLegal) && this.status === 'En proceso' && this.substatus === SUBSTATUS_FORMALIZACION;
 	}
 
 	get requiereGarantiasCaptura() {

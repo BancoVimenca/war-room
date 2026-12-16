@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <classAccesses>
+        <apexClass>FSC_RlaAccionesController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>FSC_CP_Supervisor_Legal</name>
+    </customPermissions>
+    <description>Habilita la reasignación de solicitudes de crédito en etapas legales (Formalización, Generación de pagarés y plantillas y etapas de contratos) para Supervisión Legal.</description>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>ResidentialLoanApplication.FSC_UsuarioFormalizacion__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>ResidentialLoanApplication.FSC_UsuarioPagaresYContratos__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>FSC - Supervisor Legal</label>
+</PermissionSet>
