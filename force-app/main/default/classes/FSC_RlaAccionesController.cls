@@ -50,8 +50,14 @@ public without sharing class FSC_RlaAccionesController {
 		'FSC_ColaRecepcionYControlDeDocumentos'
 	};
 	private static final String PERMISO_SUPERVISOR = 'FSC_CP_Supervisor';
+	private static final String PERMISO_SUPERVISOR_LEGAL = 'FSC_CP_Supervisor_Legal';
 	private static final String PERMISO_OFICIAL_NEGOCIO = 'FSC_CP_Oficial_Negocio';
 	private static final String SUBESTADO_GENERACION_PAGARES = 'Generación de pagarés y plantillas';
+	private static final String SUBESTADO_GENERACION_CONTRATO = 'Generación de contrato';
+	private static final Set<String> SUBESTADOS_PAGARES_Y_CONTRATOS = new Set<String>{
+		SUBESTADO_GENERACION_PAGARES,
+		SUBESTADO_GENERACION_CONTRATO
+	};
 	private static final String COLA_PAGARES_Y_CONTRATOS = 'FSC_GestionDePagaresYContratos';
 	private static final String SUBESTADO_PENDIENTE_PLANILLA = 'Pendiente planilla de desembolso';
 	private static final String COLA_GESTION_PLANILLAS = 'FSC_GestionPlanillasDeDesembolso';
@@ -1699,15 +1705,15 @@ public without sharing class FSC_RlaAccionesController {
 
 	@AuraEnabled
 	public static List<Map<String, String>> getUsuariosPagares(Id residentialLoanApplicationId) {
-		validarPermisoSupervisorOAdministrador();
-		validarSolicitudEnSubestado(residentialLoanApplicationId, SUBESTADO_GENERACION_PAGARES);
+		validarPermisoSupervisorLegalOSupervisorOAdmin();
+		validarSolicitudEnSubestados(residentialLoanApplicationId, SUBESTADOS_PAGARES_Y_CONTRATOS, 'Generación de pagarés y plantillas o Generación de contrato');
 		return opcionesUsuariosCola(COLA_PAGARES_Y_CONTRATOS);
 	}
 
 	@AuraEnabled
 	public static void reasignarUsuarioPagares(Id residentialLoanApplicationId, Id usuarioId) {
-		validarPermisoSupervisorOAdministrador();
-		validarSolicitudEnSubestado(residentialLoanApplicationId, SUBESTADO_GENERACION_PAGARES);
+		validarPermisoSupervisorLegalOSupervisorOAdmin();
+		validarSolicitudEnSubestados(residentialLoanApplicationId, SUBESTADOS_PAGARES_Y_CONTRATOS, 'Generación de pagarés y plantillas o Generación de contrato');
 		validarUsuarioEnCola(COLA_PAGARES_Y_CONTRATOS, usuarioId, 'Gestión de pagarés y contratos');
 
 		update new ResidentialLoanApplication(Id = residentialLoanApplicationId, FSC_UsuarioPagaresYContratos__c = usuarioId);
@@ -1732,14 +1738,14 @@ public without sharing class FSC_RlaAccionesController {
 
 	@AuraEnabled
 	public static List<Map<String, String>> getUsuariosFormalizacion(Id residentialLoanApplicationId) {
-		validarPermisoSupervisorOAdministrador();
+		validarPermisoSupervisorLegalOSupervisorOAdmin();
 		validarSolicitudEnSubestado(residentialLoanApplicationId, SUBESTADO_FORMALIZACION);
 		return opcionesUsuariosCola(COLA_GESTION_FORMALIZACION);
 	}
 
 	@AuraEnabled
 	public static void reasignarUsuarioFormalizacion(Id residentialLoanApplicationId, Id usuarioId) {
-		validarPermisoSupervisorOAdministrador();
+		validarPermisoSupervisorLegalOSupervisorOAdmin();
 		validarSolicitudEnSubestado(residentialLoanApplicationId, SUBESTADO_FORMALIZACION);
 		validarUsuarioEnCola(COLA_GESTION_FORMALIZACION, usuarioId, 'Gestión formalización');
 
@@ -1747,6 +1753,10 @@ public without sharing class FSC_RlaAccionesController {
 	}
 
 	private static void validarSolicitudEnSubestado(Id residentialLoanApplicationId, String subestado) {
+		validarSolicitudEnSubestados(residentialLoanApplicationId, new Set<String>{ subestado }, subestado);
+	}
+
+	private static void validarSolicitudEnSubestados(Id residentialLoanApplicationId, Set<String> subestados, String etiquetaEsperada) {
 		if (residentialLoanApplicationId == null) {
 			throw new AuraHandledException('Solicitud requerida.');
 		}
@@ -1757,8 +1767,8 @@ public without sharing class FSC_RlaAccionesController {
 			WHERE Id = :residentialLoanApplicationId
 			LIMIT 1
 		];
-		if (solicitudes.isEmpty() || solicitudes[0].FSC_Subestado__c != subestado) {
-			throw new AuraHandledException('La solicitud no está en ' + subestado + '.');
+		if (solicitudes.isEmpty() || !subestados.contains(solicitudes[0].FSC_Subestado__c)) {
+			throw new AuraHandledException('La solicitud no está en ' + etiquetaEsperada + '.');
 		}
 	}
 
@@ -3200,6 +3210,18 @@ public without sharing class FSC_RlaAccionesController {
 			return;
 		if (!FeatureManagement.checkPermission(PERMISO_SUPERVISOR) && !FeatureManagement.checkPermission(PERMISO_ADMINISTRADOR)) {
 			throw new AuraHandledException('Solo un Supervisor o un administrador puede reasignar esta etapa.');
+		}
+	}
+
+	private static void validarPermisoSupervisorLegalOSupervisorOAdmin() {
+		if (testBypassPermissions)
+			return;
+		if (
+			!FeatureManagement.checkPermission(PERMISO_SUPERVISOR_LEGAL) &&
+			!FeatureManagement.checkPermission(PERMISO_SUPERVISOR) &&
+			!FeatureManagement.checkPermission(PERMISO_ADMINISTRADOR)
+		) {
+			throw new AuraHandledException('Solo un Supervisor Legal, Supervisor o Administrador puede reasignar esta etapa.');
 		}
 	}
 
