@@ -203,6 +203,26 @@ private class FSC_InstanciasCreditoServiceTest {
     }
 
     @IsTest
+    static void permiteDevolucionSupervisorSinBloquearPorMontoComite() {
+        ResidentialLoanApplication anterior = solicitud('Consumo', 1500000);
+        anterior.Id = '0cd000000000001';
+        anterior.FSC_InstanciaAprobacion__c = FSC_InstanciasCreditoService.GERENCIA;
+        anterior.FSC_Subestado__c = 'Análisis de crédito';
+        anterior.FSC_DebeRevisarSupervisor__c = true;
+        anterior.FSC_MontoComite__c = null;
+        ResidentialLoanApplication actual = anterior.clone(true, false, false, false);
+        actual.FSC_DebeRevisarSupervisor__c = false;
+        actual.FSC_MontoComite__c = 1500000;
+        Test.startTest();
+        FSC_InstanciasCreditoService.completarAprobacion(
+            new List<ResidentialLoanApplication>{actual},
+            new Map<Id, ResidentialLoanApplication>{anterior.Id => anterior}
+        );
+        Test.stopTest();
+        System.assert(!actual.hasErrors(), 'No debe bloquear la devolución de Supervisor a Analista cuando solo cambia FSC_DebeRevisarSupervisor__c.');
+    }
+
+    @IsTest
     static void ignoraEntradasSinSolicitud() {
         Test.startTest();
         FSC_InstanciasCreditoService.iniciar(new List<FSC_InstanciasCreditoService.Entrada>{null, new FSC_InstanciasCreditoService.Entrada()});
