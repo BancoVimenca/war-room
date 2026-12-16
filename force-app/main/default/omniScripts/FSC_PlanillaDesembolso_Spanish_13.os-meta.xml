@@ -1820,22 +1820,22 @@
             <name>FSC_Vendedor__c</name>
             <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
             <propertySetConfig>{
-  "HTMLTemplateId" : "",
-  "accessibleInFutureSteps" : false,
-  "conditionType" : "Hide if False",
-  "controlWidth" : 3,
-  "defaultValue" : "%IP_ObtenerDatosRLA:RLA|1:FSC_Vendedor__c%",
-  "disOnTplt" : false,
-  "help" : false,
-  "helpText" : "",
-  "hide" : false,
-  "inputWidth" : 12,
-  "label" : "VENDEDOR",
-  "readOnly" : true,
-  "repeat" : false,
-  "required" : false,
-  "show" : null,
-  "showInputWidth" : false
+  "HTMLTemplateId": "",
+  "accessibleInFutureSteps": false,
+  "conditionType": "Hide if False",
+  "controlWidth": 3,
+  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_Vendedor__c%",
+  "disOnTplt": false,
+  "help": false,
+  "helpText": "",
+  "hide": false,
+  "inputWidth": 12,
+  "label": "VENDEDOR",
+  "readOnly": false,
+  "repeat": false,
+  "required": false,
+  "show": null,
+  "showInputWidth": false
 }</propertySetConfig>
             <sequenceNumber>14.0</sequenceNumber>
             <type>Text</type>
@@ -1844,28 +1844,30 @@
             <isActive>true</isActive>
             <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
             <level>2.0</level>
-            <name>DiasParaPago</name>
+            <name>FSC_DiaPago__c</name>
             <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
             <propertySetConfig>{
-  "HTMLTemplateId" : "",
-  "accessibleInFutureSteps" : false,
-  "conditionType" : "Hide if False",
-  "controlWidth" : 2,
-  "defaultValue" : 30,
-  "disOnTplt" : false,
-  "help" : false,
-  "helpText" : "Ingrese un valor entre 15 y 45 días",
-  "hide" : false,
-  "inputWidth" : 12,
-  "label" : "DÍAS PARA PAGO",
-  "mask" : null,
-  "maxValue" : 45,
-  "minValue" : 15,
-  "readOnly" : false,
-  "repeat" : false,
-  "required" : true,
-  "show" : null,
-  "showInputWidth" : false
+  "HTMLTemplateId": "",
+  "accessibleInFutureSteps": false,
+  "conditionType": "Hide if False",
+  "controlWidth": 2,
+  "defaultValue": 30,
+  "disOnTplt": false,
+  "help": false,
+  "helpText": "Ingrese un valor entre 15 y 45 d\u00edas",
+  "hide": false,
+  "inputWidth": 12,
+  "label": "D\u00cdA DE PAGO",
+  "mask": null,
+  "maxValue": 45,
+  "minValue": 15,
+  "readOnly": false,
+  "repeat": false,
+  "required": true,
+  "show": null,
+  "showInputWidth": false,
+  "min": 15,
+  "max": 45
 }</propertySetConfig>
             <sequenceNumber>15.0</sequenceNumber>
             <type>Number</type>
@@ -1898,35 +1900,25 @@
             <isActive>true</isActive>
             <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
             <level>2.0</level>
-            <name>primerPagoInteres</name>
+            <name>FSC_FechaPrimerPagoInteres__c</name>
             <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
             <propertySetConfig>{
-  "controlWidth" : 2,
-  "label" : "FECHA PRIMER PAGO INTERÉS",
-  "show" : null,
-  "conditionType" : "Hide if False",
-  "hide" : false,
-  "lwcName" : "fsc_omniDateWithMinDate",
-  "bStandalone" : false,
-  "customAttributes" : [ {
-    "name" : "fieldApiName",
-    "source" : "FSC_FechaPrimerPagoInteres__c"
-  }, {
-    "name" : "label",
-    "source" : "FECHA PRIMER PAGO INTERÉS"
-  }, {
-    "name" : "defaultValue",
-    "source" : "%IP_ObtenerDatosRLA:RLA|1:FSC_FechaPrimerPagoInteres__c%"
-  }, {
-    "name" : "required",
-    "source" : "true"
-  }, {
-    "name" : "createdDate",
-    "source" : "%IP_ObtenerDatosRLA:RLA|1:CreatedDate%"
-  } ]
+  "HTMLTemplateId": "",
+  "controlWidth": 2,
+  "dataType": "Date",
+  "dateFormat": "dd-MM-yyyy",
+  "disOnTplt": false,
+  "expression": "TODAY() + %FSC_DiaPago__c%",
+  "hide": false,
+  "hideGroupSep": false,
+  "inputWidth": 12,
+  "label": "FECHA PRIMER PAGO INTER\u00c9S",
+  "mask": null,
+  "show": null,
+  "showInputWidth": false
 }</propertySetConfig>
             <sequenceNumber>17.0</sequenceNumber>
-            <type>Custom Lightning Web Component</type>
+            <type>Formula</type>
         </childElements>
         <childElements>
             <isActive>true</isActive>
@@ -2002,29 +1994,29 @@
             <name>FSC_FechaVencimiento__c</name>
             <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
             <propertySetConfig>{
-  "HTMLTemplateId" : "",
-  "accessibleInFutureSteps" : false,
-  "conditionType" : "Hide if False",
-  "controlWidth" : 2,
-  "dateFormat" : "dd-MM-yyyy",
-  "dateType" : "string",
-  "defaultValue" : null,
-  "disOnTplt" : false,
-  "help" : false,
-  "helpText" : "",
-  "hide" : false,
-  "inputWidth" : 12,
-  "label" : "FECHA VENCIMIENTO",
-  "maxDate" : "",
-  "minDate" : "",
-  "modelDateFormat" : "yyyy-MM-dd",
-  "readOnly" : false,
-  "repeat" : false,
-  "repeatClone" : false,
-  "repeatLimit" : null,
-  "required" : false,
-  "show" : null,
-  "showInputWidth" : false
+  "HTMLTemplateId": "",
+  "accessibleInFutureSteps": false,
+  "conditionType": "Hide if False",
+  "controlWidth": 2,
+  "dateFormat": "dd-MM-yyyy",
+  "dateType": "string",
+  "defaultValue": "=DATE(YEAR(TODAY()), MONTH(TODAY()) + %FSC_PlazoMeses__c%, DAY(TODAY()))",
+  "disOnTplt": false,
+  "help": false,
+  "helpText": "",
+  "hide": false,
+  "inputWidth": 12,
+  "label": "FECHA VENCIMIENTO",
+  "maxDate": "",
+  "minDate": "",
+  "modelDateFormat": "yyyy-MM-dd",
+  "readOnly": false,
+  "repeat": false,
+  "repeatClone": false,
+  "repeatLimit": null,
+  "required": false,
+  "show": null,
+  "showInputWidth": false
 }</propertySetConfig>
             <sequenceNumber>20.0</sequenceNumber>
             <type>Date</type>
