@@ -196,6 +196,7 @@ public with sharing class FSC_RLATriggerHandler {
 			// y provocar un cambio financiero durante una aprobación en curso.
 			Boolean cambioCatalogo = anterior != null &&
 				anterior.FSC_lineaFinanciera__c != solicitud.FSC_lineaFinanciera__c &&
+				anterior.FSC_MontoComite__c == solicitud.FSC_MontoComite__c &&
 				anterior.Status == solicitud.Status &&
 				anterior.FSC_Subestado__c == solicitud.FSC_Subestado__c &&
 				anterior.RecordTypeId == solicitud.RecordTypeId &&
