@@ -1333,7 +1333,7 @@
   "conditionType": "Hide if False",
   "controlWidth": 4,
   "debounceValue": 0,
-  "defaultValue": "=IF(%IP_ObtenerDatosRLA:RLA|1:FSC_OficinaOficialCreador__c% != null &amp;&amp; %IP_ObtenerDatosRLA:RLA|1:FSC_OficinaOficialCreador__c% != \"\", %IP_ObtenerDatosRLA:RLA|1:FSC_OficinaOficialCreador__c%, \"AGENCIA PRINCIPAL\")",
+  "defaultValue": null,
   "disOnTplt": false,
   "help": false,
   "helpText": "",
