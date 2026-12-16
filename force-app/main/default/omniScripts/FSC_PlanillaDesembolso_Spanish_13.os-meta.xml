@@ -1334,7 +1334,7 @@
   "conditionType": "Hide if False",
   "controlWidth": 4,
   "debounceValue": 0,
-  "defaultValue": null,
+  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_OficinaOficialCreador__c%",
   "disOnTplt": false,
   "help": false,
   "helpText": "",
