@@ -156,50 +156,73 @@
 
 							<div class="slds-grid slds-wrap slds-gutters slds-m-bottom_small">
 								<div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
-									<span class="slds-text-title_caps slds-text-color_weak">¿Es Refinanciamiento?: </span>
-									<strong>{esRefinanciamientoTexto}</strong>
+									<lightning-input
+										type="toggle"
+										label="¿Es Refinanciamiento?"
+										checked={esRefinanciamiento}
+										message-toggle-active="Sí"
+										message-toggle-inactive="No"
+										disabled
+									></lightning-input>
 								</div>
 								<div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
-									<span class="slds-text-title_caps slds-text-color_weak">¿Es Consolidación de Deudas?: </span>
-									<strong>{esConsolidacionTexto}</strong>
+									<lightning-input
+										type="toggle"
+										label="¿Es Consolidación de Deudas?"
+										checked={esConsolidacion}
+										message-toggle-active="Sí"
+										message-toggle-inactive="No"
+										disabled
+									></lightning-input>
 								</div>
 							</div>
 
-							<template lwc:if={tieneProductosRefinanciamientoSoloLectura}>
-								<div class="slds-m-bottom_small">
-									<p class="slds-text-body_small slds-text-color_weak slds-m-bottom_x-small">
-										<strong>Préstamos vigentes BV seleccionados para refinanciamiento:</strong>
-									</p>
-									<lightning-datatable
-										key-field="id"
-										data={productosRefinanciamientoSoloLectura}
-										columns={columnasRefinanciamiento}
-										hide-checkbox-column
-									></lightning-datatable>
-								</div>
-							</template>
-
-							<template lwc:if={tieneProductosConsolidacionSoloLectura}>
-								<div class="slds-m-bottom_small">
-									<p class="slds-text-body_small slds-text-color_weak slds-m-bottom_x-small">
-										<strong>Facilidades seleccionadas para consolidación:</strong>
-									</p>
-									<lightning-datatable
-										key-field="id"
-										data={productosConsolidacionSoloLectura}
-										columns={columnasConsolidacion}
-										hide-checkbox-column
-									></lightning-datatable>
-								</div>
-							</template>
-
 							<template lwc:if={esRefinanciamiento}>
-								<template lwc:if={tieneProductosRefinanciamientoSoloLectura}></template>
-								<template lwc:else>
-									<p class="slds-text-body_small slds-text-color_weak">
-										Sin detalle individual de préstamos a refinanciar.
-									</p>
-								</template>
+								<div class="slds-box slds-theme_default slds-m-bottom_small">
+									<div class="slds-text-title_bold slds-m-bottom_x-small">
+										Refinanciamiento — Préstamos vigentes en Banco Vimenca
+									</div>
+									<template lwc:if={tieneProductosRefinanciamientoSoloLectura}>
+										<p class="slds-text-body_small slds-text-color_weak slds-m-bottom_x-small">
+											Préstamos seleccionados para refinanciamiento:
+										</p>
+										<lightning-datatable
+											key-field="id"
+											data={productosRefinanciamientoSoloLectura}
+											columns={columnasRefinanciamiento}
+											hide-checkbox-column
+										></lightning-datatable>
+									</template>
+									<template lwc:else>
+										<p class="slds-text-body_small slds-text-color_weak">
+											Sin detalle individual de préstamos seleccionados para refinanciar.
+										</p>
+									</template>
+								</div>
+							</template>
+
+							<template lwc:if={esConsolidacion}>
+								<div class="slds-box slds-theme_default slds-m-bottom_small">
+									<div class="slds-text-title_bold slds-m-bottom_x-small">
+										Consolidación de Deudas — Banco Vimenca y Otras Instituciones
+									</div>
+									<template lwc:if={tieneProductosConsolidacionSoloLectura}>
+										<p class="slds-text-body_small slds-text-color_weak slds-m-bottom_x-small">
+											Facilidades seleccionadas para consolidación:
+										</p>
+										<lightning-datatable
+											key-field="id"
+											data={productosConsolidacionSoloLectura}
+											columns={columnasConsolidacion}
+											hide-checkbox-column
+										></lightning-datatable>
+									</template>
+									<template lwc:else>
+										<p class="slds-text-body_small slds-text-color_weak">
+											Sin detalle individual de facilidades seleccionadas para consolidar.
+										</p>
+									</template>
+								</div>
 							</template>
 						</template>
 					</template>
