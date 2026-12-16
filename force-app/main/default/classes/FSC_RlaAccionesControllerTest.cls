@@ -2423,6 +2423,110 @@ private class FSC_RlaAccionesControllerTest {
 	}
 
 	@IsTest
+	static void reasignarUsuarioPagares_permiteGeneracionContrato() {
+		FSC_RlaAccionesController.testBypassPermissions = true;
+		Group cola = [SELECT Id FROM Group WHERE Type = 'Queue' AND DeveloperName = 'FSC_GestionDePagaresYContratos' LIMIT 1];
+		System.runAs(new User(Id = UserInfo.getUserId())) {
+			if ([SELECT COUNT() FROM GroupMember WHERE GroupId = :cola.Id AND UserOrGroupId = :UserInfo.getUserId()] == 0) {
+				insert new GroupMember(GroupId = cola.Id, UserOrGroupId = UserInfo.getUserId());
+			}
+		}
+		ResidentialLoanApplication rlaContrato = createRla('ACTREACON', SUBESTADO_CONTRATO);
+
+		Test.startTest();
+		List<Map<String, String>> opciones = FSC_RlaAccionesController.getUsuariosPagares(rlaContrato.Id);
+		FSC_RlaAccionesController.reasignarUsuarioPagares(rlaContrato.Id, UserInfo.getUserId());
+		Test.stopTest();
+
+		System.assert(!opciones.isEmpty(), 'Debe retornar usuarios de la cola de pagarés y contratos.');
+		ResidentialLoanApplication refreshed = [SELECT FSC_UsuarioPagaresYContratos__c FROM ResidentialLoanApplication WHERE Id = :rlaContrato.Id];
+		System.assertEquals(UserInfo.getUserId(), refreshed.FSC_UsuarioPagaresYContratos__c);
+	}
+
+	@IsTest
+	static void reasignarEtapasLegales_requierePermisoSupervisorLegalOSupervisorOAdmin() {
+		Profile baseProfile = [
+			SELECT Id
+			FROM Profile
+			WHERE UserType = 'Standard' AND UserLicense.Name = 'Salesforce' AND PermissionsModifyAllData = FALSE
+			ORDER BY Name
+			LIMIT 1
+		];
+		String suffix = UserInfo.getOrganizationId() + '.' + System.now().getTime();
+		User sinPermiso = new User(
+			LastName = 'Legal Sin Permiso',
+			Alias = 'legnp',
+			Email = 'legal.sinpermiso@example.com',
+			Username = 'legal.sinpermiso.' + suffix + '@example.com',
+			ProfileId = baseProfile.Id,
+			TimeZoneSidKey = 'America/Santo_Domingo',
+			LocaleSidKey = 'es_DO',
+			EmailEncodingKey = 'UTF-8',
+			LanguageLocaleKey = 'es',
+			USE_Codigo__c = 'TSTLEGNP',
+			USE_Oficina__c = getActivePicklistValue(User.USE_Oficina__c),
+			Canal_Atencion__c = 'TELEASISTENCIA'
+		);
+		User supervisorLegal = new User(
+			LastName = 'Supervisor Legal',
+			Alias = 'legsup',
+			Email = 'legal.supervisor@example.com',
+			Username = 'legal.supervisor.' + suffix + '@example.com',
+			ProfileId = baseProfile.Id,
+			TimeZoneSidKey = 'America/Santo_Domingo',
+			LocaleSidKey = 'es_DO',
+			EmailEncodingKey = 'UTF-8',
+			LanguageLocaleKey = 'es',
+			USE_Codigo__c = 'TSTLEGSU',
+			USE_Oficina__c = getActivePicklistValue(User.USE_Oficina__c),
+			Canal_Atencion__c = 'TELEASISTENCIA'
+		);
+		System.runAs(new User(Id = UserInfo.getUserId())) {
+			insert new Datos_Maestros__c(Name = 'Oficina legal test', DM_Codigo_Oficina__c = sinPermiso.USE_Oficina__c, DM_Tipo__c = 'Oficina');
+			insert new List<User>{ sinPermiso, supervisorLegal };
+			PermissionSet psLegal = [SELECT Id FROM PermissionSet WHERE Name = 'FSC_PS_Supervisor_Legal' LIMIT 1];
+			insert new PermissionSetAssignment(AssigneeId = supervisorLegal.Id, PermissionSetId = psLegal.Id);
+			Group colaPagares = [SELECT Id FROM Group WHERE Type = 'Queue' AND DeveloperName = 'FSC_GestionDePagaresYContratos' LIMIT 1];
+			Group colaFormalizacion = [SELECT Id FROM Group WHERE Type = 'Queue' AND DeveloperName = 'FSC_GestionFormalizacion' LIMIT 1];
+			insert new List<GroupMember>{
+				new GroupMember(GroupId = colaPagares.Id, UserOrGroupId = supervisorLegal.Id),
+				new GroupMember(GroupId = colaFormalizacion.Id, UserOrGroupId = supervisorLegal.Id)
+			};
+		}
+
+		ResidentialLoanApplication rlaPagares = createRla('ACTLEG1', SUBESTADO_PAGARES);
+		ResidentialLoanApplication rlaFormalizacion = createRla('ACTLEG2', 'Formalización');
+
+		Test.startTest();
+		Boolean denegado = false;
+		System.runAs(sinPermiso) {
+			FSC_RlaAccionesController.testBypassPermissions = false;
+			try {
+				FSC_RlaAccionesController.getUsuariosFormalizacion(rlaFormalizacion.Id);
+			} catch (AuraHandledException e) {
+				denegado = true;
+			}
+		}
+
+		System.runAs(supervisorLegal) {
+			FSC_RlaAccionesController.testBypassPermissions = false;
+			FSC_RlaAccionesController.reasignarUsuarioPagares(rlaPagares.Id, supervisorLegal.Id);
+			FSC_RlaAccionesController.reasignarUsuarioFormalizacion(rlaFormalizacion.Id, supervisorLegal.Id);
+		}
+		Test.stopTest();
+
+		System.assert(denegado, 'Un usuario sin permiso de Supervisor Legal/Supervisor/Admin no debe poder reasignar.');
+		System.assertEquals(
+			supervisorLegal.Id,
+			[SELECT FSC_UsuarioPagaresYContratos__c FROM ResidentialLoanApplication WHERE Id = :rlaPagares.Id].FSC_UsuarioPagaresYContratos__c
+		);
+		System.assertEquals(
+			supervisorLegal.Id,
+			[SELECT FSC_UsuarioFormalizacion__c FROM ResidentialLoanApplication WHERE Id = :rlaFormalizacion.Id].FSC_UsuarioFormalizacion__c
+		);
+	}
+
+	@IsTest
 	static void flowAsignaUsuarioDeFormalizacionAlEntrarEnLaEtapa() {
 		Group cola = [SELECT Id FROM Group WHERE Type = 'Queue' AND DeveloperName = 'FSC_GestionFormalizacion' LIMIT 1];
 		System.runAs(new User(Id = UserInfo.getUserId())) {
