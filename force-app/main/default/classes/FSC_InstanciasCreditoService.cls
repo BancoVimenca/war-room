@@ -436,7 +436,15 @@ public without sharing class FSC_InstanciasCreditoService {
 			) {
 				solicitud.addError('Debe validar la documentación antes de registrar la decisión del analista.');
 			}
+			Boolean soloCambioAsignacion =
+				(solicitud.FSC_UsuarioAnalista__c != anterior.FSC_UsuarioAnalista__c ||
+				solicitud.FSC_UsuarioSupervisor__c != anterior.FSC_UsuarioSupervisor__c ||
+				solicitud.FSC_DebeRevisarSupervisor__c != anterior.FSC_DebeRevisarSupervisor__c) &&
+				solicitud.FSC_Monto__c == anterior.FSC_Monto__c &&
+				solicitud.FSC_Moneda__c == anterior.FSC_Moneda__c &&
+				solicitud.RecordTypeId == anterior.RecordTypeId;
 			if (
+				!soloCambioAsignacion &&
 				String.isNotBlank(anterior.FSC_InstanciaAprobacion__c) &&
 				anterior.FSC_Subestado__c == 'Análisis de crédito' &&
 				solicitud.FSC_Subestado__c == 'Análisis de crédito' &&
