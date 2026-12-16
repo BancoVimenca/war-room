@@ -1324,29 +1324,36 @@
             <isActive>true</isActive>
             <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
             <level>1.0</level>
-            <name>LWCSucursal</name>
+            <name>FSC_Sucursal__c</name>
             <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
             <propertySetConfig>{
-  "bStandalone": false,
+  "HTMLTemplateId": "",
+  "accessibleInFutureSteps": false,
+  "autocomplete": null,
   "conditionType": "Hide if False",
   "controlWidth": 4,
-  "customAttributes": [
-    {
-      "name": "field-to-show",
-      "source": "sucursalUsuario"
-    },
-    {
-      "name": "sucursal-usuario",
-      "source": "%IP_ObtenerDatosRLA:RLA|1:FSC_OficinaOficialCreador__c%"
-    }
-  ],
+  "debounceValue": 0,
+  "defaultValue": null,
+  "disOnTplt": false,
+  "help": false,
+  "helpText": "",
   "hide": false,
-  "label": "CustomLWC1",
-  "lwcName": "fsc_ShowDynamicFieldsOmni",
-  "show": null
+  "inputWidth": 12,
+  "label": "SUCURSAL",
+  "mask": "",
+  "maxLength": 255,
+  "minLength": 0,
+  "pattern": "",
+  "ptrnErrText": "",
+  "readOnly": true,
+  "repeat": false,
+  "repeatClone": false,
+  "required": false,
+  "show": null,
+  "showInputWidth": false
 }</propertySetConfig>
             <sequenceNumber>6.0</sequenceNumber>
-            <type>Custom Lightning Web Component</type>
+            <type>Text</type>
         </childElements>
         <childElements>
             <isActive>true</isActive>
@@ -2823,7 +2830,8 @@
     "PasoSolicitud:FSC_GastosTramitacion__c": "=IF((%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115) &lt; 1000, 1000, %IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115)",
     "PasoSolicitud:CurrencyMontoDesembolsar": "%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c%",
     "PasoSolicitud:FSC_Mora__c": "=IF(%IP_ObtenerDatosRLA:Garantia|1:FSC_Clase_de_Garantia__c% == 'CARTA DE COMPROMISO', 0, IF(%IP_ObtenerDatosRLA:Garantia|1:FSC_Clase_de_Garantia__c% == 'A SOLA FIRMA' || %IP_ObtenerDatosRLA:RLA|1:FSC_Tipo_de_Garantia__c% == 'A SOLA FIRMA', 5, NULL))",
-    "PasoSolicitud:FormulaOficialActuante": "=IF(%IP_ObtenerDatosRLA:RLA|1:CreatedBy:Name% != null &amp;&amp; %IP_ObtenerDatosRLA:RLA|1:CreatedBy:Name% != \"\", %IP_ObtenerDatosRLA:RLA|1:CreatedBy:Name%, %IP_ObtenerDatosRLA:RLA|1:Owner:Name%)"
+    "PasoSolicitud:FormulaOficialActuante": "=IF(%IP_ObtenerDatosRLA:RLA|1:CreatedBy:Name% != null &amp;&amp; %IP_ObtenerDatosRLA:RLA|1:CreatedBy:Name% != \"\", %IP_ObtenerDatosRLA:RLA|1:CreatedBy:Name%, %IP_ObtenerDatosRLA:RLA|1:Owner:Name%)",
+    "PasoSolicitud:FSC_Sucursal__c": "=IF(%IP_ObtenerDatosRLA:RLA|1:FSC_OficinaOficialCreador__c% != null &amp;&amp; %IP_ObtenerDatosRLA:RLA|1:FSC_OficinaOficialCreador__c% != \"\", %IP_ObtenerDatosRLA:RLA|1:FSC_OficinaOficialCreador__c%, %IP_ObtenerDatosUser:User|1:FSC_Sucursal__c%)"
   },
   "label": "SVHelper",
   "message": {},
