@@ -3,8 +3,7 @@ private class FSC_MontosConsumoServiceTest {
 	@IsTest
 	static void guardaMontosDelDeudorYRecalculaComite() {
 		FSC_CreditPolicyGuard.bypassInTests = true;
-		Account cuenta = new Account(Name = 'Deudor refinanciamiento');
-		insert cuenta;
+		Account cuenta = crearCuentaDeudor('Deudor refinanciamiento');
 		FinServ__FinancialAccount__c prestamoVigente = crearProducto(cuenta.Id, 'LoanAccount', 'PRE-001', 'Préstamos', 'VIGENTE', 40000);
 		FinServ__FinancialAccount__c prestamoMora = crearProducto(cuenta.Id, 'LoanAccount', 'PRE-002', 'Préstamos', 'MORA', 25000);
 		FinServ__FinancialAccount__c tarjetaVigente = crearProducto(cuenta.Id, 'CreditCard', 'REF-001', 'Tarjetas de crédito', 'VIGENTE', 15000);
@@ -69,8 +68,7 @@ private class FSC_MontosConsumoServiceTest {
 	@IsTest
 	static void seleccionIndependienteEnRecordPage() {
 		FSC_CreditPolicyGuard.bypassInTests = true;
-		Account cuenta = new Account(Name = 'Deudor seleccion independiente');
-		insert cuenta;
+		Account cuenta = crearCuentaDeudor('Deudor seleccion independiente');
 		FinServ__FinancialAccount__c prestamo = crearProducto(cuenta.Id, 'LoanAccount', 'PRE-100', 'Préstamos', 'VIGENTE', 100000);
 		FinServ__FinancialAccount__c tarjeta = crearProducto(cuenta.Id, 'CreditCard', 'TC-100', 'Tarjetas de crédito', 'VIGENTE', 25000);
 		insert new List<FinServ__FinancialAccount__c>{ prestamo, tarjeta };
@@ -136,8 +134,7 @@ private class FSC_MontosConsumoServiceTest {
 	@IsTest
 	static void bloqueaEdicionEnAnalisisYAprobadaYCerrada() {
 		FSC_CreditPolicyGuard.bypassInTests = true;
-		Account cuenta = new Account(Name = 'Deudor bloqueos');
-		insert cuenta;
+		Account cuenta = crearCuentaDeudor('Deudor bloqueos');
 
 		ResidentialLoanApplication solicitud = new ResidentialLoanApplication(
 			Name = 'Solicitud bloqueo etapas',
@@ -181,6 +178,55 @@ private class FSC_MontosConsumoServiceTest {
 	}
 
 	@IsTest
+	static void preservaSeleccionesEnLecturaAbiertaDuranteAnalisis() {
+		FSC_CreditPolicyGuard.bypassInTests = true;
+		Account cuenta = crearCuentaDeudor('Deudor lectura abierta');
+		FinServ__FinancialAccount__c prestamo = crearProducto(cuenta.Id, 'LoanAccount', 'PRE-HIST-1', 'Préstamos', 'VIGENTE', 30000);
+		FinServ__FinancialAccount__c tarjeta = crearProducto(cuenta.Id, 'CreditCard', 'TC-HIST-1', 'Tarjetas de crédito', 'VIGENTE', 12000);
+		insert new List<FinServ__FinancialAccount__c>{ prestamo, tarjeta };
+
+		ResidentialLoanApplication solicitud = new ResidentialLoanApplication(
+			Name = 'Solicitud lectura abierta análisis',
+			AccountId = cuenta.Id,
+			RecordTypeId = FSC_MontosConsumoService.CONSUMO_RECORD_TYPE_ID,
+			Status = 'En proceso',
+			FSC_Subestado__c = 'En Motor Buró',
+			FSC_Monto__c = 100000,
+			FSC_Plazo_meses__c = '24'
+		);
+		insert solicitud;
+
+		FSC_MontosConsumoService.actualizarRefinanciamiento(
+			solicitud.Id,
+			true,
+			true,
+			new List<Id>{ prestamo.Id },
+			new List<Id>{ prestamo.Id, tarjeta.Id }
+		);
+
+		// Simular que luego de guardar y pasar a Análisis de crédito cambia el estado/balance de una facilidad seleccionada.
+		update new List<FinServ__FinancialAccount__c>{
+			new FinServ__FinancialAccount__c(Id = prestamo.Id, FinServ__Status__c = 'CANCELADO', FinServ__Balance__c = 0)
+		};
+		insert new FSC_Garantia__c(
+			FSC_Residential_Loan_Application__c = solicitud.Id,
+			FSC_Clase_de_Garantia__c = 'A sola firma',
+			FSC_Descripcion_de_la_Garantia__c = 'Garantía prueba lectura abierta'
+		);
+		update new ResidentialLoanApplication(Id = solicitud.Id, FSC_Subestado__c = 'Análisis de crédito');
+
+		Test.startTest();
+		FSC_MontosConsumoService.ContextoRefinanciamientoDTO dto = FSC_MontosConsumoService.obtenerContextoRefinanciamiento(solicitud.Id);
+		Test.stopTest();
+
+		Assert.isFalse(dto.puedeEditar, 'En Análisis de crédito debe estar en solo lectura.');
+		Assert.isTrue(dto.esRefinanciamiento, 'Debe conservar esRefinanciamiento en lectura abierta.');
+		Assert.isTrue(dto.esConsolidacion, 'Debe conservar esConsolidacion en lectura abierta.');
+		Assert.isTrue(dto.productosSeleccionadosIds.contains(prestamo.Id), 'Debe preservar préstamo seleccionado aunque ya no esté vigente.');
+		Assert.isTrue(dto.productosConsolidarIds.contains(prestamo.Id) && dto.productosConsolidarIds.contains(tarjeta.Id), 'Debe preservar todas las facilidades consolidadas.');
+	}
+
+	@IsTest
 	static void rechazaSolicitudSinIdYNoConsumo() {
 		Assert.isTrue(FSC_MontosConsumoService.obtenerProductos(null).isEmpty());
 		Assert.areEqual(60000, FSC_MontosConsumoService.calcularMontoComite(10000, 5000, 50000));
@@ -201,6 +247,28 @@ private class FSC_MontosConsumoServiceTest {
 			Assert.fail('actualizarRefinanciamiento debe rechazar Id nulo.');
 		} catch (AuraHandledException esperada) {
 			Assert.isNotNull(esperada.getMessage());
+		}
+	}
+
+	private static Account crearCuentaDeudor(String nombre) {
+		Test.setMock(HttpCalloutMock.class, new OkCalloutMock());
+		Id personRtId = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('PersonAccount').getRecordTypeId();
+		Account cuenta = new Account(
+			RecordTypeId = personRtId,
+			FirstName = 'Test',
+			LastName = nombre,
+			ACC_Estado__c = 'ACTIVO'
+		);
+		insert cuenta;
+		return cuenta;
+	}
+
+	private class OkCalloutMock implements HttpCalloutMock {
+		public HttpResponse respond(HttpRequest req) {
+			HttpResponse res = new HttpResponse();
+			res.setStatusCode(200);
+			res.setBody('{"ok":true}');
+			return res;
 		}
 	}
 

@@ -183,13 +183,53 @@ global with sharing class FSC_MontosConsumoService implements Callable {
 			idsConsDisponibles.add(item.id);
 		}
 
-		for (Id idGuardado : parsearIdsSeleccionados(solicitud.FSC_ProductosRefinanciarIds__c)) {
+		List<Id> idsRefGuardados = parsearIdsSeleccionados(solicitud.FSC_ProductosRefinanciarIds__c);
+		List<Id> idsConsGuardados = parsearIdsConsolidacion(solicitud.FSC_ProductosConsolidarIds__c);
+
+		// Preservar en lectura abierta los productos BV previamente seleccionados aunque hayan cambiado de estado o balance.
+		Set<Id> idsHistoricosFaltantes = new Set<Id>();
+		Set<Id> idsRefHistoricos = new Set<Id>();
+		Set<Id> idsConsHistoricos = new Set<Id>();
+		for (Id idGuardado : idsRefGuardados) {
+			if (!idsRefDisponibles.contains(idGuardado)) {
+				idsHistoricosFaltantes.add(idGuardado);
+				idsRefHistoricos.add(idGuardado);
+			}
+		}
+		for (Id idConsGuardado : idsConsGuardados) {
+			if (!idsConsDisponibles.contains(idConsGuardado) && idConsGuardado.getSObjectType() == FinServ__FinancialAccount__c.SObjectType) {
+				idsHistoricosFaltantes.add(idConsGuardado);
+				idsConsHistoricos.add(idConsGuardado);
+			}
+		}
+		if (!idsHistoricosFaltantes.isEmpty() && solicitud.AccountId != null) {
+			for (FinServ__FinancialAccount__c cuentaHist : [
+				SELECT Id, Name, FinServ__FinancialAccountNumber__c, FIN_Linea_de_producto__c,
+					FIN_Producto__r.Name, FIN_Moneda__c, FinServ__Status__c, FinServ__Balance__c, RecordType.DeveloperName
+				FROM FinServ__FinancialAccount__c
+				WHERE FinServ__PrimaryOwner__c = :solicitud.AccountId AND Id IN :idsHistoricosFaltantes
+				WITH SYSTEM_MODE
+				ORDER BY RecordType.DeveloperName, FIN_Linea_de_producto__c, Id
+			]) {
+				ProductoRefinanciamientoDTO itemHist = mapearProductoBV(cuentaHist);
+				if (itemHist.esPrestamo && idsRefHistoricos.contains(cuentaHist.Id) && !idsRefDisponibles.contains(cuentaHist.Id)) {
+					dto.productosRefinanciamiento.add(itemHist);
+					idsRefDisponibles.add(cuentaHist.Id);
+				}
+				if (idsConsHistoricos.contains(cuentaHist.Id) && !idsConsDisponibles.contains(cuentaHist.Id)) {
+					dto.productosConsolidacion.add(itemHist);
+					idsConsDisponibles.add(cuentaHist.Id);
+				}
+			}
+		}
+
+		for (Id idGuardado : idsRefGuardados) {
 			if (idsRefDisponibles.contains(idGuardado)) {
 				dto.productosSeleccionadosIds.add(idGuardado);
 			}
 		}
 
-		for (Id idConsGuardado : parsearIdsConsolidacion(solicitud.FSC_ProductosConsolidarIds__c)) {
+		for (Id idConsGuardado : idsConsGuardados) {
 			if (idsConsDisponibles.contains(idConsGuardado)) {
 				dto.productosConsolidarIds.add(idConsGuardado);
 			}
