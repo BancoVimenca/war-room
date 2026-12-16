@@ -1337,7 +1337,7 @@
     },
     {
       "name": "sucursal-usuario",
-      "source": "%IP_ObtenerDatosUser:User|1:FSC_Sucursal__c%"
+      "source": "%IP_ObtenerDatosRLA:RLA|1:FSC_OficinaOficialCreador__c%"
     }
   ],
   "hide": false,
