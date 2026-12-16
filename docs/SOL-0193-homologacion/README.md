@@ -25,7 +25,8 @@ Los commits ya existentes que aparezcan en las promociones develop → qa → ma
 ## Validación
 
 - Pruebas nuevas: preservación de monto nulo y aprobación, bloqueo ante cambios reales de monto, cinco entradas financieras, inserción, borradores, otras modificaciones y lote mixto de 200 registros.
-- Regresión: `FSC_RLATriggerHandlerTest`, `FSC_MissingCoverageTest`, `FSC_MontosConsumoServiceTest`, `FSC_InstanciasCreditoServiceTest`.
+- Suite de despliegue: `FSC_RLATriggerHandlerTest` y `FSC_LineaFinancieraCommitteeTest` (17 pruebas).
+- Exploración adicional: `FSC_MissingCoverageTest`, `FSC_MontosConsumoServiceTest` y `FSC_InstanciasCreditoServiceTest`; se documentan sus fallos previos fuera del alcance, sin cambiar esas clases.
 - Evidencia final de cada ambiente: bitácora de despliegue.
 
 ## 📋 Actividades Post-Paso & Configuración Runtime
@@ -39,3 +40,9 @@ Los commits ya existentes que aparezcan en las promociones develop → qa → ma
 ## Reversión
 
 Recuperar la versión previa de la clase guardada antes del despliegue (SHA arriba) y validar antes de revertir. La homologación de datos no se revierte automáticamente con código. No incluir copias de datos personales o credenciales en Git.
+
+## Hallazgos de entorno y regresión amplia
+
+En ambos sandboxes, la cuenta de despliegue no tenía asignados los permisos existentes `FSCService` y `FSC_PS_Administrador`. Aunque el perfil era administrador, no podía editar ResidentialLoanApplication ni consultar FSC_Garantia__c.FSC_MonedaGarantia__c en modo usuario. Ambos permisos se asignaron temporalmente para validar y desplegar; se retiran al finalizar. No se modificaron perfiles, permission sets ni licencias.
+
+La regresión amplia también detectó fallos existentes del catálogo Account.ACC_Estado__c: el trigger de FinancialAccount escribe `ACTIVO`, que el catálogo rechaza. Se reprodujo separadamente con el código original de producción (test 707VT00004C8Phs); no es una regresión del cambio de Línea Financiera. No se corrige ese catálogo ni el trigger en esta entrega.
