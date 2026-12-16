@@ -79,6 +79,7 @@ public with sharing class FSC_RLATriggerHandler {
 		FSC_CreditPolicyGuard.validateApplications(newRLA, null);
 		FSC_CapturaOperacionesService.asignarResponsables(newRLA);
 		FSC_DeudaConsolidadaBVService.asignarEnSolicitudes(newRLA);
+		recalculateCommitteeAmount(newRLA, null);
 		validateUniquePagareFields(newRLA, null);
 	}
 
@@ -135,6 +136,12 @@ public with sharing class FSC_RLATriggerHandler {
 		FSC_DocumentacionContratosService.encaminarEntradas(newRLA, oldRLA);
 		FSC_GarantiaFormalizacionService.validarCierre(newRLA, oldRLA);
 		validateUniquePagareFields(newRLA, oldRLA);
+		for (ResidentialLoanApplication rla : newRLA) {
+			ResidentialLoanApplication oldRecord = oldRLA != null ? oldRLA.get(rla.Id) : null;
+			if (oldRecord != null && oldRecord.FSC_Subestado__c == 'Análisis de crédito' && rla.FSC_Subestado__c != 'Análisis de crédito') {
+				rla.FSC_SubetapaAnalisis__c = null;
+			}
+		}
 	}
 
 	private static void redireccionarSaltoDirectoFirmas(
@@ -167,20 +174,35 @@ public with sharing class FSC_RLATriggerHandler {
 		}
 	}
 
+	@TestVisible
 	private static void recalculateCommitteeAmount(
 		List<ResidentialLoanApplication> solicitudes,
 		Map<Id, ResidentialLoanApplication> anteriores
 	) {
 		for (ResidentialLoanApplication solicitud : solicitudes) {
-			ResidentialLoanApplication anterior = anteriores.get(solicitud.Id);
-			// El OmniScript calcula el monto inicial al enviar la solicitud.
-			if (anterior != null &&
-				anterior.Status != 'Borrador' && solicitud.Status != 'Borrador' &&
-				(anterior.FSC_EsConsolidacionDeudas__c != solicitud.FSC_EsConsolidacionDeudas__c ||
-				 anterior.FSC_EsRefinanciamiento__c != solicitud.FSC_EsRefinanciamiento__c ||
-				 anterior.FSC_DeudaConsolidadaBV__c != solicitud.FSC_DeudaConsolidadaBV__c ||
-				 anterior.FSC_MontoARefinanciar__c != solicitud.FSC_MontoARefinanciar__c ||
-				 anterior.FSC_Monto__c != solicitud.FSC_Monto__c)) {
+			if (solicitud.Status == 'Borrador') {
+				continue;
+			}
+			ResidentialLoanApplication anterior = anteriores != null ? anteriores.get(solicitud.Id) : null;
+			Boolean esNuevoOEnviado = anterior == null || anterior.Status == 'Borrador';
+			Boolean cambiaronMontos = anterior != null && (
+				anterior.FSC_EsConsolidacionDeudas__c != solicitud.FSC_EsConsolidacionDeudas__c ||
+				anterior.FSC_EsRefinanciamiento__c != solicitud.FSC_EsRefinanciamiento__c ||
+				anterior.FSC_DeudaConsolidadaBV__c != solicitud.FSC_DeudaConsolidadaBV__c ||
+				anterior.FSC_MontoARefinanciar__c != solicitud.FSC_MontoARefinanciar__c ||
+				anterior.FSC_Monto__c != solicitud.FSC_Monto__c
+			);
+			// SOL-0193: homologar el catálogo no debe completar un monto histórico vacío
+			// y provocar un cambio financiero durante una aprobación en curso.
+			Boolean cambioCatalogo = anterior != null &&
+				anterior.FSC_lineaFinanciera__c != solicitud.FSC_lineaFinanciera__c &&
+				anterior.FSC_MontoComite__c == solicitud.FSC_MontoComite__c &&
+				anterior.Status == solicitud.Status &&
+				anterior.FSC_Subestado__c == solicitud.FSC_Subestado__c &&
+				anterior.RecordTypeId == solicitud.RecordTypeId &&
+				anterior.FSC_Moneda__c == solicitud.FSC_Moneda__c;
+			Boolean completarMontoVacio = solicitud.FSC_MontoComite__c == null && !cambioCatalogo;
+			if (esNuevoOEnviado || cambiaronMontos || completarMontoVacio) {
 				solicitud.FSC_MontoComite__c = FSC_MontosConsumoService.calcularMontoComite(
 					solicitud.FSC_EsConsolidacionDeudas__c,
 					solicitud.FSC_EsRefinanciamiento__c,
