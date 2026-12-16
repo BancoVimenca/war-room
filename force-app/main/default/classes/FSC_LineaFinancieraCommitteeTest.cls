@@ -43,6 +43,18 @@ private class FSC_LineaFinancieraCommitteeTest {
     }
 
     @IsTest
+    static void clearingCommitteeAlongsideCatalogKeepsBackfill() {
+        ResidentialLoanApplication original = legacyLoan();
+        original.FSC_MontoComite__c = 200000;
+        ResidentialLoanApplication changed = original.clone(true, true, false, false);
+        changed.FSC_lineaFinanciera__c = '73 - EMPLEADOS TODOPAGO';
+        changed.FSC_MontoComite__c = null;
+        recalculate(original, changed);
+        System.assertEquals(200000, changed.FSC_MontoComite__c,
+            'Borrar un monto existente no debe confundirse con homologar únicamente el catálogo');
+    }
+
+    @IsTest
     static void amountChangeStillRecalculatesAndIsBlockedDuringAnalysis() {
         ResidentialLoanApplication original = legacyLoan();
         ResidentialLoanApplication changed = original.clone(true, true, false, false);
@@ -86,8 +98,9 @@ private class FSC_LineaFinancieraCommitteeTest {
         ResidentialLoanApplication inserted = legacyLoan();
         FSC_RLATriggerHandler.recalculateCommitteeAmount(new List<ResidentialLoanApplication>{ inserted }, null);
         System.assertEquals(200000, inserted.FSC_MontoComite__c);
-        recalculate(original, original.clone(true, true, false, false));
-        System.assertEquals(null, original.FSC_MontoComite__c, 'Un borrador no debe ser calculado');
+        ResidentialLoanApplication unchangedDraft = original.clone(true, true, false, false);
+        recalculate(original, unchangedDraft);
+        System.assertEquals(null, unchangedDraft.FSC_MontoComite__c, 'Un borrador no debe ser calculado');
     }
 
     @IsTest
