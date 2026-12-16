@@ -535,18 +535,18 @@
             <name>FormulaOficialActuanteBase</name>
             <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
             <propertySetConfig>{
-  "HTMLTemplateId" : "",
-  "controlWidth" : 6,
-  "dataType" : "Text",
-  "dateFormat" : "MM-dd-yyyy",
-  "disOnTplt" : false,
-  "expression" : "IF(%IP_ObtenerDatosRLA:RLA|1:FSC_Vendedor__c% != null &amp;&amp; %IP_ObtenerDatosRLA:RLA|1:FSC_Vendedor__c% != \"\", %IP_ObtenerDatosRLA:RLA|1:FSC_Vendedor__c%, %IP_ObtenerDatosRLA:RLA|1:CreatedBy.Name%)",
-  "hide" : true,
-  "hideGroupSep" : false,
-  "inputWidth" : 12,
-  "label" : "Formula Oficial Actuante Base",
-  "show" : null,
-  "showInputWidth" : false
+  "HTMLTemplateId": "",
+  "controlWidth": 6,
+  "dataType": "Text",
+  "dateFormat": "MM-dd-yyyy",
+  "disOnTplt": false,
+  "expression": "IF(%IP_ObtenerDatosRLA:RLA|1:CreatedBy:Name% != null &amp;&amp; %IP_ObtenerDatosRLA:RLA|1:CreatedBy:Name% != \"\", %IP_ObtenerDatosRLA:RLA|1:CreatedBy:Name%, %IP_ObtenerDatosRLA:RLA|1:Owner:Name%)",
+  "hide": true,
+  "hideGroupSep": false,
+  "inputWidth": 12,
+  "label": "Formula Oficial Actuante Base",
+  "show": null,
+  "showInputWidth": false
 }</propertySetConfig>
             <sequenceNumber>6.5</sequenceNumber>
             <type>Formula</type>

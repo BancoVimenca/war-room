@@ -1,19 +1,19 @@
-<?xml version="1.0" encoding="UTF-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <OmniDataTransform xmlns="http://soap.sforce.com/2006/04/metadata">
     <active>false</active>
     <assignmentRulesUsed>false</assignmentRulesUsed>
     <deletedOnSuccess>false</deletedOnSuccess>
     <errorIgnored>false</errorIgnored>
     <expectedInputJson>{
-  &quot;ContextId&quot; : null,
-  &quot;timeStamp&quot; : null,
-  &quot;userId&quot; : null,
-  &quot;userName&quot; : null,
-  &quot;userProfile&quot; : null,
-  &quot;userTimeZone&quot; : null,
-  &quot;vlcPersistentComponent&quot; : { },
-  &quot;vlcTimeTracking&quot; : {
-    &quot;DataMapperTurboAction1&quot; : null
+  "ContextId" : null,
+  "timeStamp" : null,
+  "userId" : null,
+  "userName" : null,
+  "userProfile" : null,
+  "userTimeZone" : null,
+  "vlcPersistentComponent" : { },
+  "vlcTimeTracking" : {
+    "DataMapperTurboAction1" : null
   }
 }</expectedInputJson>
     <fieldLevelSecurityEnabled>false</fieldLevelSecurityEnabled>
@@ -551,21 +551,6 @@
     <omniDataTransformItem>
         <disabled>false</disabled>
         <filterGroup>0.0</filterGroup>
-        <globalKey>b2c3d4e5-6789-4abc-def0-000000000001</globalKey>
-        <inputFieldName>FSC_Vendedor__c</inputFieldName>
-        <inputObjectName>ResidentialLoanApplication</inputObjectName>
-        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
-        <linkedObjectSequence>0.0</linkedObjectSequence>
-        <name>FSCGetRLA</name>
-        <outputCreationSequence>1.0</outputCreationSequence>
-        <outputFieldName>RLA</outputFieldName>
-        <outputObjectName>Turbo Extract</outputObjectName>
-        <requiredForUpsert>false</requiredForUpsert>
-        <upsertKey>false</upsertKey>
-    </omniDataTransformItem>
-    <omniDataTransformItem>
-        <disabled>false</disabled>
-        <filterGroup>0.0</filterGroup>
         <globalKey>b2c3d4e5-6789-4abc-def0-000000000002</globalKey>
         <inputFieldName>CreatedBy.Name</inputFieldName>
         <inputObjectName>ResidentialLoanApplication</inputObjectName>
@@ -578,9 +563,9 @@
         <requiredForUpsert>false</requiredForUpsert>
         <upsertKey>false</upsertKey>
     </omniDataTransformItem>
-    <outputType>JSON</outputType>
+    <omniDataTransformItem><disabled>false</disabled><filterGroup>0.0</filterGroup><globalKey>b2c3d4e5-6789-4abc-def0-000000000003</globalKey><inputFieldName>Owner.Name</inputFieldName><inputObjectName>ResidentialLoanApplication</inputObjectName><inputObjectQuerySequence>0.0</inputObjectQuerySequence><linkedObjectSequence>0.0</linkedObjectSequence><name>FSCGetRLA</name><outputCreationSequence>1.0</outputCreationSequence><outputFieldName>RLA</outputFieldName><outputObjectName>Turbo Extract</outputObjectName><requiredForUpsert>false</requiredForUpsert><upsertKey>false</upsertKey></omniDataTransformItem><outputType>JSON</outputType>
     <previewJsonData>{
-  &quot;Id&quot; : &quot;0cdVC000000LNmPYAW&quot;
+  "Id" : "0cdVC000000LNmPYAW"
 }</previewJsonData>
     <processSuperBulk>false</processSuperBulk>
     <responseCacheTtlMinutes>0.0</responseCacheTtlMinutes>
