@@ -1474,60 +1474,7 @@
             <sequenceNumber>0.0</sequenceNumber>
             <type>Text Block</type>
         </childElements>
-        <isActive>true</isActive>
-        <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
-        <level>0.0</level>
-        <name>PasoSolicitud</name>
-        <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
-        <propertySetConfig>{
-  "HTMLTemplateId" : "",
-  "allowSaveChanges" : false,
-  "allowSaveForLater" : false,
-  "businessCategory" : "",
-  "businessEvent" : "",
-  "cancelLabel" : "Cancel",
-  "cancelMessage" : "Are you sure?",
-  "chartLabel" : null,
-  "completeLabel" : "Complete",
-  "completeMessage" : "Are you sure you want to complete the script?",
-  "conditionType" : "Hide if False",
-  "errorMessage" : {
-    "custom" : [ ],
-    "default" : null
-  },
-  "instruction" : "",
-  "instructionKey" : "",
-  "knowledgeOptions" : {
-    "dataCategoryCriteria" : "",
-    "keyword" : "",
-    "language" : "English",
-    "publishStatus" : "Online",
-    "remoteTimeout" : 30000,
-    "typeFilter" : ""
-  },
-  "label" : "PLANILLA DE DESEMBOLSO DE PRESTAMO",
-  "message" : { },
-  "nextLabel" : "Siguiente",
-  "nextWidth" : 3,
-  "previousLabel" : "Volver",
-  "previousWidth" : 3,
-  "pubsub" : false,
-  "remoteClass" : "",
-  "remoteMethod" : "",
-  "remoteOptions" : { },
-  "remoteTimeout" : 30000,
-  "saveChangesLabel" : "Save Changes",
-  "saveLabel" : "Save for later",
-  "saveMessage" : "Are you sure you want to save it for later?",
-  "show" : null,
-  "showPersistentComponent" : [ true, false ],
-  "ssm" : false,
-  "validationRequired" : true,
-  "wpm" : false
-}</propertySetConfig>
-        <sequenceNumber>3.0</sequenceNumber>
-        <type>Step</type>
-    <childElements><childElements>
+        <childElements><childElements>
             <isActive>true</isActive>
             <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
             <level>2.0</level>
@@ -2635,7 +2582,60 @@
   "repeatClone": false,
   "repeatLimit": null,
   "show": null
-}</propertySetConfig><sequenceNumber>38.0</sequenceNumber><type>Block</type></childElements></omniProcessElements>
+}</propertySetConfig><sequenceNumber>38.0</sequenceNumber><type>Block</type></childElements><isActive>true</isActive>
+        <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+        <level>0.0</level>
+        <name>PasoSolicitud</name>
+        <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+        <propertySetConfig>{
+  "HTMLTemplateId" : "",
+  "allowSaveChanges" : false,
+  "allowSaveForLater" : false,
+  "businessCategory" : "",
+  "businessEvent" : "",
+  "cancelLabel" : "Cancel",
+  "cancelMessage" : "Are you sure?",
+  "chartLabel" : null,
+  "completeLabel" : "Complete",
+  "completeMessage" : "Are you sure you want to complete the script?",
+  "conditionType" : "Hide if False",
+  "errorMessage" : {
+    "custom" : [ ],
+    "default" : null
+  },
+  "instruction" : "",
+  "instructionKey" : "",
+  "knowledgeOptions" : {
+    "dataCategoryCriteria" : "",
+    "keyword" : "",
+    "language" : "English",
+    "publishStatus" : "Online",
+    "remoteTimeout" : 30000,
+    "typeFilter" : ""
+  },
+  "label" : "PLANILLA DE DESEMBOLSO DE PRESTAMO",
+  "message" : { },
+  "nextLabel" : "Siguiente",
+  "nextWidth" : 3,
+  "previousLabel" : "Volver",
+  "previousWidth" : 3,
+  "pubsub" : false,
+  "remoteClass" : "",
+  "remoteMethod" : "",
+  "remoteOptions" : { },
+  "remoteTimeout" : 30000,
+  "saveChangesLabel" : "Save Changes",
+  "saveLabel" : "Save for later",
+  "saveMessage" : "Are you sure you want to save it for later?",
+  "show" : null,
+  "showPersistentComponent" : [ true, false ],
+  "ssm" : false,
+  "validationRequired" : true,
+  "wpm" : false
+}</propertySetConfig>
+        <sequenceNumber>3.0</sequenceNumber>
+        <type>Step</type>
+    </omniProcessElements>
     <omniProcessElements>
         <isActive>true</isActive>
         <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
