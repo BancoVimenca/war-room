@@ -1637,29 +1637,29 @@
             <name>FSC_TipoTasa__c</name>
             <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
             <propertySetConfig>{
-  "HTMLTemplateId" : "",
-  "accessibleInFutureSteps" : false,
-  "conditionType" : "Hide if False",
-  "controlWidth" : 2,
-  "debounceValue" : 0,
-  "defaultValue" : "%IP_ObtenerDatosRLA:RLA|1:FSC_TipoTasa__c%",
-  "disOnTplt" : false,
-  "help" : false,
-  "helpText" : "",
-  "hide" : false,
-  "inputWidth" : 12,
-  "label" : "TIPO TASA",
-  "mask" : null,
-  "pattern" : "",
-  "placeholder" : "",
-  "ptrnErrText" : "",
-  "readOnly" : true,
-  "repeat" : false,
-  "repeatClone" : false,
-  "repeatLimit" : null,
-  "required" : false,
-  "show" : null,
-  "showInputWidth" : false
+  "HTMLTemplateId": "",
+  "accessibleInFutureSteps": false,
+  "conditionType": "Hide if False",
+  "controlWidth": 6,
+  "debounceValue": 0,
+  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_TipoTasa__c%",
+  "disOnTplt": false,
+  "help": false,
+  "helpText": "",
+  "hide": false,
+  "inputWidth": 12,
+  "label": "TIPO TASA",
+  "mask": null,
+  "pattern": "",
+  "placeholder": "",
+  "ptrnErrText": "",
+  "readOnly": true,
+  "repeat": false,
+  "repeatClone": false,
+  "repeatLimit": null,
+  "required": false,
+  "show": null,
+  "showInputWidth": false
 }</propertySetConfig>
             <sequenceNumber>8.0</sequenceNumber>
             <type>Number</type>
@@ -1698,29 +1698,29 @@
             <name>FSC_TipoFrecuenciaRevision__c</name>
             <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
             <propertySetConfig>{
-  "HTMLTemplateId" : "",
-  "accessibleInFutureSteps" : false,
-  "conditionType" : "Hide if False",
-  "controlWidth" : 2,
-  "debounceValue" : 0,
-  "defaultValue" : "%IP_ObtenerDatosRLA:RLA|1:FSC_TipoFrecuenciaRevision__c%",
-  "disOnTplt" : false,
-  "help" : false,
-  "helpText" : "",
-  "hide" : false,
-  "inputWidth" : 12,
-  "label" : "TIPO FRECUENCIA REVISIÓN",
-  "mask" : null,
-  "pattern" : "",
-  "placeholder" : "",
-  "ptrnErrText" : "",
-  "readOnly" : true,
-  "repeat" : false,
-  "repeatClone" : false,
-  "repeatLimit" : null,
-  "required" : false,
-  "show" : null,
-  "showInputWidth" : false
+  "HTMLTemplateId": "",
+  "accessibleInFutureSteps": false,
+  "conditionType": "Hide if False",
+  "controlWidth": 6,
+  "debounceValue": 0,
+  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_TipoFrecuenciaRevision__c%",
+  "disOnTplt": false,
+  "help": false,
+  "helpText": "",
+  "hide": false,
+  "inputWidth": 12,
+  "label": "TIPO FRECUENCIA REVISI\u00d3N",
+  "mask": null,
+  "pattern": "",
+  "placeholder": "",
+  "ptrnErrText": "",
+  "readOnly": true,
+  "repeat": false,
+  "repeatClone": false,
+  "repeatLimit": null,
+  "required": false,
+  "show": null,
+  "showInputWidth": false
 }</propertySetConfig>
             <sequenceNumber>10.0</sequenceNumber>
             <type>Number</type>
@@ -1732,29 +1732,29 @@
             <name>FSC_PeriodoTasa__c</name>
             <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
             <propertySetConfig>{
-  "HTMLTemplateId" : "",
-  "accessibleInFutureSteps" : false,
-  "conditionType" : "Hide if False",
-  "controlWidth" : 2,
-  "debounceValue" : 0,
-  "defaultValue" : "%IP_ObtenerDatosRLA:RLA|1:FSC_PeriodoTasa__c%",
-  "disOnTplt" : false,
-  "help" : false,
-  "helpText" : "",
-  "hide" : false,
-  "inputWidth" : 12,
-  "label" : "PERÍODO TASA (MESES)",
-  "mask" : null,
-  "pattern" : "",
-  "placeholder" : "Indicar meses",
-  "ptrnErrText" : "",
-  "readOnly" : false,
-  "repeat" : false,
-  "repeatClone" : false,
-  "repeatLimit" : null,
-  "required" : true,
-  "show" : null,
-  "showInputWidth" : false
+  "HTMLTemplateId": "",
+  "accessibleInFutureSteps": false,
+  "conditionType": "Hide if False",
+  "controlWidth": 6,
+  "debounceValue": 0,
+  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_PeriodoTasa__c%",
+  "disOnTplt": false,
+  "help": false,
+  "helpText": "",
+  "hide": false,
+  "inputWidth": 12,
+  "label": "PER\u00cdODO TASA (MESES)",
+  "mask": null,
+  "pattern": "",
+  "placeholder": "Indicar meses",
+  "ptrnErrText": "",
+  "readOnly": false,
+  "repeat": false,
+  "repeatClone": false,
+  "repeatLimit": null,
+  "required": true,
+  "show": null,
+  "showInputWidth": false
 }</propertySetConfig>
             <sequenceNumber>11.0</sequenceNumber>
             <type>Number</type>
@@ -1763,89 +1763,35 @@
             <isActive>true</isActive>
             <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
             <level>2.0</level>
-            <name>FSC_Referidor__c</name>
-            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
-            <propertySetConfig>{
-  "HTMLTemplateId" : "",
-  "accessibleInFutureSteps" : false,
-  "conditionType" : "Hide if False",
-  "controlWidth" : 3,
-  "defaultValue" : "%IP_ObtenerDatosRLA:RLA|1:FSC_Referidor__c%",
-  "disOnTplt" : false,
-  "help" : false,
-  "helpText" : "",
-  "hide" : false,
-  "inputWidth" : 12,
-  "label" : "NOMBRE DEL REFERIDOR",
-  "readOnly" : true,
-  "repeat" : false,
-  "required" : false,
-  "show" : null,
-  "showInputWidth" : false
-}</propertySetConfig>
-            <sequenceNumber>12.0</sequenceNumber>
-            <type>Text</type>
-        </childElements>
-        <childElements>
-            <isActive>true</isActive>
-            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
-            <level>2.0</level>
             <name>FSC_DiaRevisionTasa__c</name>
-            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
-            <propertySetConfig>{
-  "HTMLTemplateId" : "",
-  "accessibleInFutureSteps" : false,
-  "conditionType" : "Hide if False",
-  "controlWidth" : 2,
-  "debounceValue" : 0,
-  "defaultValue" : "%IP_ObtenerDatosRLA:RLA|1:FSC_DiaRevisionTasa__c%",
-  "disOnTplt" : false,
-  "help" : false,
-  "helpText" : "",
-  "hide" : false,
-  "inputWidth" : 12,
-  "label" : "DÍA REVISIÓN TASA",
-  "mask" : null,
-  "pattern" : "",
-  "placeholder" : "",
-  "ptrnErrText" : "",
-  "readOnly" : true,
-  "repeat" : false,
-  "repeatClone" : false,
-  "repeatLimit" : null,
-  "required" : false,
-  "show" : null,
-  "showInputWidth" : false
-}</propertySetConfig>
-            <sequenceNumber>13.0</sequenceNumber>
-            <type>Number</type>
-        </childElements>
-        <childElements>
-            <isActive>true</isActive>
-            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
-            <level>2.0</level>
-            <name>FSC_Vendedor__c</name>
             <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
             <propertySetConfig>{
   "HTMLTemplateId": "",
   "accessibleInFutureSteps": false,
   "conditionType": "Hide if False",
-  "controlWidth": 3,
-  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_Vendedor__c%",
+  "controlWidth": 6,
+  "debounceValue": 0,
+  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_DiaRevisionTasa__c%",
   "disOnTplt": false,
   "help": false,
   "helpText": "",
   "hide": false,
   "inputWidth": 12,
-  "label": "VENDEDOR",
-  "readOnly": false,
+  "label": "D\u00cdA REVISI\u00d3N TASA",
+  "mask": null,
+  "pattern": "",
+  "placeholder": "",
+  "ptrnErrText": "",
+  "readOnly": true,
   "repeat": false,
+  "repeatClone": false,
+  "repeatLimit": null,
   "required": false,
   "show": null,
   "showInputWidth": false
 }</propertySetConfig>
-            <sequenceNumber>14.0</sequenceNumber>
-            <type>Text</type>
+            <sequenceNumber>13.0</sequenceNumber>
+            <type>Number</type>
         </childElements>
         <childElements>
             <isActive>true</isActive>
@@ -1857,7 +1803,7 @@
   "HTMLTemplateId": "",
   "accessibleInFutureSteps": false,
   "conditionType": "Hide if False",
-  "controlWidth": 2,
+  "controlWidth": 6,
   "defaultValue": 30,
   "disOnTplt": false,
   "help": false,
@@ -1886,19 +1832,19 @@
             <name>FSC_FechaRevisionInteres__c</name>
             <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
             <propertySetConfig>{
-  "HTMLTemplateId" : "",
-  "controlWidth" : 2,
-  "dataType" : "Date",
-  "dateFormat" : "dd-MM-yyyy",
-  "disOnTplt" : false,
-  "expression" : "MOMENT(TODAY()).add(%FSC_PeriodoTasa__c%, 'months')",
-  "hide" : false,
-  "hideGroupSep" : false,
-  "inputWidth" : 12,
-  "label" : "FECHA REVISIÓN INTERÉS",
-  "mask" : null,
-  "show" : null,
-  "showInputWidth" : false
+  "HTMLTemplateId": "",
+  "controlWidth": 6,
+  "dataType": "Date",
+  "dateFormat": "dd-MM-yyyy",
+  "disOnTplt": false,
+  "expression": "MOMENT(TODAY()).add(%FSC_PeriodoTasa__c%, 'months')",
+  "hide": false,
+  "hideGroupSep": false,
+  "inputWidth": 12,
+  "label": "FECHA REVISI\u00d3N INTER\u00c9S",
+  "mask": null,
+  "show": null,
+  "showInputWidth": false
 }</propertySetConfig>
             <sequenceNumber>16.0</sequenceNumber>
             <type>Formula</type>
@@ -1911,7 +1857,7 @@
             <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
             <propertySetConfig>{
   "HTMLTemplateId": "",
-  "controlWidth": 4,
+  "controlWidth": 6,
   "dataType": "Date",
   "dateFormat": "dd-MM-yyyy",
   "disOnTplt": false,
@@ -1934,28 +1880,34 @@
             <name>primerPagoCapital</name>
             <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
             <propertySetConfig>{
-  "hide" : false,
-  "controlWidth" : 2,
-  "conditionType" : "Hide if False",
-  "label" : "FECHA PRIMER PAGO CAPITAL",
-  "bStandalone" : false,
-  "customAttributes" : [ {
-    "name" : "fieldApiName",
-    "source" : "FSC_FechaPrimerPagoCapital__c"
-  }, {
-    "name" : "label",
-    "source" : "FECHA PRIMER PAGO CAPITAL"
-  }, {
-    "name" : "defaultValue",
-    "source" : "%IP_ObtenerDatosRLA:RLA|1:FSC_FechaPrimerPagoCapital__c%"
-  }, {
-    "name" : "required",
-    "source" : "true"
-  }, {
-    "name" : "createdDate",
-    "source" : "%IP_ObtenerDatosRLA:RLA|1:CreatedDate%"
-  } ],
-  "lwcName" : "fsc_omniDateWithMinDate"
+  "hide": false,
+  "controlWidth": 6,
+  "conditionType": "Hide if False",
+  "label": "FECHA PRIMER PAGO CAPITAL",
+  "bStandalone": false,
+  "customAttributes": [
+    {
+      "name": "fieldApiName",
+      "source": "FSC_FechaPrimerPagoCapital__c"
+    },
+    {
+      "name": "label",
+      "source": "FECHA PRIMER PAGO CAPITAL"
+    },
+    {
+      "name": "defaultValue",
+      "source": "%IP_ObtenerDatosRLA:RLA|1:FSC_FechaPrimerPagoCapital__c%"
+    },
+    {
+      "name": "required",
+      "source": "true"
+    },
+    {
+      "name": "createdDate",
+      "source": "%IP_ObtenerDatosRLA:RLA|1:CreatedDate%"
+    }
+  ],
+  "lwcName": "fsc_omniDateWithMinDate"
 }</propertySetConfig>
             <sequenceNumber>18.0</sequenceNumber>
             <type>Custom Lightning Web Component</type>
@@ -1970,7 +1922,7 @@
   "HTMLTemplateId": "",
   "accessibleInFutureSteps": false,
   "conditionType": "Hide if False",
-  "controlWidth": 2,
+  "controlWidth": 4,
   "debounceValue": 0,
   "defaultValue": "=IF(%IP_ObtenerDatosRLA:Garantia|1:FSC_Clase_de_Garantia__c% == 'CARTA DE COMPROMISO' || %IP_ObtenerDatosRLA:Garantia:FSC_Clase_de_Garantia__c% == 'CARTA DE COMPROMISO', 0, IF(%IP_ObtenerDatosRLA:Garantia|1:FSC_Clase_de_Garantia__c% == 'A SOLA FIRMA' || %IP_ObtenerDatosRLA:Garantia:FSC_Clase_de_Garantia__c% == 'A SOLA FIRMA' || %IP_ObtenerDatosRLA:RLA|1:FSC_Tipo_de_Garantia__c% == 'A SOLA FIRMA', 5, NULL))",
   "disOnTplt": false,
@@ -2004,7 +1956,7 @@
   "HTMLTemplateId": "",
   "accessibleInFutureSteps": false,
   "conditionType": "Hide if False",
-  "controlWidth": 2,
+  "controlWidth": 6,
   "dateFormat": "dd-MM-yyyy",
   "dateType": "string",
   "defaultValue": null,
@@ -2496,7 +2448,61 @@
   "repeatClone": false,
   "repeatLimit": null,
   "show": null
-}</propertySetConfig><sequenceNumber>38.0</sequenceNumber><type>Block</type></childElements><isActive>true</isActive>
+}</propertySetConfig><sequenceNumber>38.0</sequenceNumber><type>Block</type></childElements><childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_Referidor__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId": "",
+  "accessibleInFutureSteps": false,
+  "conditionType": "Hide if False",
+  "controlWidth": 6,
+  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_Referidor__c%",
+  "disOnTplt": false,
+  "help": false,
+  "helpText": "",
+  "hide": false,
+  "inputWidth": 12,
+  "label": "NOMBRE DEL REFERIDOR",
+  "readOnly": true,
+  "repeat": false,
+  "required": false,
+  "show": null,
+  "showInputWidth": false
+}</propertySetConfig>
+            <sequenceNumber>14.2</sequenceNumber>
+            <type>Text</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_Vendedor__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  "HTMLTemplateId": "",
+  "accessibleInFutureSteps": false,
+  "conditionType": "Hide if False",
+  "controlWidth": 6,
+  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_Vendedor__c%",
+  "disOnTplt": false,
+  "help": false,
+  "helpText": "",
+  "hide": false,
+  "inputWidth": 12,
+  "label": "VENDEDOR",
+  "readOnly": false,
+  "repeat": false,
+  "required": false,
+  "show": null,
+  "showInputWidth": false
+}</propertySetConfig>
+            <sequenceNumber>14.4</sequenceNumber>
+            <type>Text</type>
+        </childElements>
+        <isActive>true</isActive>
         <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
         <level>0.0</level>
         <name>PasoSolicitud</name>
