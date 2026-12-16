@@ -86,53 +86,56 @@
         <name>IP_SincronizarPlanillaDesembolso</name>
         <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
         <propertySetConfig>{
-  "HTMLTemplateId" : "",
-  "controlWidth" : 12,
-  "disOnTplt" : false,
-  "enableActionMessage" : false,
-  "enableDefaultAbort" : false,
-  "errorMessage" : {
-    "custom" : [ ],
-    "default" : null
+  "HTMLTemplateId": "",
+  "controlWidth": 12,
+  "disOnTplt": false,
+  "enableActionMessage": false,
+  "enableDefaultAbort": false,
+  "errorMessage": {
+    "custom": [],
+    "default": null
   },
-  "extraPayload" : {
-    "Id" : "%ContextId%"
+  "extraPayload": {
+    "Id": "%ContextId%"
   },
-  "failureAbortLabel" : "Abort",
-  "failureAbortMessage" : "Are you sure?",
-  "failureGoBackLabel" : "Go Back",
-  "failureNextLabel" : "Continue",
-  "inProgressMessage" : "Sincronizando datos...",
-  "integrationProcedureKey" : "FSC_SincronizarPlanillaDesembolso",
-  "label" : "IP_SincronizarPlanillaDesembolso",
-  "message" : { },
-  "postMessage" : "Done",
-  "postTransformBundle" : "",
-  "preTransformBundle" : "",
-  "pubsub" : false,
-  "redirectNextLabel" : "Next",
-  "redirectNextWidth" : 3,
-  "redirectPageName" : "",
-  "redirectPreviousLabel" : "Previous",
-  "redirectPreviousWidth" : 3,
-  "redirectTemplateUrl" : "vlcAcknowledge.html",
-  "remoteOptions" : {
-    "chainable" : false,
-    "postTransformBundle" : "",
-    "preTransformBundle" : "",
-    "useFuture" : false
+  "failureAbortLabel": "Abort",
+  "failureAbortMessage": "Are you sure?",
+  "failureGoBackLabel": "Go Back",
+  "failureNextLabel": "Continue",
+  "inProgressMessage": "Sincronizando datos...",
+  "integrationProcedureKey": "FSC_SincronizarPlanillaDesembolso",
+  "label": "IP_SincronizarPlanillaDesembolso",
+  "message": {},
+  "postMessage": "Done",
+  "postTransformBundle": "",
+  "preTransformBundle": "",
+  "pubsub": false,
+  "redirectNextLabel": "Next",
+  "redirectNextWidth": 3,
+  "redirectPageName": "",
+  "redirectPreviousLabel": "Previous",
+  "redirectPreviousWidth": 3,
+  "redirectTemplateUrl": "vlcAcknowledge.html",
+  "remoteOptions": {
+    "chainable": false,
+    "postTransformBundle": "",
+    "preTransformBundle": "",
+    "useFuture": false
   },
-  "remoteTimeout" : 30000,
-  "responseJSONNode" : "IP_SincronizarPlanillaDesembolso",
-  "responseJSONPath" : "",
-  "sendJSONNode" : "",
-  "sendJSONPath" : "PasoSolicitud",
-  "show" : null,
-  "showPersistentComponent" : [ true, false ],
-  "sso" : false,
-  "useContinuation" : false,
-  "validationRequired" : "Step",
-  "wpm" : false
+  "remoteTimeout": 30000,
+  "responseJSONNode": "IP_SincronizarPlanillaDesembolso",
+  "responseJSONPath": "",
+  "sendJSONNode": "",
+  "sendJSONPath": "PasoSolicitud",
+  "show": null,
+  "showPersistentComponent": [
+    true,
+    false
+  ],
+  "sso": false,
+  "useContinuation": false,
+  "validationRequired": "Step",
+  "wpm": false
 }</propertySetConfig>
         <sequenceNumber>3.8</sequenceNumber>
         <type>Integration Procedure Action</type>
