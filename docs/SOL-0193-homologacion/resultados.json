@@ -1,0 +1,127 @@
+{
+  "solution": "SOL-0193",
+  "mainCommit": "3cb3d0fcfcb6acbff38e4f66eb0f06c1518bd477",
+  "sourceCommit": "4011906d63a2d7da39b41e87150e978e3a8282d7",
+  "pullRequests": [
+    309,
+    311,
+    312,
+    310,
+    304
+  ],
+  "environments": {
+    "MergeQA": {
+      "validationId": "0AfVC00000PmfaL0AR",
+      "validationStatus": "Succeeded",
+      "testsPassed": 18,
+      "testErrors": 0,
+      "coverage": {
+        "covered": 370,
+        "total": 425,
+        "percent": 87.06
+      },
+      "deployId": "0AfVC00000Pmfor0AB",
+      "deployStatus": "Succeeded",
+      "completedAt": "2026-12-16T04:30:00.000Z",
+      "verification": {
+        "alias": "MergeQA",
+        "checkedAt": "2026-12-16T04:30:45.196Z",
+        "classes": [
+          {
+            "name": "FSC_LineaFinancieraCommitteeTest",
+            "sha": "df9b3b5fd613244d461468128997e7ca56b546dc50b0f7eb898d3e58c506dff7"
+          },
+          {
+            "name": "FSC_RLATriggerHandler",
+            "sha": "4a6e9aa6b146b9b99208cd94994d91774e7ac8a3305ae4d61616c00d0db3da52"
+          }
+        ],
+        "http": 200
+      }
+    },
+    "calidad": {
+      "validationId": "0AfVD00000MUiQL0A1",
+      "validationStatus": "Succeeded",
+      "testsPassed": 18,
+      "testErrors": 0,
+      "coverage": {
+        "covered": 370,
+        "total": 425,
+        "percent": 87.06
+      },
+      "deployId": "0AfVD00000MUia10AD",
+      "deployStatus": "Succeeded",
+      "completedAt": "2026-12-16T04:33:36.000Z",
+      "verification": {
+        "alias": "calidad",
+        "checkedAt": "2026-12-16T04:34:14.786Z",
+        "classes": [
+          {
+            "name": "FSC_LineaFinancieraCommitteeTest",
+            "sha": "df9b3b5fd613244d461468128997e7ca56b546dc50b0f7eb898d3e58c506dff7"
+          },
+          {
+            "name": "FSC_RLATriggerHandler",
+            "sha": "4a6e9aa6b146b9b99208cd94994d91774e7ac8a3305ae4d61616c00d0db3da52"
+          }
+        ],
+        "http": 200
+      }
+    },
+    "vimenca-prod": {
+      "validationId": "0AfVT000001PuMb0AK",
+      "validationStatus": "Succeeded",
+      "testsPassed": 18,
+      "testErrors": 0,
+      "coverage": {
+        "covered": 370,
+        "total": 425,
+        "percent": 87.06
+      },
+      "deployId": "0AfVT000001PuOD0A0",
+      "deployStatus": "Succeeded",
+      "completedAt": "2026-12-16T04:36:51.000Z",
+      "verification": {
+        "alias": "vimenca-prod",
+        "checkedAt": "2026-12-16T04:37:34.577Z",
+        "classes": [
+          {
+            "name": "FSC_LineaFinancieraCommitteeTest",
+            "sha": "df9b3b5fd613244d461468128997e7ca56b546dc50b0f7eb898d3e58c506dff7"
+          },
+          {
+            "name": "FSC_RLATriggerHandler",
+            "sha": "4a6e9aa6b146b9b99208cd94994d91774e7ac8a3305ae4d61616c00d0db3da52"
+          }
+        ],
+        "http": 200
+      }
+    }
+  },
+  "audit": {
+    "at": "2026-12-16T04:38:19.292Z",
+    "total": 364,
+    "catalogValues": 356,
+    "linesFilled": 158,
+    "unmatched": [],
+    "blankProduct": 348,
+    "blankSub": 348,
+    "pending": {
+      "number": "SOL-CRED-00148",
+      "line": "73 - EMPLEADOS TODOPAGO",
+      "committee": null,
+      "status": "En proceso",
+      "substate": "Análisis de crédito"
+    },
+    "otherFieldsChanged": [],
+    "changesSinceBefore": [
+      {
+        "number": "SOL-CRED-00148",
+        "fields": [
+          "FSC_lineaFinanciera__c"
+        ]
+      }
+    ],
+    "temporaryAssignmentsRemaining": 0
+  }
+}
