@@ -79,3 +79,27 @@
 - **Resumen de la Ejecución:** Éxito (`Status: Succeeded`).
   1. Se corrigió el filtro de excepciones activas en `FSC_CreditWorkspaceController` (`getWorkspaceMetrics` y `getCreditApplications`) para considerar únicamente excepciones con `FSC_Estado__c = 'Pendiente'` y sin condición devuelta al cliente (`String.isBlank(FSC_Condicion__c)`), excluyendo las excepciones en estado `Observada` que ya fueron devueltas al Oficial de Negocio para subsanar.
   2. Smoke Test verificado en Producción: el crédito `SOL-CRED-00159` (cuya excepción `EXC-0017` fue devuelta con observaciones al Oficial `JOHENRY ESPINAL GARCIA`) ya no figura en `🏛️ Excepciones & Comités` ni suma al KPI de excepciones en trámite, quedando asignado en `📥 Recepción & Buró` hasta su subsanación y reenvío.
+
+
+### Registro de despliegue — 16/12/2026 — SOL-0193
+
+- **Proyecto:** Banco Vimenca / War Room (`BVWAR`).
+- **Resultado:** desplegado y verificado en MergeQA, Calidad y Producción.
+- **Cambio:** homologar Línea Financiera conserva el Monto Comité histórico vacío; se mantienen los cálculos financieros, el relleno ante borrado explícito del monto y los bloqueos de aprobación. Se preservó la última clase recuperada de los tres ambientes.
+- **Manifiesto:** `manifest/package-sol-0193-homologacion.xml`; solo `FSC_RLATriggerHandler` y `FSC_LineaFinancieraCommitteeTest`. Otros commits existentes de la promoción Git no ampliaron el despliegue Salesforce.
+- **Código:** commit `4011906d63a2d7da39b41e87150e978e3a8282d7`; PRs #309 y #311; compatibilidad de checks #312; promoción qa #310 y main #304 (merge `3cb3d0fcfcb6acbff38e4f66eb0f06c1518bd477`).
+- **Validaciones:** 18/18 pruebas aprobadas por ambiente, 0 errores; cobertura 370/425 (87,06%).
+
+| Ambiente | Validación | Despliegue final | Estado |
+| --- | --- | --- | --- |
+| MergeQA | 0AfVC00000PmfaL0AR | 0AfVC00000Pmfor0AB | Succeeded |
+| Calidad | 0AfVD00000MUiQL0A1 | 0AfVD00000MUia10AD | Succeeded |
+| Producción | 0AfVT000001PuMb0AK | 0AfVT000001PuOD0A0 | Succeeded |
+
+- **Verificación:** mismos cuerpos de clases en los tres ambientes y en Git main, considerando la normalización del salto final de Salesforce. HTTP 200 autenticado en los tres; verificación de API y código, sin afirmar una prueba manual completa de interfaz.
+- **Homologación final en producción:** SOL-CRED-00148 cambió exclusivamente Línea Financiera a `73 - EMPLEADOS TODOPAGO`; el Monto Comité permaneció nulo. Control transaccional de los otros 372 campos editables, sin diferencias. Se completaron las 142 homologaciones autorizadas, incluidas las 90 iniciales.
+- **Cuadre final:** 364 créditos; las 158 líneas informadas coinciden con el catálogo de 356 opciones; cero valores sin homologar; se conservaron 348 Producto Banco y 348 Sub-Aplicación vacíos. Desde el control previo a este despliegue solo se modificó la línea de SOL-CRED-00148.
+- **Segunda opinión:** revisión con Groq solicitada por el usuario, contrastada por el revisor principal y complementada con la prueba de borrado explícito del monto.
+- **Permisos temporales:** retiradas las cuatro asignaciones de validación en sandboxes. Sin cambios a permisos productivos ni a permission sets.
+- **Hallazgo previo fuera de alcance:** la regresión amplia mantiene fallos por `ACTIVO` no admitido en Account.ACC_Estado__c; reproducidos con código anterior en producción (test 707VT00004C8Phs). No se modificó ese catálogo.
+- **Evidencia:** `docs/SOL-0193-homologacion/resultados.json`; respaldos y controles con datos de registros se conservan localmente fuera de Git.
