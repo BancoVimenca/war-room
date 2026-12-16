@@ -228,7 +228,8 @@ private class FSC_CreditPolicyServiceTest {
 		Test.startTest();
 		FSC_CreditPolicyService.Result result = evaluate(request);
 		Test.stopTest();
-		Assert.isFalse(result.valid, 'La doble nacionalidad requiere revisión.');
+		Assert.isTrue(result.valid, 'La doble nacionalidad debe evaluarse por su nacionalidad principal.');
+		Assert.areEqual('LOCAL', result.profile, 'Debe usar el perfil de la nacionalidad principal.');
 	}
 	@IsTest
 	static void rejectsAmbiguousDestinationAndDuplicateRules() {
