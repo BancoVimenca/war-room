@@ -191,62 +191,6 @@
         <requiredForUpsert>false</requiredForUpsert>
         <upsertKey>false</upsertKey>
     </omniDataTransformItem>
-    <omniDataTransformItem>
-        <disabled>false</disabled>
-        <filterGroup>0.0</filterGroup>
-        <globalKey>10000001-0001-4000-8000-000000000014</globalKey>
-        <inputFieldName>Id</inputFieldName>
-        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
-        <linkedObjectSequence>0.0</linkedObjectSequence>
-        <name>FSCUpdateRLAAndSeguro</name>
-        <outputCreationSequence>2.0</outputCreationSequence>
-        <outputFieldName>FSC_SolicitudCredito__c</outputFieldName>
-        <outputObjectName>FSC_Seguro__c</outputObjectName>
-        <requiredForUpsert>true</requiredForUpsert>
-        <upsertKey>true</upsertKey>
-    </omniDataTransformItem>
-    <omniDataTransformItem>
-        <disabled>false</disabled>
-        <filterGroup>0.0</filterGroup>
-        <globalKey>10000001-0001-4000-8000-000000000015</globalKey>
-        <inputFieldName>FSC_NumeroPolizaSeguroDeVida__c</inputFieldName>
-        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
-        <linkedObjectSequence>0.0</linkedObjectSequence>
-        <name>FSCUpdateRLAAndSeguro</name>
-        <outputCreationSequence>2.0</outputCreationSequence>
-        <outputFieldName>FSC_NumeroPoliza__c</outputFieldName>
-        <outputObjectName>FSC_Seguro__c</outputObjectName>
-        <requiredForUpsert>false</requiredForUpsert>
-        <upsertKey>false</upsertKey>
-    </omniDataTransformItem>
-    <omniDataTransformItem>
-        <disabled>false</disabled>
-        <filterGroup>0.0</filterGroup>
-        <globalKey>10000001-0001-4000-8000-000000000016</globalKey>
-        <inputFieldName>FormulaSeguroDeVida</inputFieldName>
-        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
-        <linkedObjectSequence>0.0</linkedObjectSequence>
-        <name>FSCUpdateRLAAndSeguro</name>
-        <outputCreationSequence>2.0</outputCreationSequence>
-        <outputFieldName>FSC_MontoSeguroVida__c</outputFieldName>
-        <outputObjectName>FSC_Seguro__c</outputObjectName>
-        <requiredForUpsert>false</requiredForUpsert>
-        <upsertKey>false</upsertKey>
-    </omniDataTransformItem>
-    <omniDataTransformItem>
-        <disabled>false</disabled>
-        <filterGroup>0.0</filterGroup>
-        <globalKey>10000001-0001-4000-8000-000000000017</globalKey>
-        <inputFieldName>FSC_SeguroPropiedadMonto__c</inputFieldName>
-        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
-        <linkedObjectSequence>0.0</linkedObjectSequence>
-        <name>FSCUpdateRLAAndSeguro</name>
-        <outputCreationSequence>2.0</outputCreationSequence>
-        <outputFieldName>FSC_MontoSeguroPropiedad__c</outputFieldName>
-        <outputObjectName>FSC_Seguro__c</outputObjectName>
-        <requiredForUpsert>false</requiredForUpsert>
-        <upsertKey>false</upsertKey>
-    </omniDataTransformItem>
     <omniDataTransformItem><disabled>false</disabled><filterGroup>0.0</filterGroup><globalKey>10000001-0001-4000-8000-000000000101</globalKey><inputFieldName>FSC_Observaciones__c</inputFieldName><inputObjectQuerySequence>0.0</inputObjectQuerySequence><linkedObjectSequence>0.0</linkedObjectSequence><name>FSCUpdateRLAAndSeguro</name><outputCreationSequence>1.0</outputCreationSequence><outputFieldName>FSC_Observaciones__c</outputFieldName><outputObjectName>ResidentialLoanApplication</outputObjectName><requiredForUpsert>false</requiredForUpsert><upsertKey>false</upsertKey></omniDataTransformItem><omniDataTransformItem><disabled>false</disabled><filterGroup>0.0</filterGroup><globalKey>10000001-0001-4000-8000-000000000102</globalKey><inputFieldName>FSC_FechaVencimiento__c</inputFieldName><inputObjectQuerySequence>0.0</inputObjectQuerySequence><linkedObjectSequence>0.0</linkedObjectSequence><name>FSCUpdateRLAAndSeguro</name><outputCreationSequence>1.0</outputCreationSequence><outputFieldName>FSC_FechaVencimiento__c</outputFieldName><outputObjectName>ResidentialLoanApplication</outputObjectName><requiredForUpsert>false</requiredForUpsert><upsertKey>false</upsertKey></omniDataTransformItem><omniDataTransformItem><disabled>false</disabled><filterGroup>0.0</filterGroup><globalKey>10000001-0001-4000-8000-000000000103</globalKey><inputFieldName>FSC_FechaPrimerPagoInteres__c</inputFieldName><inputObjectQuerySequence>0.0</inputObjectQuerySequence><linkedObjectSequence>0.0</linkedObjectSequence><name>FSCUpdateRLAAndSeguro</name><outputCreationSequence>1.0</outputCreationSequence><outputFieldName>FSC_FechaPrimerPagoInteres__c</outputFieldName><outputObjectName>ResidentialLoanApplication</outputObjectName><requiredForUpsert>false</requiredForUpsert><upsertKey>false</upsertKey></omniDataTransformItem><omniDataTransformItem><disabled>false</disabled><filterGroup>0.0</filterGroup><globalKey>10000001-0001-4000-8000-000000000104</globalKey><inputFieldName>primerPagoCapital</inputFieldName><inputObjectQuerySequence>0.0</inputObjectQuerySequence><linkedObjectSequence>0.0</linkedObjectSequence><name>FSCUpdateRLAAndSeguro</name><outputCreationSequence>1.0</outputCreationSequence><outputFieldName>FSC_FechaPrimerPagoCapital__c</outputFieldName><outputObjectName>ResidentialLoanApplication</outputObjectName><requiredForUpsert>false</requiredForUpsert><upsertKey>false</upsertKey></omniDataTransformItem><omniDataTransformItem><disabled>false</disabled><filterGroup>0.0</filterGroup><globalKey>10000001-0001-4000-8000-000000000105</globalKey><inputFieldName>FSC_clasificacionSib__c</inputFieldName><inputObjectQuerySequence>0.0</inputObjectQuerySequence><linkedObjectSequence>0.0</linkedObjectSequence><name>FSCUpdateRLAAndSeguro</name><outputCreationSequence>1.0</outputCreationSequence><outputFieldName>FSC_clasificacionSib__c</outputFieldName><outputObjectName>ResidentialLoanApplication</outputObjectName><requiredForUpsert>false</requiredForUpsert><upsertKey>false</upsertKey></omniDataTransformItem><omniDataTransformItem><disabled>false</disabled><filterGroup>0.0</filterGroup><globalKey>10000001-0001-4000-8000-000000000106</globalKey><inputFieldName>FSC_CodigoAprobacion__c</inputFieldName><inputObjectQuerySequence>0.0</inputObjectQuerySequence><linkedObjectSequence>0.0</linkedObjectSequence><name>FSCUpdateRLAAndSeguro</name><outputCreationSequence>1.0</outputCreationSequence><outputFieldName>FSC_CodigoAprobacion__c</outputFieldName><outputObjectName>ResidentialLoanApplication</outputObjectName><requiredForUpsert>false</requiredForUpsert><upsertKey>false</upsertKey></omniDataTransformItem><omniDataTransformItem><disabled>false</disabled><filterGroup>0.0</filterGroup><globalKey>10000001-0001-4000-8000-000000000107</globalKey><inputFieldName>FSC_Sucursal__c</inputFieldName><inputObjectQuerySequence>0.0</inputObjectQuerySequence><linkedObjectSequence>0.0</linkedObjectSequence><name>FSCUpdateRLAAndSeguro</name><outputCreationSequence>1.0</outputCreationSequence><outputFieldName>FSC_Sucursal__c</outputFieldName><outputObjectName>ResidentialLoanApplication</outputObjectName><requiredForUpsert>false</requiredForUpsert><upsertKey>false</upsertKey></omniDataTransformItem><outputType>SObject</outputType>
     <processSuperBulk>false</processSuperBulk>
     <rollbackOnError>false</rollbackOnError>
