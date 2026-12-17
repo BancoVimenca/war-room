@@ -126,7 +126,7 @@
   "responseJSONNode": "IP_SincronizarPlanillaDesembolso",
   "responseJSONPath": "",
   "sendJSONNode": "",
-  "sendJSONPath": "PasoSolicitud",
+  "sendJSONPath": "",
   "show": null,
   "showPersistentComponent": [
     true,
