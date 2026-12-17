@@ -68,7 +68,7 @@
                 <behavior>Readonly</behavior>
                 <field>FSC_OficinaOficialCreador__c</field>
             </layoutItems>
-        </layoutColumns>
+        <layoutItems><behavior>Edit</behavior><field>FSC_Vendedor__c</field></layoutItems></layoutColumns>
         <style>TwoColumnsLeftToRight</style>
     </layoutSections>
     <layoutSections>
