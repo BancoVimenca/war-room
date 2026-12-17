@@ -1263,35 +1263,35 @@
             <name>LWCMontoCuotaRegular</name>
             <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
             <propertySetConfig>{
-  "bStandalone": false,
-  "conditionType": "Hide if False",
-  "controlWidth": 2,
-  "customAttributes": [
+  &quot;bStandalone&quot;: false,
+  &quot;conditionType&quot;: &quot;Hide if False&quot;,
+  &quot;controlWidth&quot;: 2,
+  &quot;customAttributes&quot;: [
     {
-      "name": "field-to-show",
-      "source": "montoCuotaRegular"
+      &quot;name&quot;: &quot;field-to-show&quot;,
+      &quot;source&quot;: &quot;montoCuotaRegular&quot;
     },
     {
-      "name": "esquema-amortizacion",
-      "source": "%PasoSolicitud:FSC_FormaPago__c%"
+      &quot;name&quot;: &quot;esquema-amortizacion&quot;,
+      &quot;source&quot;: &quot;%PasoSolicitud:FSC_FormaPago__c%&quot;
     },
     {
-      "name": "tasa-interes",
-      "source": "%PasoSolicitud:FSC_TasaInteresAprobada__c%"
+      &quot;name&quot;: &quot;tasa-interes&quot;,
+      &quot;source&quot;: &quot;%PasoSolicitud:BlockEsquemaAmortizacion:FSC_TasaInteresAprobada__c%&quot;
     },
     {
-      "name": "plazo-meses",
-      "source": "%PasoSolicitud:FSC_PlazoMeses__c%"
+      &quot;name&quot;: &quot;plazo-meses&quot;,
+      &quot;source&quot;: &quot;%PasoSolicitud:BlockEsquemaAmortizacion:FSC_PlazoMeses__c%&quot;
     },
     {
-      "name": "monto-aprobado",
-      "source": "%PasoSolicitud:FSC_MontoDesembolsar__c%"
+      &quot;name&quot;: &quot;monto-aprobado&quot;,
+      &quot;source&quot;: &quot;%PasoSolicitud:FSC_MontoDesembolsar__c%&quot;
     }
   ],
-  "hide": false,
-  "label": "LWCMontoCuotaRegular",
-  "lwcName": "fsc_ShowDynamicFieldsOmni",
-  "show": null
+  &quot;hide&quot;: false,
+  &quot;label&quot;: &quot;LWCMontoCuotaRegular&quot;,
+  &quot;lwcName&quot;: &quot;fsc_ShowDynamicFieldsOmni&quot;,
+  &quot;show&quot;: null
 }</propertySetConfig>
             <sequenceNumber>27.0</sequenceNumber>
             <type>Custom Lightning Web Component</type>
@@ -1863,29 +1863,29 @@
             <name>FSC_Mora__c</name>
             <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
             <propertySetConfig>{
-  "HTMLTemplateId": "",
-  "accessibleInFutureSteps": false,
-  "conditionType": "Hide if False",
-  "controlWidth": 4,
-  "debounceValue": 0,
-  "defaultValue": "=IF(%IP_ObtenerDatosRLA:Garantia|1:FSC_Clase_de_Garantia__c% == 'CARTA DE COMPROMISO' || %IP_ObtenerDatosRLA:Garantia:FSC_Clase_de_Garantia__c% == 'CARTA DE COMPROMISO', 0, IF(%IP_ObtenerDatosRLA:Garantia|1:FSC_Clase_de_Garantia__c% == 'A SOLA FIRMA' || %IP_ObtenerDatosRLA:Garantia:FSC_Clase_de_Garantia__c% == 'A SOLA FIRMA' || %IP_ObtenerDatosRLA:RLA|1:FSC_Tipo_de_Garantia__c% == 'A SOLA FIRMA', 5, NULL))",
-  "disOnTplt": false,
-  "help": false,
-  "helpText": "",
-  "hide": false,
-  "inputWidth": 12,
-  "label": "MORA",
-  "mask": "",
-  "pattern": "",
-  "placeholder": "",
-  "ptrnErrText": "",
-  "readOnly": false,
-  "repeat": false,
-  "repeatClone": false,
-  "repeatLimit": null,
-  "required": true,
-  "show": null,
-  "showInputWidth": false
+  &quot;HTMLTemplateId&quot;: &quot;&quot;,
+  &quot;accessibleInFutureSteps&quot;: false,
+  &quot;conditionType&quot;: &quot;Hide if False&quot;,
+  &quot;controlWidth&quot;: 4,
+  &quot;debounceValue&quot;: 0,
+  &quot;defaultValue&quot;: &quot;%IP_ObtenerDatosRLA:MoraDefault%&quot;,
+  &quot;disOnTplt&quot;: false,
+  &quot;help&quot;: false,
+  &quot;helpText&quot;: &quot;&quot;,
+  &quot;hide&quot;: false,
+  &quot;inputWidth&quot;: 12,
+  &quot;label&quot;: &quot;MORA&quot;,
+  &quot;mask&quot;: &quot;&quot;,
+  &quot;pattern&quot;: &quot;&quot;,
+  &quot;placeholder&quot;: &quot;&quot;,
+  &quot;ptrnErrText&quot;: &quot;&quot;,
+  &quot;readOnly&quot;: false,
+  &quot;repeat&quot;: false,
+  &quot;repeatClone&quot;: false,
+  &quot;repeatLimit&quot;: null,
+  &quot;required&quot;: true,
+  &quot;show&quot;: null,
+  &quot;showInputWidth&quot;: false
 }</propertySetConfig>
             <sequenceNumber>19.0</sequenceNumber>
             <type>Number</type>
@@ -2889,7 +2889,9 @@
     &quot;PasoSolicitud:FSC_SubAplicacion__c&quot;: &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_subAplicacion__c%&quot;,
     &quot;PasoSolicitud:FSC_productoBanco__c&quot;: &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_productoBanco__c%&quot;,
     &quot;PasoSolicitud:FSC_CodigoAprobacion__c&quot;: &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_CodigoAprobacion__c%&quot;,
-    &quot;PasoSolicitud:BlockEsquemaAmortizacion:FSC_Mora__c&quot;: &quot;=IF(%IP_ObtenerDatosRLA:Garantia|1:FSC_Clase_de_Garantia__c% == 'CARTA DE COMPROMISO', 0, IF(%IP_ObtenerDatosRLA:Garantia|1:FSC_Clase_de_Garantia__c% == 'A SOLA FIRMA' || %IP_ObtenerDatosRLA:RLA|1:FSC_Tipo_de_Garantia__c% == 'A SOLA FIRMA', 5, NULL))&quot;
+    &quot;PasoSolicitud:FSC_FormaPago__c&quot;: &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_FormaPago__c%&quot;,
+    &quot;PasoSolicitud:BlockEsquemaAmortizacion:FSC_PlazoMeses__c&quot;: &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_PlazoMesesAprobado__c%&quot;,
+    &quot;PasoSolicitud:BlockEsquemaAmortizacion:FSC_TasaInteresAprobada__c&quot;: &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_TasaInteresAprobada__c%&quot;
   },
   &quot;label&quot;: &quot;SVHelper&quot;,
   &quot;message&quot;: {},
