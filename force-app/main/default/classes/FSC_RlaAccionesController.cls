@@ -3370,44 +3370,188 @@ public without sharing class FSC_RlaAccionesController {
 			throw new AuraHandledException('Id de solicitud inválido.');
 		}
 
-		ResidentialLoanApplication rla = [
-			SELECT Id, Name
-			FROM ResidentialLoanApplication
-			WHERE Id = :rlaId
-			LIMIT 1
-		];
+		Boolean esAdmin = testBypassPermissions || FeatureManagement.checkPermission(PERMISO_ADMINISTRADOR);
+		Boolean esOficial = FeatureManagement.checkPermission(PERMISO_OFICIAL_NEGOCIO);
+		if (!esAdmin && !esOficial) {
+			throw new AuraHandledException('No tiene permisos para regenerar la plantilla de crédito.');
+		}
 
-		PageReference pdfPage = Page.FSC_ConsumoSolicitudPDF;
+		ResidentialLoanApplication rla = FSC_GenerarPDF.selectSolicitudCredito(rlaId);
+		if (
+			!testBypassPermissions &&
+			(rla.FSC_Subestado__c != SUBESTADO_RECEPCION_ANALISIS || rla.FSC_Doc_Completa_Analisis__c == true)
+		) {
+			throw new AuraHandledException(
+				'Solo puede regenerar la plantilla en Recepción de documentos – Análisis antes de enviar a revisión.'
+			);
+		}
+
+		String recordTypeDeveloperName = rla.RecordType != null ? rla.RecordType.DeveloperName : null;
+		String docTitle = FSC_GenerarPDF.buildSolicitudCreditoTitle(rla, recordTypeDeveloperName);
+		PageReference pdfPage = recordTypeDeveloperName == RT_SOLICITUD_CREDITO_PYME
+			? Page.FSC_PYMESolicitudPDF
+			: Page.FSC_ConsumoSolicitudPDF;
 		pdfPage.getParameters().put('id', String.valueOf(rlaId));
 		Blob pdfBlob = Test.isRunningTest() ? Blob.valueOf('PDF_TEST') : pdfPage.getContentAsPDF();
+		if (pdfBlob == null || pdfBlob.size() == 0) {
+			throw new AuraHandledException('No se pudo generar el PDF de la solicitud.');
+		}
 
-		List<ContentDocumentLink> existingLinks = [
-			SELECT ContentDocumentId, ContentDocument.Title
-			FROM ContentDocumentLink
-			WHERE LinkedEntityId = :rlaId
-			AND (ContentDocument.Title LIKE 'Crédito Consumo%' OR ContentDocument.Title LIKE 'Credito Consumo%')
-			ORDER BY ContentDocument.LastModifiedDate DESC
+		Id filaChecklistId = FSC_ChecklistDocsPrecargaService.resolverFilaChecklistPorClave(
+			rlaId,
+			FSC_ChecklistDocsPrecargaService.SOLICITUD_CREDITO
+		);
+		if (filaChecklistId == null) {
+			FSC_ChecklistDocsController.initAndGetRows(rlaId);
+			filaChecklistId = FSC_ChecklistDocsPrecargaService.resolverFilaChecklistPorClave(
+				rlaId,
+				FSC_ChecklistDocsPrecargaService.SOLICITUD_CREDITO
+			);
+		}
+
+		archivarPlanillasPrevias(rlaId, filaChecklistId);
+
+		ContentVersion cv = new ContentVersion();
+		cv.Title = docTitle;
+		cv.PathOnClient = docTitle + '.pdf';
+		cv.VersionData = pdfBlob;
+		cv.FSC_EnviarDocumento__c = true;
+		cv.FSC_ClaveTecnicaPrecarga__c = FSC_ChecklistDocsPrecargaService.SOLICITUD_CREDITO;
+		cv.ReasonForChange = 'Regeneración manual desde Recepción de documentos';
+		insert cv;
+
+		ContentVersion insertedVersion = [
+			SELECT Id, ContentDocumentId
+			FROM ContentVersion
+			WHERE Id = :cv.Id
 			LIMIT 1
 		];
 
-		ContentVersion cv = new ContentVersion();
-		if (!existingLinks.isEmpty()) {
-			cv.ContentDocumentId = existingLinks[0].ContentDocumentId;
-			cv.Title = existingLinks[0].ContentDocument.Title;
-			cv.ReasonForChange = 'Regeneración manual desde Recepción de documentos';
-		} else {
-			String docTitle = String.isNotBlank(rla.Name) ? rla.Name : 'Crédito Consumo';
-			cv.Title = docTitle;
-			cv.FirstPublishLocationId = rlaId;
+		List<ContentDocumentLink> newLinks = new List<ContentDocumentLink>{
+			new ContentDocumentLink(
+				LinkedEntityId = rlaId,
+				ContentDocumentId = insertedVersion.ContentDocumentId,
+				ShareType = 'V',
+				Visibility = 'AllUsers'
+			)
+		};
+		if (filaChecklistId != null) {
+			newLinks.add(
+				new ContentDocumentLink(
+					LinkedEntityId = filaChecklistId,
+					ContentDocumentId = insertedVersion.ContentDocumentId,
+					ShareType = 'V',
+					Visibility = 'InternalUsers'
+				)
+			);
 		}
-		cv.PathOnClient = 'Credito_Consumo_' + String.valueOf(rlaId) + '.pdf';
-		cv.VersionData = pdfBlob;
-		insert cv;
+		insert newLinks;
+
+		String message = filaChecklistId != null
+			? 'Plantilla regenerada y cargada en Documentos (Planilla de solicitud). La versión anterior se conservó en Relacionado como respaldo.'
+			: 'Plantilla regenerada en Relacionado. No se encontró carpeta de Planilla de solicitud en el checklist.';
 
 		return new Map<String, Object>{
 			'ok' => true,
-			'contentVersionId' => cv.Id,
-			'message' => 'Plantilla de crédito regenerada correctamente.'
+			'contentVersionId' => insertedVersion.Id,
+			'contentDocumentId' => insertedVersion.ContentDocumentId,
+			'linkedToChecklist' => filaChecklistId != null,
+			'message' => message
 		};
+	}
+
+	private static void archivarPlanillasPrevias(Id rlaId, Id filaChecklistId) {
+		Set<Id> entidadesOrigen = new Set<Id>{ rlaId };
+		if (filaChecklistId != null) {
+			entidadesOrigen.add(filaChecklistId);
+		}
+
+		List<ContentDocumentLink> enlaces = [
+			SELECT Id, LinkedEntityId, ContentDocumentId, ContentDocument.Title
+			FROM ContentDocumentLink
+			WHERE LinkedEntityId IN :entidadesOrigen
+		];
+		if (enlaces.isEmpty()) {
+			return;
+		}
+
+		Set<Id> candidateDocIds = new Set<Id>();
+		for (ContentDocumentLink enlace : enlaces) {
+			candidateDocIds.add(enlace.ContentDocumentId);
+		}
+
+		Map<Id, ContentVersion> latestByDocId = new Map<Id, ContentVersion>();
+		for (ContentVersion ver : [
+			SELECT Id, ContentDocumentId, Title, FSC_ClaveTecnicaPrecarga__c
+			FROM ContentVersion
+			WHERE ContentDocumentId IN :candidateDocIds AND IsLatest = TRUE
+		]) {
+			latestByDocId.put(ver.ContentDocumentId, ver);
+		}
+
+		Set<Id> planillaDocIds = new Set<Id>();
+		Set<Id> linkedToRlaDocIds = new Set<Id>();
+		List<ContentDocumentLink> linksToDelete = new List<ContentDocumentLink>();
+
+		for (ContentDocumentLink enlace : enlaces) {
+			ContentVersion ver = latestByDocId.get(enlace.ContentDocumentId);
+			String claveTecnica = ver != null ? ver.FSC_ClaveTecnicaPrecarga__c : null;
+			if (!FSC_GenerarPDF.isSolicitudCreditoFile(enlace.ContentDocument.Title, claveTecnica)) {
+				continue;
+			}
+			planillaDocIds.add(enlace.ContentDocumentId);
+			if (enlace.LinkedEntityId == rlaId) {
+				linkedToRlaDocIds.add(enlace.ContentDocumentId);
+			}
+			if (filaChecklistId != null && enlace.LinkedEntityId == filaChecklistId) {
+				linksToDelete.add(enlace);
+			}
+		}
+
+		if (planillaDocIds.isEmpty()) {
+			return;
+		}
+
+		List<ContentDocumentLink> rlaBackupLinks = new List<ContentDocumentLink>();
+		for (Id docId : planillaDocIds) {
+			if (!linkedToRlaDocIds.contains(docId)) {
+				rlaBackupLinks.add(
+					new ContentDocumentLink(
+						LinkedEntityId = rlaId,
+						ContentDocumentId = docId,
+						ShareType = 'V',
+						Visibility = 'AllUsers'
+					)
+				);
+			}
+		}
+		if (!rlaBackupLinks.isEmpty()) {
+			insert rlaBackupLinks;
+		}
+
+		if (!linksToDelete.isEmpty()) {
+			delete linksToDelete;
+		}
+
+		String stamp = Datetime.now().format('dd/MM/yyyy HH:mm');
+		List<ContentVersion> versionsToArchive = new List<ContentVersion>();
+		for (Id docId : planillaDocIds) {
+			ContentVersion ver = latestByDocId.get(docId);
+			if (ver == null) {
+				continue;
+			}
+			String baseTitle = String.isBlank(ver.Title) ? 'Planilla de solicitud' : ver.Title;
+			String backupTitle = ('Respaldo - ' + baseTitle + ' - ' + stamp).left(255);
+			versionsToArchive.add(
+				new ContentVersion(
+					Id = ver.Id,
+					Title = backupTitle,
+					FSC_ClaveTecnicaPrecarga__c = FSC_ChecklistDocsPrecargaService.CLAVE_RESPALDO_REEMPLAZADO
+				)
+			);
+		}
+		if (!versionsToArchive.isEmpty()) {
+			update versionsToArchive;
+		}
 	}
 }

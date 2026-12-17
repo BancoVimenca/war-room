@@ -4512,10 +4512,11 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			const res = await regenerarPlantillaCredito({ rlaId: this.recordId });
 			this.showToast(
 				'Plantilla regenerada',
-				res?.message || 'Plantilla de crédito regenerada correctamente.',
+				res?.message || 'Plantilla regenerada y cargada en Documentos (Planilla de solicitud).',
 				'success'
 			);
-			await this.refresh();
+			await this.refreshAll();
+			this.dispatchEvent(new RefreshEvent());
 		} catch (e) {
 			const msg = e?.body?.message || e?.message || 'Error al regenerar la plantilla de crédito.';
 			this.showToast('Error', msg, 'error');
