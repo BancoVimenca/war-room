@@ -3332,4 +3332,155 @@ private class FSC_RlaAccionesControllerTest {
 		Assert.isTrue(trasFinal.FSC_SolicitudAprobadaPorComite__c, 'Debe marcarse aprobada por comité al completar la instancia.');
 	}
 
+	@IsTest
+	static void regenerarPlantillaCredito_CargaEnChecklistYArchivaAnteriorEnHipotecario() {
+		FSC_RlaAccionesController.testBypassPermissions = true;
+		ResidentialLoanApplication rla = createRla('REGHIP', 'Recepción de documentos – Análisis', 'FSC_Solicitud_Credito_Hipotecario');
+		FSC_ChecklistDocumentos__c docDef = new FSC_ChecklistDocumentos__c(
+			FSC_TipoDeSolicitudDeCredito__c = 'Solicitud de crédito hipotecario',
+			FSC_CategoriaDelDocumento__c = CAT_ANALISIS,
+			FSC_NroDeDocumento__c = 1,
+			FSC_NombreDelDocumento__c = 'Planilla de solicitud de tramitación de préstamos debidamente completada y firmada.',
+			FSC_ClaveTecnicaPrecarga__c = FSC_ChecklistDocsPrecargaService.SOLICITUD_CREDITO
+		);
+		insert docDef;
+
+		FSC_SolicitudDeCreditoYChecklistDeDocs__c fila = new FSC_SolicitudDeCreditoYChecklistDeDocs__c(
+			FSC_SolicitudDeCredito__c = rla.Id,
+			FSC_Documento__c = docDef.Id,
+			FSC_EstadoRevision__c = 'Pendiente'
+		);
+		insert fila;
+
+		Account acc = [SELECT LastName, ACC_NumIdentificacion__c FROM Account WHERE Id = :rla.AccountId];
+		String expectedTitle = 'Crédito Hipotecario - ' + acc.LastName + ' - ' + acc.ACC_NumIdentificacion__c;
+
+		ContentVersion originalCv = new ContentVersion(
+			Title = expectedTitle,
+			PathOnClient = expectedTitle + '.pdf',
+			VersionData = Blob.valueOf('ORIGINAL_PDF'),
+			FSC_ClaveTecnicaPrecarga__c = FSC_ChecklistDocsPrecargaService.SOLICITUD_CREDITO,
+			FirstPublishLocationId = rla.Id
+		);
+		insert originalCv;
+		Id originalDocId = [SELECT ContentDocumentId FROM ContentVersion WHERE Id = :originalCv.Id].ContentDocumentId;
+		insert new ContentDocumentLink(
+			LinkedEntityId = fila.Id,
+			ContentDocumentId = originalDocId,
+			ShareType = 'V',
+			Visibility = 'InternalUsers'
+		);
+
+		Test.startTest();
+		Map<String, Object> res = FSC_RlaAccionesController.regenerarPlantillaCredito(rla.Id);
+		FSC_GenerarPDF.validarSolicitudParaFirma(rla.Id);
+		FSC_ChecklistDocsPrecargaService.sincronizar(
+			rla.Id,
+			rla.AccountId,
+			new List<FSC_ChecklistDocumentos__c>{ docDef },
+			new Map<Id, FSC_SolicitudDeCreditoYChecklistDeDocs__c>{ docDef.Id => fila }
+		);
+
+		Assert.isTrue((Boolean) res.get('ok'), 'Debe regenerar correctamente.');
+		Assert.isTrue((Boolean) res.get('linkedToChecklist'), 'Debe quedar vinculada al checklist.');
+		Id newDocId = (Id) res.get('contentDocumentId');
+		Assert.areNotEqual(originalDocId, newDocId, 'Debe crear un documento nuevo para conservar la anterior en Relacionado.');
+
+		List<ContentDocumentLink> checklistLinks = [
+			SELECT ContentDocumentId, ContentDocument.Title
+			FROM ContentDocumentLink
+			WHERE LinkedEntityId = :fila.Id
+		];
+		Assert.areEqual(1, checklistLinks.size(), 'La carpeta Planilla de solicitud debe tener solo la planilla regenerada.');
+		Assert.areEqual(newDocId, checklistLinks[0].ContentDocumentId, 'La carpeta debe apuntar a la nueva planilla.');
+		Assert.areEqual(expectedTitle, checklistLinks[0].ContentDocument.Title, 'La nueva planilla debe conservar el título estándar.');
+
+		List<ContentDocumentLink> rlaLinks = [
+			SELECT ContentDocumentId, ContentDocument.Title, ContentDocument.LatestPublishedVersion.FSC_ClaveTecnicaPrecarga__c
+			FROM ContentDocumentLink
+			WHERE LinkedEntityId = :rla.Id
+		];
+		Assert.areEqual(2, rlaLinks.size(), 'Relacionado debe conservar la planilla vigente y el respaldo anterior.');
+		ContentVersion archived = [
+			SELECT Title, FSC_ClaveTecnicaPrecarga__c
+			FROM ContentVersion
+			WHERE ContentDocumentId = :originalDocId AND IsLatest = TRUE
+			LIMIT 1
+		];
+		Assert.isTrue(archived.Title.startsWith('Respaldo - '), 'La anterior debe renombrarse como respaldo.');
+		Assert.areEqual(
+			FSC_ChecklistDocsPrecargaService.CLAVE_RESPALDO_REEMPLAZADO,
+			archived.FSC_ClaveTecnicaPrecarga__c,
+			'La anterior debe quedar excluida de la precarga y firma.'
+		);
+		Test.stopTest();
+	}
+
+	@IsTest
+	static void regenerarPlantillaCredito_SoportaTodosLosTiposDeCredito() {
+		FSC_RlaAccionesController.testBypassPermissions = true;
+		insert new List<FSC_ChecklistDocumentos__c>{
+			new FSC_ChecklistDocumentos__c(
+				FSC_TipoDeSolicitudDeCredito__c = 'Solicitud de crédito consumo a sola firma',
+				FSC_CategoriaDelDocumento__c = CAT_ANALISIS,
+				FSC_NroDeDocumento__c = 1,
+				FSC_NombreDelDocumento__c = 'Planilla de solicitud de tramitación de préstamos debidamente completada y firmada.',
+				FSC_ClaveTecnicaPrecarga__c = FSC_ChecklistDocsPrecargaService.SOLICITUD_CREDITO
+			),
+			new FSC_ChecklistDocumentos__c(
+				FSC_TipoDeSolicitudDeCredito__c = 'Solicitud de crédito vehicular',
+				FSC_CategoriaDelDocumento__c = CAT_ANALISIS,
+				FSC_NroDeDocumento__c = 1,
+				FSC_NombreDelDocumento__c = 'Planilla de solicitud de tramitación de préstamos debidamente completada y firmada.',
+				FSC_ClaveTecnicaPrecarga__c = FSC_ChecklistDocsPrecargaService.SOLICITUD_CREDITO
+			),
+			new FSC_ChecklistDocumentos__c(
+				FSC_TipoDeSolicitudDeCredito__c = 'Solicitud de crédito pyme',
+				FSC_CategoriaDelDocumento__c = CAT_ANALISIS,
+				FSC_NroDeDocumento__c = 1,
+				FSC_NombreDelDocumento__c = 'Planilla de solicitud de tramitación de préstamos debidamente completada y firmada.',
+				FSC_ClaveTecnicaPrecarga__c = FSC_ChecklistDocsPrecargaService.SOLICITUD_CREDITO
+			)
+		};
+
+		ResidentialLoanApplication rlaConsumo = createRla('REGCON', 'Recepción de documentos – Análisis', 'FSC_Solicitud_Credito_Consumo');
+		ResidentialLoanApplication rlaVehiculo = createRla('REGVEH', 'Recepción de documentos – Análisis', 'FSC_Solicitud_Credito_Vehiculo');
+		ResidentialLoanApplication rlaPyme = createRla('REGPYM', 'Recepción de documentos – Análisis', 'FSC_Solicitud_Credito_PYME');
+
+		Test.startTest();
+		Map<String, Object> resConsumo = FSC_RlaAccionesController.regenerarPlantillaCredito(rlaConsumo.Id);
+		Map<String, Object> resVehiculo = FSC_RlaAccionesController.regenerarPlantillaCredito(rlaVehiculo.Id);
+		Map<String, Object> resPyme = FSC_RlaAccionesController.regenerarPlantillaCredito(rlaPyme.Id);
+		Test.stopTest();
+
+		Assert.isTrue((Boolean) resConsumo.get('linkedToChecklist'), 'Consumo debe quedar en checklist.');
+		Assert.isTrue((Boolean) resVehiculo.get('linkedToChecklist'), 'Vehículo debe quedar en checklist.');
+		Assert.isTrue((Boolean) resPyme.get('linkedToChecklist'), 'PYME debe quedar en checklist.');
+
+		ContentVersion cvPyme = [
+			SELECT Title
+			FROM ContentVersion
+			WHERE Id = :(Id) resPyme.get('contentVersionId')
+		];
+		Assert.isTrue(cvPyme.Title.startsWith('Crédito PyMe - '), 'PYME debe usar título estándar Crédito PyMe.');
+	}
+
+	@IsTest
+	static void regenerarPlantillaCredito_ValidaParametrosYPermisos() {
+		try {
+			FSC_RlaAccionesController.regenerarPlantillaCredito(null);
+			Assert.fail('Debe rechazar Id nulo.');
+		} catch (AuraHandledException expected) {
+			Assert.isNotNull(expected);
+		}
+
+		FSC_RlaAccionesController.testBypassPermissions = false;
+		ResidentialLoanApplication rla = createRla('REGVAL', SUBESTADO_ANALISIS, 'FSC_Solicitud_Credito_Consumo');
+		try {
+			FSC_RlaAccionesController.regenerarPlantillaCredito(rla.Id);
+			Assert.fail('Debe rechazar regeneración sin permisos o fuera de Recepción de documentos.');
+		} catch (AuraHandledException expected) {
+			Assert.isNotNull(expected);
+		}
+	}
 }
