@@ -1611,33 +1611,6 @@
             <isActive>true</isActive>
             <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
             <level>2.0</level>
-            <name>FSC_EsRefinanciamiento__c</name>
-            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
-            <propertySetConfig>{
-  "HTMLTemplateId" : "",
-  "accessibleInFutureSteps" : false,
-  "conditionType" : "Hide if False",
-  "controlWidth" : 2,
-  "defaultValue" : "%IP_ObtenerDatosRLA:RLA|1:FSC_EsRefinanciamiento__c%",
-  "disOnTplt" : false,
-  "help" : false,
-  "helpText" : "",
-  "hide" : false,
-  "inputWidth" : 12,
-  "label" : "¿ES REFINANCIAMIENTO?",
-  "readOnly" : true,
-  "repeat" : false,
-  "required" : false,
-  "show" : null,
-  "showInputWidth" : false
-}</propertySetConfig>
-            <sequenceNumber>7.0</sequenceNumber>
-            <type>Checkbox</type>
-        </childElements>
-        <childElements>
-            <isActive>true</isActive>
-            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
-            <level>2.0</level>
             <name>FSC_TipoTasa__c</name>
             <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
             <propertySetConfig>{
@@ -1667,33 +1640,6 @@
 }</propertySetConfig>
             <sequenceNumber>8.0</sequenceNumber>
             <type>Number</type>
-        </childElements>
-        <childElements>
-            <isActive>true</isActive>
-            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
-            <level>2.0</level>
-            <name>FSC_SolicitudMedianteReferidor__c</name>
-            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
-            <propertySetConfig>{
-  "HTMLTemplateId" : "",
-  "accessibleInFutureSteps" : false,
-  "conditionType" : "Hide if False",
-  "controlWidth" : 2,
-  "defaultValue" : "%IP_ObtenerDatosRLA:RLA|1:FSC_SolicitudMedianteReferidor__c%",
-  "disOnTplt" : false,
-  "help" : false,
-  "helpText" : "",
-  "hide" : false,
-  "inputWidth" : 12,
-  "label" : "¿SOLICITUD MEDIANTE REFERIDOR?",
-  "readOnly" : true,
-  "repeat" : false,
-  "required" : false,
-  "show" : null,
-  "showInputWidth" : false
-}</propertySetConfig>
-            <sequenceNumber>9.0</sequenceNumber>
-            <type>Checkbox</type>
         </childElements>
         <childElements>
             <isActive>true</isActive>
@@ -2450,25 +2396,81 @@
             <isActive>true</isActive>
             <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
             <level>1.0</level>
+            <name>FSC_EsRefinanciamiento__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  &quot;HTMLTemplateId&quot;: &quot;&quot;,
+  &quot;accessibleInFutureSteps&quot;: false,
+  &quot;conditionType&quot;: &quot;Hide if False&quot;,
+  &quot;controlWidth&quot;: 3,
+  &quot;defaultValue&quot;: &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_EsRefinanciamiento__c%&quot;,
+  &quot;disOnTplt&quot;: false,
+  &quot;help&quot;: false,
+  &quot;helpText&quot;: &quot;&quot;,
+  &quot;hide&quot;: false,
+  &quot;inputWidth&quot;: 12,
+  &quot;label&quot;: &quot;¿ES REFINANCIAMIENTO?&quot;,
+  &quot;readOnly&quot;: true,
+  &quot;repeat&quot;: false,
+  &quot;required&quot;: false,
+  &quot;show&quot;: null,
+  &quot;showInputWidth&quot;: false,
+  &quot;checkLabel&quot;: &quot;¿ES REFINANCIAMIENTO?&quot;
+}</propertySetConfig>
+            <sequenceNumber>14.05</sequenceNumber>
+            <type>Checkbox</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
+            <name>FSC_SolicitudMedianteReferidor__c</name>
+            <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+            <propertySetConfig>{
+  &quot;HTMLTemplateId&quot;: &quot;&quot;,
+  &quot;accessibleInFutureSteps&quot;: false,
+  &quot;conditionType&quot;: &quot;Hide if False&quot;,
+  &quot;controlWidth&quot;: 3,
+  &quot;defaultValue&quot;: &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_SolicitudMedianteReferidor__c%&quot;,
+  &quot;disOnTplt&quot;: false,
+  &quot;help&quot;: false,
+  &quot;helpText&quot;: &quot;&quot;,
+  &quot;hide&quot;: false,
+  &quot;inputWidth&quot;: 12,
+  &quot;label&quot;: &quot;¿SOLICITUD MEDIANTE REFERIDOR?&quot;,
+  &quot;readOnly&quot;: true,
+  &quot;repeat&quot;: false,
+  &quot;required&quot;: false,
+  &quot;show&quot;: null,
+  &quot;showInputWidth&quot;: false,
+  &quot;checkLabel&quot;: &quot;¿SOLICITUD MEDIANTE REFERIDOR?&quot;
+}</propertySetConfig>
+            <sequenceNumber>14.1</sequenceNumber>
+            <type>Checkbox</type>
+        </childElements>
+        <childElements>
+            <isActive>true</isActive>
+            <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+            <level>1.0</level>
             <name>FSC_Referidor__c</name>
             <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
             <propertySetConfig>{
-  "HTMLTemplateId": "",
-  "accessibleInFutureSteps": false,
-  "conditionType": "Hide if False",
-  "controlWidth": 6,
-  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_Referidor__c%",
-  "disOnTplt": false,
-  "help": false,
-  "helpText": "",
-  "hide": false,
-  "inputWidth": 12,
-  "label": "NOMBRE DEL REFERIDOR",
-  "readOnly": true,
-  "repeat": false,
-  "required": false,
-  "show": null,
-  "showInputWidth": false
+  &quot;HTMLTemplateId&quot;: &quot;&quot;,
+  &quot;accessibleInFutureSteps&quot;: false,
+  &quot;conditionType&quot;: &quot;Hide if False&quot;,
+  &quot;controlWidth&quot;: 3,
+  &quot;defaultValue&quot;: &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_Referidor__c%&quot;,
+  &quot;disOnTplt&quot;: false,
+  &quot;help&quot;: false,
+  &quot;helpText&quot;: &quot;&quot;,
+  &quot;hide&quot;: false,
+  &quot;inputWidth&quot;: 12,
+  &quot;label&quot;: &quot;NOMBRE DEL REFERIDOR&quot;,
+  &quot;readOnly&quot;: true,
+  &quot;repeat&quot;: false,
+  &quot;required&quot;: false,
+  &quot;show&quot;: null,
+  &quot;showInputWidth&quot;: false
 }</propertySetConfig>
             <sequenceNumber>14.2</sequenceNumber>
             <type>Text</type>
@@ -2480,22 +2482,22 @@
             <name>FSC_Vendedor__c</name>
             <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
             <propertySetConfig>{
-  "HTMLTemplateId": "",
-  "accessibleInFutureSteps": false,
-  "conditionType": "Hide if False",
-  "controlWidth": 6,
-  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_Vendedor__c%",
-  "disOnTplt": false,
-  "help": false,
-  "helpText": "",
-  "hide": false,
-  "inputWidth": 12,
-  "label": "VENDEDOR",
-  "readOnly": false,
-  "repeat": false,
-  "required": false,
-  "show": null,
-  "showInputWidth": false
+  &quot;HTMLTemplateId&quot;: &quot;&quot;,
+  &quot;accessibleInFutureSteps&quot;: false,
+  &quot;conditionType&quot;: &quot;Hide if False&quot;,
+  &quot;controlWidth&quot;: 3,
+  &quot;defaultValue&quot;: &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_Vendedor__c%&quot;,
+  &quot;disOnTplt&quot;: false,
+  &quot;help&quot;: false,
+  &quot;helpText&quot;: &quot;&quot;,
+  &quot;hide&quot;: false,
+  &quot;inputWidth&quot;: 12,
+  &quot;label&quot;: &quot;VENDEDOR&quot;,
+  &quot;readOnly&quot;: false,
+  &quot;repeat&quot;: false,
+  &quot;required&quot;: false,
+  &quot;show&quot;: null,
+  &quot;showInputWidth&quot;: false
 }</propertySetConfig>
             <sequenceNumber>14.4</sequenceNumber>
             <type>Text</type>
