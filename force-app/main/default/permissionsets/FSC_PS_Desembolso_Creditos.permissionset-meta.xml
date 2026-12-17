@@ -2214,6 +2214,11 @@
         <field>ResidentialLoanApplication.FSC_TipoIdentificacionCliente__c</field>
         <readable>true</readable>
     </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>ResidentialLoanApplication.FSC_Vendedor__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
     <fieldPermissions><editable>true</editable><field>OmniScriptSavedSession.RelatedName</field><readable>true</readable></fieldPermissions><hasActivationRequired>false</hasActivationRequired>
     <label>FSC - Permisos rol Desembolso Créditos</label>
     <objectPermissions>

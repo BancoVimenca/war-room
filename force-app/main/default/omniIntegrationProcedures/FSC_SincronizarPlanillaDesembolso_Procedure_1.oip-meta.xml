@@ -38,7 +38,8 @@
     &quot;FSC_FormaPago__c&quot;: &quot;%PasoSolicitud:BlockEsquemaAmortizacion:FSC_FormaPago__c1%%PasoSolicitud:BlockEsquemaAmortizacion:FSC_FormaPago__c2%&quot;,
     &quot;FSC_GastosTramitacion__c&quot;: &quot;%PasoSolicitud:BlockDescuentosAplicables:FSC_GastosTramitacion__c%&quot;,
     &quot;FSC_TotalDescuentos__c&quot;: &quot;%PasoSolicitud:BlockDescuentosAplicables:FSC_TotalDescuentos__c%&quot;,
-    &quot;FSC_DesembolsoNeto__c&quot;: &quot;%PasoSolicitud:BlockDescuentosAplicables:FSC_DesembolsoNeto__c%&quot;
+    &quot;FSC_DesembolsoNeto__c&quot;: &quot;%PasoSolicitud:BlockDescuentosAplicables:FSC_DesembolsoNeto__c%&quot;,
+    &quot;FSC_Vendedor__c&quot;: &quot;%PasoSolicitud:FSC_Vendedor__c%&quot;
   },
   &quot;executionConditionalFormula&quot;: &quot;&quot;,
   &quot;failOnStepError&quot;: true,
