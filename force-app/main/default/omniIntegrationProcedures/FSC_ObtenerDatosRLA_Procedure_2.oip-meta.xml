@@ -160,7 +160,7 @@
   &quot;additionalOutput&quot;: {
     &quot;SolicitantePrincipal&quot;: &quot;%DMTGetLoanApplicant%&quot;,
     &quot;Garantia&quot;: &quot;%DMTGetGarantia:Garantia%&quot;,
-    &quot;FechaVencimientoDefault&quot;: &quot;=IF(ISNOTBLANK(%DMTGetRLA:RLA|1:FSC_FechaVencimiento__c%), %DMTGetRLA:RLA|1:FSC_FechaVencimiento__c%, SUBSTRING(ADDMONTH(%SVFechaVencimiento:PrimerPagoScreen%, %DMTGetRLA:RLA|1:FSC_PlazoMesesAprobado__c%), 0, 10))&quot;
+    &quot;FechaVencimientoDefault&quot;: &quot;=IF(ISNOTBLANK(%DMTGetRLA:RLA|1:FSC_FechaVencimiento__c%), %DMTGetRLA:RLA|1:FSC_FechaVencimiento__c%, FORMATDATETIME(ADDMONTH(%SVFechaVencimiento:PrimerPagoScreen%, %DMTGetRLA:RLA|1:FSC_PlazoMesesAprobado__c%), \&quot;yyyy-MM-dd\&quot;, \&quot;GMT\&quot;))&quot;
   },
   &quot;sendJSONPath&quot;: &quot;DMTGetRLA&quot;,
   &quot;id&quot;: &quot;&quot;,
