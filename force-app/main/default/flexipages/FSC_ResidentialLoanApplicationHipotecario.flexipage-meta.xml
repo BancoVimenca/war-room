@@ -216,6 +216,12 @@
                 <identifier>fsc_recordMoneyDetails</identifier>
             </componentInstance>
         </itemInstances>
+        <itemInstances>
+            <componentInstance>
+                <componentName>fsc_RlaDatosDesembolsoSelector</componentName>
+                <identifier>c_fsc_RlaDatosDesembolsoSelector</identifier>
+            </componentInstance>
+        </itemInstances>
         <mode>Replace</mode>
         <name>detailTabContent</name>
         <type>Facet</type>
