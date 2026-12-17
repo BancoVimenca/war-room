@@ -1,0 +1,17 @@
+.field-value-clickable {
+    cursor: pointer;
+}
+
+.field-value-clickable:hover {
+    text-decoration: underline;
+}
+
+.empty-placeholder {
+    color: var(--slds-g-color-neutral-base-50, #747474);
+    font-style: italic;
+}
+
+.slds-listbox__option:hover {
+    background-color: var(--slds-g-color-neutral-base-95, #f3f3f3);
+    cursor: pointer;
+}

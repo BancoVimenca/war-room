@@ -921,6 +921,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>FSC_DatosDesembolsoSelectorController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>FSC_RlaAccionesController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
