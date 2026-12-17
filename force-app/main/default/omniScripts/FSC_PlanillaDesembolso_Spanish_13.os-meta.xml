@@ -1884,37 +1884,31 @@
             <name>primerPagoCapital</name>
             <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
             <propertySetConfig>{
-  "hide": false,
-  "controlWidth": 6,
+  "HTMLTemplateId": "",
+  "accessibleInFutureSteps": false,
   "conditionType": "Hide if False",
+  "controlWidth": 6,
+  "dateFormat": "dd-MM-yyyy",
+  "dateType": "string",
+  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_FechaPrimerPagoCapital__c%",
+  "disOnTplt": false,
+  "help": false,
+  "helpText": "",
+  "hide": false,
+  "inputWidth": 12,
   "label": "FECHA PRIMER PAGO CAPITAL",
-  "bStandalone": false,
-  "customAttributes": [
-    {
-      "name": "fieldApiName",
-      "source": "FSC_FechaPrimerPagoCapital__c"
-    },
-    {
-      "name": "label",
-      "source": "FECHA PRIMER PAGO CAPITAL"
-    },
-    {
-      "name": "defaultValue",
-      "source": "%IP_ObtenerDatosRLA:RLA|1:FSC_FechaPrimerPagoCapital__c%"
-    },
-    {
-      "name": "required",
-      "source": "true"
-    },
-    {
-      "name": "createdDate",
-      "source": "%IP_ObtenerDatosRLA:RLA|1:CreatedDate%"
-    }
-  ],
-  "lwcName": "fsc_omniDateWithMinDate"
+  "maxDate": "",
+  "minDate": "",
+  "modelDateFormat": "yyyy-MM-dd",
+  "readOnly": false,
+  "repeat": false,
+  "repeatClone": false,
+  "required": true,
+  "show": null,
+  "showInputWidth": false
 }</propertySetConfig>
             <sequenceNumber>18.0</sequenceNumber>
-            <type>Custom Lightning Web Component</type>
+            <type>Date</type>
         </childElements>
         <childElements>
             <isActive>true</isActive>
