@@ -845,6 +845,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>FSC_DatosDesembolsoSelectorController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>FSC_RlaAccionesController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -2214,7 +2218,7 @@
         <field>ResidentialLoanApplication.FSC_TipoIdentificacionCliente__c</field>
         <readable>true</readable>
     </fieldPermissions>
-    <hasActivationRequired>false</hasActivationRequired>
+    <fieldPermissions><editable>true</editable><field>OmniScriptSavedSession.RelatedName</field><readable>true</readable></fieldPermissions><hasActivationRequired>false</hasActivationRequired>
     <label>FSC - Permisos rol Desembolso Créditos</label>
     <objectPermissions>
         <allowCreate>false</allowCreate>
@@ -2405,7 +2409,7 @@
         <object>ResidentialLoanApplication</object>
         <viewAllRecords>false</viewAllRecords>
     </objectPermissions>
-    <pageAccesses>
+    <objectPermissions><allowCreate>true</allowCreate><allowDelete>false</allowDelete><allowEdit>true</allowEdit><allowRead>true</allowRead><modifyAllRecords>false</modifyAllRecords><object>OmniScriptSavedSession</object><viewAllRecords>false</viewAllRecords></objectPermissions><pageAccesses>
         <apexPage>FSC_ActoGarantiaSolidariaPDF</apexPage>
         <enabled>true</enabled>
     </pageAccesses>

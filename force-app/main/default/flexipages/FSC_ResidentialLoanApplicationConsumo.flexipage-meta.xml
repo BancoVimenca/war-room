@@ -218,6 +218,12 @@
         </itemInstances>
         <itemInstances>
             <componentInstance>
+                <componentName>fsc_RlaDatosDesembolsoSelector</componentName>
+                <identifier>c_fsc_RlaDatosDesembolsoSelector</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentName>fsc_recordMoneyDetails</componentName>
                 <identifier>fsc_recordMoneyDetails</identifier>
             </componentInstance>
