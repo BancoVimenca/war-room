@@ -857,7 +857,7 @@
   "repeatClone": false,
   "required": true,
   "showInputWidth": false,
-  "defaultValue": "=IF(%IP_ObtenerDatosRLA:RLA|1:FSC_lineaFinanciera__c% != null &amp;&amp; %IP_ObtenerDatosRLA:RLA|1:FSC_lineaFinanciera__c% != \"\", %IP_ObtenerDatosRLA:RLA|1:FSC_lineaFinanciera__c%, NULL)"
+  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_lineaFinanciera__c%"
 }</propertySetConfig>
             <sequenceNumber>18.0</sequenceNumber>
             <type>Select</type>
@@ -1032,7 +1032,7 @@
   "repeatClone": false,
   "required": true,
   "showInputWidth": false,
-  "defaultValue": "=IF(%IP_ObtenerDatosRLA:RLA|1:FSC_productoBanco__c% != null &amp;&amp; %IP_ObtenerDatosRLA:RLA|1:FSC_productoBanco__c% != \"\", %IP_ObtenerDatosRLA:RLA|1:FSC_productoBanco__c%, NULL)"
+  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_productoBanco__c%"
 }</propertySetConfig>
             <sequenceNumber>20.0</sequenceNumber>
             <type>Select</type>
@@ -1090,7 +1090,7 @@
     "source": "",
     "type": ""
   },
-  "defaultValue": "=IF(%IP_ObtenerDatosRLA:RLA|1:FSC_subAplicacion__c% != null &amp;&amp; %IP_ObtenerDatosRLA:RLA|1:FSC_subAplicacion__c% != \"\", %IP_ObtenerDatosRLA:RLA|1:FSC_subAplicacion__c%, NULL)",
+  "defaultValue": "%IP_ObtenerDatosRLA:RLA|1:FSC_subAplicacion__c%",
   "disOnTplt": false,
   "help": false,
   "helpText": "",
