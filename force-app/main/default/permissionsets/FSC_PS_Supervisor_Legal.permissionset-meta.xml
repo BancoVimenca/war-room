@@ -13,7 +13,12 @@
         <name>FSC_CP_Supervisor_Legal</name>
     </customPermissions>
     <description>Habilita la reasignación de solicitudes de crédito en etapas legales (Formalización, Generación de pagarés y plantillas y etapas de contratos) para Supervisión Legal.</description>
-    <fieldPermissions>
+        <fieldPermissions>
+        <editable>true</editable>
+        <field>ResidentialLoanApplication.FSC_Vendedor__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+<fieldPermissions>
         <editable>true</editable>
         <field>ResidentialLoanApplication.FSC_UsuarioFormalizacion__c</field>
         <readable>true</readable>
