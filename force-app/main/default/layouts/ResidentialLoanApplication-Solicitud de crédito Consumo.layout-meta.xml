@@ -65,10 +65,14 @@
                 <field>FSC_OficialCreador__c</field>
             </layoutItems>
             <layoutItems>
+                <behavior>Edit</behavior>
+                <field>FSC_Vendedor__c</field>
+            </layoutItems>
+            <layoutItems>
                 <behavior>Readonly</behavior>
                 <field>FSC_OficinaOficialCreador__c</field>
             </layoutItems>
-        <layoutItems><behavior>Edit</behavior><field>FSC_Vendedor__c</field></layoutItems></layoutColumns>
+        </layoutColumns>
         <style>TwoColumnsLeftToRight</style>
     </layoutSections>
     <layoutSections>
