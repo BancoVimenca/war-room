@@ -1897,29 +1897,29 @@
             <name>FSC_FechaVencimiento__c</name>
             <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
             <propertySetConfig>{
-  "HTMLTemplateId": "",
-  "accessibleInFutureSteps": false,
-  "conditionType": "Hide if False",
-  "controlWidth": 6,
-  "dateFormat": "dd-MM-yyyy",
-  "dateType": "string",
-  "defaultValue": null,
-  "disOnTplt": false,
-  "help": false,
-  "helpText": "",
-  "hide": false,
-  "inputWidth": 12,
-  "label": "FECHA VENCIMIENTO",
-  "maxDate": "",
-  "minDate": "",
-  "modelDateFormat": "yyyy-MM-dd",
-  "readOnly": false,
-  "repeat": false,
-  "repeatClone": false,
-  "repeatLimit": null,
-  "required": false,
-  "show": null,
-  "showInputWidth": false
+  &quot;HTMLTemplateId&quot;: &quot;&quot;,
+  &quot;accessibleInFutureSteps&quot;: false,
+  &quot;conditionType&quot;: &quot;Hide if False&quot;,
+  &quot;controlWidth&quot;: 6,
+  &quot;dateFormat&quot;: &quot;dd-MM-yyyy&quot;,
+  &quot;dateType&quot;: &quot;string&quot;,
+  &quot;defaultValue&quot;: &quot;%IP_ObtenerDatosRLA:FechaVencimientoDefault%&quot;,
+  &quot;disOnTplt&quot;: false,
+  &quot;help&quot;: false,
+  &quot;helpText&quot;: &quot;&quot;,
+  &quot;hide&quot;: false,
+  &quot;inputWidth&quot;: 12,
+  &quot;label&quot;: &quot;FECHA VENCIMIENTO&quot;,
+  &quot;maxDate&quot;: &quot;&quot;,
+  &quot;minDate&quot;: &quot;&quot;,
+  &quot;modelDateFormat&quot;: &quot;yyyy-MM-dd&quot;,
+  &quot;readOnly&quot;: false,
+  &quot;repeat&quot;: false,
+  &quot;repeatClone&quot;: false,
+  &quot;repeatLimit&quot;: null,
+  &quot;required&quot;: false,
+  &quot;show&quot;: null,
+  &quot;showInputWidth&quot;: false
 }</propertySetConfig>
             <sequenceNumber>20.0</sequenceNumber>
             <type>Date</type>
@@ -2878,30 +2878,29 @@
         <name>SVHelper</name>
         <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
         <propertySetConfig>{
-  "HTMLTemplateId": "",
-  "controlWidth": 12,
-  "elementValueMap": {
-    "SetValuesGastosTramitacion": "=IF((%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115) &lt; 1000, 1000, %IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115)",
-    "PasoSolicitud:FSC_GastosTramitacion__c": "=IF((%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115) &lt; 1000, 1000, %IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115)",
-    "PasoSolicitud:CurrencyMontoDesembolsar": "%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c%",
-    "PasoSolicitud:FormulaOficialActuante": "=IF(%IP_ObtenerDatosRLA:RLA|1:CreatedBy:Name% != null &amp;&amp; %IP_ObtenerDatosRLA:RLA|1:CreatedBy:Name% != \"\", %IP_ObtenerDatosRLA:RLA|1:CreatedBy:Name%, %IP_ObtenerDatosRLA:RLA|1:Owner:Name%)",
-    "PasoSolicitud:FSC_LineaFinanciera__c": "%IP_ObtenerDatosRLA:RLA|1:FSC_lineaFinanciera__c%",
-    "PasoSolicitud:FSC_SubAplicacion__c": "%IP_ObtenerDatosRLA:RLA|1:FSC_subAplicacion__c%",
-    "PasoSolicitud:FSC_productoBanco__c": "%IP_ObtenerDatosRLA:RLA|1:FSC_productoBanco__c%",
-    "PasoSolicitud:FSC_CodigoAprobacion__c": "%IP_ObtenerDatosRLA:RLA|1:FSC_CodigoAprobacion__c%",
-    "PasoSolicitud:BlockEsquemaAmortizacion:FSC_Mora__c": "=IF(%IP_ObtenerDatosRLA:Garantia|1:FSC_Clase_de_Garantia__c% == 'CARTA DE COMPROMISO', 0, IF(%IP_ObtenerDatosRLA:Garantia|1:FSC_Clase_de_Garantia__c% == 'A SOLA FIRMA' || %IP_ObtenerDatosRLA:RLA|1:FSC_Tipo_de_Garantia__c% == 'A SOLA FIRMA', 5, NULL))",
-    "PasoSolicitud:BlockEsquemaAmortizacion:FSC_FechaVencimiento__c": "=MOMENT(TODAY()).add(%IP_ObtenerDatosRLA:RLA|1:FSC_Plazo_meses__c%, 'months')"
+  &quot;HTMLTemplateId&quot;: &quot;&quot;,
+  &quot;controlWidth&quot;: 12,
+  &quot;elementValueMap&quot;: {
+    &quot;SetValuesGastosTramitacion&quot;: &quot;=IF((%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115) &lt; 1000, 1000, %IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115)&quot;,
+    &quot;PasoSolicitud:FSC_GastosTramitacion__c&quot;: &quot;=IF((%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115) &lt; 1000, 1000, %IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c% * 0.0115)&quot;,
+    &quot;PasoSolicitud:CurrencyMontoDesembolsar&quot;: &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_MontoAprobado__c%&quot;,
+    &quot;PasoSolicitud:FormulaOficialActuante&quot;: &quot;=IF(%IP_ObtenerDatosRLA:RLA|1:CreatedBy:Name% != null &amp;&amp; %IP_ObtenerDatosRLA:RLA|1:CreatedBy:Name% != \&quot;\&quot;, %IP_ObtenerDatosRLA:RLA|1:CreatedBy:Name%, %IP_ObtenerDatosRLA:RLA|1:Owner:Name%)&quot;,
+    &quot;PasoSolicitud:FSC_LineaFinanciera__c&quot;: &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_lineaFinanciera__c%&quot;,
+    &quot;PasoSolicitud:FSC_SubAplicacion__c&quot;: &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_subAplicacion__c%&quot;,
+    &quot;PasoSolicitud:FSC_productoBanco__c&quot;: &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_productoBanco__c%&quot;,
+    &quot;PasoSolicitud:FSC_CodigoAprobacion__c&quot;: &quot;%IP_ObtenerDatosRLA:RLA|1:FSC_CodigoAprobacion__c%&quot;,
+    &quot;PasoSolicitud:BlockEsquemaAmortizacion:FSC_Mora__c&quot;: &quot;=IF(%IP_ObtenerDatosRLA:Garantia|1:FSC_Clase_de_Garantia__c% == 'CARTA DE COMPROMISO', 0, IF(%IP_ObtenerDatosRLA:Garantia|1:FSC_Clase_de_Garantia__c% == 'A SOLA FIRMA' || %IP_ObtenerDatosRLA:RLA|1:FSC_Tipo_de_Garantia__c% == 'A SOLA FIRMA', 5, NULL))&quot;
   },
-  "label": "SVHelper",
-  "message": {},
-  "pubsub": false,
-  "show": null,
-  "showPersistentComponent": [
+  &quot;label&quot;: &quot;SVHelper&quot;,
+  &quot;message&quot;: {},
+  &quot;pubsub&quot;: false,
+  &quot;show&quot;: null,
+  &quot;showPersistentComponent&quot;: [
     true,
     false
   ],
-  "ssm": false,
-  "wpm": false
+  &quot;ssm&quot;: false,
+  &quot;wpm&quot;: false
 }</propertySetConfig>
         <sequenceNumber>2.0</sequenceNumber>
         <type>Set Values</type>
