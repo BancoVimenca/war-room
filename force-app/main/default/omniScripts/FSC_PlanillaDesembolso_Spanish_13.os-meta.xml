@@ -2541,7 +2541,7 @@
   "responseJSONNode": "BtnGuardarBorrador",
   "responseJSONPath": "",
   "sendJSONNode": "",
-  "sendJSONPath": "PasoSolicitud",
+  "sendJSONPath": "",
   "show": null,
   "showPersistentComponent": [
     true,
