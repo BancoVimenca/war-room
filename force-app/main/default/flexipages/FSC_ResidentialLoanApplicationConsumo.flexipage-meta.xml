@@ -212,6 +212,12 @@
     <flexiPageRegions>
         <itemInstances>
             <componentInstance>
+                <componentName>fsc_RlaDatosDesembolsoSelector</componentName>
+                <identifier>c_fsc_RlaDatosDesembolsoSelector</identifier>
+            </componentInstance>
+        </itemInstances>
+        <itemInstances>
+            <componentInstance>
                 <componentName>fsc_refinanciamientoConsumoRecord</componentName>
                 <identifier>c_fsc_refinanciamientoConsumoRecord</identifier>
             </componentInstance>
@@ -220,12 +226,6 @@
             <componentInstance>
                 <componentName>fsc_recordMoneyDetails</componentName>
                 <identifier>fsc_recordMoneyDetails</identifier>
-            </componentInstance>
-        </itemInstances>
-        <itemInstances>
-            <componentInstance>
-                <componentName>fsc_RlaDatosDesembolsoSelector</componentName>
-                <identifier>c_fsc_RlaDatosDesembolsoSelector</identifier>
             </componentInstance>
         </itemInstances>
         <mode>Replace</mode>
