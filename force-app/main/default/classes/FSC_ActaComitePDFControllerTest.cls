@@ -330,6 +330,7 @@ private class FSC_ActaComitePDFControllerTest {
 						'sucursal' => 'Sucursal editada',
 						'oficial' => 'Oficial editado',
 						'nombreCliente' => 'Cliente editado',
+						'nombreCodeudor' => 'Codeudor editado',
 						'tipoFacilidad' => 'Facilidad editada',
 						'montoSolicitado' => '$ 1',
 						'montoAprobado' => '$ 2',
@@ -360,6 +361,7 @@ private class FSC_ActaComitePDFControllerTest {
 		Assert.areEqual('ACTA-EDITADA', controller.actaNumero, 'Debe aplicar la edición del encabezado.');
 		Assert.areEqual(7, controller.seccionesActa[0].solicitudes[0].numero, 'Debe aplicar la edición de fila.');
 		Assert.areEqual('Sucursal editada', controller.seccionesActa[0].solicitudes[0].sucursal);
+		Assert.areEqual('Codeudor editado', controller.seccionesActa[0].solicitudes[0].nombreCodeudor, 'Debe aplicar la edición del codeudor.');
 
 		try {
 			FSC_ActaComitePDFController.getActaDocumentData(null);
@@ -450,5 +452,71 @@ private class FSC_ActaComitePDFControllerTest {
 
 	private static String fmtLinear(Decimal amount, Decimal months) {
 		return '$ ' + (amount / months).setScale(2).format();
+	}
+
+	@IsTest
+	static void testController_mapsCoBorrowersFromLoanApplicant() {
+		FSC_CreditPolicyGuard.bypassInTests = true;
+		Account acc = getTestAccount();
+		Date actaDate = Date.today();
+		DateTime approvedAt = DateTime.newInstance(actaDate, Time.newInstance(15, 0, 0, 0));
+
+		ResidentialLoanApplication rla = buildRLA(
+			acc.Id,
+			approvedAt,
+			true,
+			500000,
+			500000,
+			60,
+			60,
+			false,
+			'04 - CONSUMO CON GARANTIA HIPOTECARIA'
+		);
+		insert rla;
+
+		insert new List<LoanApplicant>{
+			new LoanApplicant(
+				LoanApplicationId = rla.Id,
+				Name = 'MARIANO DE LOS SANTOS IGNACIO',
+				FSC_Nombre__c = 'MARIANO',
+				FSC_PrimerApellido__c = 'DE LOS SANTOS',
+				FSC_SegundoApellido__c = 'IGNACIO',
+				FSC_TipoSolicitante__c = 'Deudor',
+				FSC_TipoIdentificacion__c = 'Cédula',
+				FSC_NumIdentificacion__c = '00110162500'
+			),
+			new LoanApplicant(
+				LoanApplicationId = rla.Id,
+				Name = 'EVETTY BISONO MENDEZ DE DE LOS SANTOS',
+				FSC_Nombre__c = 'EVETTY',
+				FSC_PrimerApellido__c = 'BISONO',
+				FSC_SegundoApellido__c = 'MENDEZ DE DE LOS SANTOS',
+				FSC_TipoSolicitante__c = 'Co-Deudor',
+				FSC_TipoIdentificacion__c = 'Cédula',
+				FSC_NumIdentificacion__c = '00109756528'
+			),
+			new LoanApplicant(
+				LoanApplicationId = rla.Id,
+				Name = 'GARANTE PRUEBA',
+				FSC_Nombre__c = 'GARANTE',
+				FSC_PrimerApellido__c = 'PRUEBA',
+				FSC_TipoSolicitante__c = 'Garante',
+				FSC_TipoIdentificacion__c = 'Cédula',
+				FSC_NumIdentificacion__c = '00109756529'
+			)
+		};
+
+		Test.startTest();
+		Test.setCurrentPage(Page.FSC_ActaComitePDF);
+		ApexPages.currentPage().getParameters().put('actaDate', String.valueOf(actaDate));
+		FSC_ActaComitePDFController ctrl = new FSC_ActaComitePDFController();
+		Test.stopTest();
+
+		Assert.areEqual(1, ctrl.actas.size(), 'Debe incluir la solicitud hipotecaria con codeudor');
+		Assert.areEqual(
+			'EVETTY BISONO MENDEZ DE DE LOS SANTOS',
+			ctrl.actas[0].nombreCodeudor,
+			'Debe mostrar únicamente el nombre completo del Co-Deudor asociado a la solicitud'
+		);
 	}
 }
