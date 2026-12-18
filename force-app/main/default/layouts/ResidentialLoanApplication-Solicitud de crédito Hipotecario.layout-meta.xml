@@ -94,7 +94,7 @@
                 <field>FSC_Referidor__c</field>
             </layoutItems>
             <layoutItems>
-                <behavior>Readonly</behavior>
+                <behavior>Edit</behavior>
                 <field>FSC_DescripcionPropositoFacilidad__c</field>
             </layoutItems>
             <layoutItems>
