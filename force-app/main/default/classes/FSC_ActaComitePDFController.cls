@@ -92,6 +92,8 @@ public with sharing class FSC_ActaComitePDFController {
 		@AuraEnabled
 		public String nombreCliente { get; set; }
 		@AuraEnabled
+		public String nombreCodeudor { get; set; }
+		@AuraEnabled
 		public String tipoFacilidad { get; set; }
 
 		@AuraEnabled
@@ -256,6 +258,25 @@ public with sharing class FSC_ActaComitePDFController {
 				SELECT Id, FSC_Residential_Loan_Application__c
 				FROM FSC_Garantia__c
 				WHERE FSC_Residential_Loan_Application__c IN :rlaIds
+			];
+		}
+
+		public List<LoanApplicant> queryCoBorrowers(Set<Id> rlaIds) {
+			if (rlaIds == null || rlaIds.isEmpty()) {
+				return new List<LoanApplicant>();
+			}
+			return [
+				SELECT
+					Id,
+					LoanApplicationId,
+					Name,
+					FSC_Nombre__c,
+					FSC_PrimerApellido__c,
+					FSC_SegundoApellido__c,
+					FSC_TipoSolicitante__c
+				FROM LoanApplicant
+				WHERE LoanApplicationId IN :rlaIds AND FSC_TipoSolicitante__c != 'Deudor'
+				ORDER BY CreatedDate ASC, Id ASC
 			];
 		}
 	}
@@ -432,6 +453,23 @@ public with sharing class FSC_ActaComitePDFController {
 			}
 		}
 
+		Map<Id, List<String>> rlaIdToCoBorrowers = new Map<Id, List<String>>();
+		if (!rlaIds.isEmpty()) {
+			for (LoanApplicant applicant : selector.queryCoBorrowers(rlaIds)) {
+				if (!isCoBorrowerRole(applicant.FSC_TipoSolicitante__c)) {
+					continue;
+				}
+				String coBorrowerName = buildApplicantFullName(applicant);
+				if (String.isBlank(coBorrowerName)) {
+					continue;
+				}
+				if (!rlaIdToCoBorrowers.containsKey(applicant.LoanApplicationId)) {
+					rlaIdToCoBorrowers.put(applicant.LoanApplicationId, new List<String>());
+				}
+				rlaIdToCoBorrowers.get(applicant.LoanApplicationId).add(coBorrowerName);
+			}
+		}
+
 		Map<String, List<ActaRow>> rowsBySection = new Map<String, List<ActaRow>>{
 			'COMERCIAL' => new List<ActaRow>(),
 			'CONSUMO' => new List<ActaRow>(),
@@ -445,6 +483,8 @@ public with sharing class FSC_ActaComitePDFController {
 			r.sucursal = 'Oficina Principal';
 			r.oficial = (a.CreatedBy != null) ? a.CreatedBy.Name : '';
 			r.nombreCliente = (a.Account != null) ? a.Account.Name : '';
+			List<String> coBorrowers = rlaIdToCoBorrowers.get(a.Id);
+			r.nombreCodeudor = (coBorrowers != null && !coBorrowers.isEmpty()) ? String.join(coBorrowers, ' / ') : '';
 			r.tipoFacilidad = resolveFacilityType(a.FSC_TipoCredito__c, a.RecordType?.DeveloperName, rlaIdsWithGuarantee.contains(a.Id));
 
 			r.montoSolicitado = fmtMoney(a.FSC_Monto__c);
@@ -705,6 +745,9 @@ public with sharing class FSC_ActaComitePDFController {
 				when 'nombreCliente' {
 					row.nombreCliente = value;
 				}
+				when 'nombreCodeudor' {
+					row.nombreCodeudor = value;
+				}
 				when 'tipoFacilidad' {
 					row.tipoFacilidad = value;
 				}
@@ -930,5 +973,33 @@ public with sharing class FSC_ActaComitePDFController {
 		}
 
 		return facilityType + (hasGuarantee == true ? ' con garantía' : ' sin garantía');
+	}
+
+	private static Boolean isCoBorrowerRole(String applicantType) {
+		if (String.isBlank(applicantType)) {
+			return false;
+		}
+		String normalized = applicantType.trim().toLowerCase();
+		return normalized.contains('co-deudor') || normalized.contains('codeudor');
+	}
+
+	private static String buildApplicantFullName(LoanApplicant applicant) {
+		if (applicant == null) {
+			return '';
+		}
+		List<String> parts = new List<String>();
+		for (String val : new List<String>{
+			applicant.FSC_Nombre__c,
+			applicant.FSC_PrimerApellido__c,
+			applicant.FSC_SegundoApellido__c
+		}) {
+			if (!String.isBlank(val)) {
+				parts.add(val.trim());
+			}
+		}
+		if (!parts.isEmpty()) {
+			return String.join(parts, ' ');
+		}
+		return String.isBlank(applicant.Name) ? '' : applicant.Name.trim();
 	}
 }
