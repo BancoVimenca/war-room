@@ -72,19 +72,23 @@ global with sharing class FSC_GenerarPDF implements omnistudio.VlocityOpenInterf
 	}
 
 	private static void generarPDFPlanillaDesembolso(Map<String, Object> inputMap, Map<String, Object> outputMap) {
-		if (inputMap == null)
-			inputMap = new Map<String, Object>();
+		Map<String, Object> normalizedInput = flattenPlanillaDesembolsoInput(inputMap);
 
-		Id loanAppId = (Id) inputMap.get('Id');
+		Id loanAppId = (Id) normalizedInput.get('Id');
 		if (loanAppId == null) {
 			throw new AuraHandledException('Missing residencialLoanApplicationId (or recordId).');
 		}
 
-		hydratePlanillaDesembolsoDefaults(inputMap, loanAppId);
+		Map<String, Object> pdfInput = new Map<String, Object>(normalizedInput);
+		if (!hasUsableInputValue(pdfInput, 'FSC_TasaInteres__c') && hasUsableInputValue(pdfInput, 'FSC_TasaInteresAprobada__c')) {
+			pdfInput.put('FSC_TasaInteres__c', pdfInput.get('FSC_TasaInteresAprobada__c'));
+		}
+
+		hydratePlanillaDesembolsoDefaults(pdfInput, normalizedInput, loanAppId);
 
 		PageReference pr = Page.FSC_GenerarPDFDesembolso;
-		for (String k : inputMap.keySet()) {
-			Object v = inputMap.get(k);
+		for (String k : pdfInput.keySet()) {
+			Object v = pdfInput.get(k);
 			if (v == null)
 				continue;
 
@@ -108,7 +112,11 @@ global with sharing class FSC_GenerarPDF implements omnistudio.VlocityOpenInterf
 		} else {
 			pdfBlob = pr.getContentAsPDF();
 		}
-		String title = 'Hoja de desembolso - ' + ((String) inputMap.get('FormulaCedula')) + ' - ' + DateTime.now().format('dd-MM-yyyy HH:mm');
+		String title =
+			'Hoja de desembolso - ' +
+			((String) normalizedInput.get('FormulaCedula')) +
+			' - ' +
+			DateTime.now().format('dd-MM-yyyy HH:mm');
 		String fileName = title.toLowerCase().endsWith('.pdf') ? title : (title + '.pdf');
 
 		ContentVersion cv = new ContentVersion();
@@ -134,7 +142,7 @@ global with sharing class FSC_GenerarPDF implements omnistudio.VlocityOpenInterf
 
 		insert cdl;
 
-		FSC_PlanillaDesembolsoSaver.save(loanAppId, inputMap);
+		FSC_PlanillaDesembolsoSaver.save(loanAppId, normalizedInput);
 
 		outputMap.put('success', true);
 		outputMap.put('contentDocumentId', cv.ContentDocumentId);
@@ -143,31 +151,108 @@ global with sharing class FSC_GenerarPDF implements omnistudio.VlocityOpenInterf
 		outputMap.put('title', title);
 	}
 
-	private static void hydratePlanillaDesembolsoDefaults(Map<String, Object> inputMap, Id loanAppId) {
-		Boolean missingTasaFijaPor = !hasUsableInputValue(inputMap, 'FSC_TasaFijaPorMeses__c');
-		Boolean missingTasaInteres = !hasUsableInputValue(inputMap, 'FSC_TasaInteres__c');
+	private static Map<String, Object> flattenPlanillaDesembolsoInput(Map<String, Object> inputMap) {
+		Map<String, Object> flattened = new Map<String, Object>();
+		if (inputMap == null) {
+			return flattened;
+		}
+
+		for (String key : inputMap.keySet()) {
+			Object value = inputMap.get(key);
+			if (!(value instanceof Map<String, Object>)) {
+				flattened.put(key, value);
+			}
+		}
+
+		flattenNestedMaps(inputMap, flattened);
+
+		if (!hasUsableInputValue(flattened, 'FSC_TipoGarantia__c') && hasUsableInputValue(flattened, 'FSC_Tipo_de_Garantia__c')) {
+			flattened.put('FSC_TipoGarantia__c', flattened.get('FSC_Tipo_de_Garantia__c'));
+		}
+		if (!hasUsableInputValue(flattened, 'FSC_FechaPrimerPagoCapital__c') && hasUsableInputValue(flattened, 'primerPagoCapital')) {
+			flattened.put('FSC_FechaPrimerPagoCapital__c', flattened.get('primerPagoCapital'));
+		}
+
+		return flattened;
+	}
+
+	private static void flattenNestedMaps(Map<String, Object> sourceMap, Map<String, Object> targetMap) {
+		if (sourceMap == null) {
+			return;
+		}
+		for (String key : sourceMap.keySet()) {
+			Object value = sourceMap.get(key);
+			if (value instanceof Map<String, Object>) {
+				Map<String, Object> childMap = (Map<String, Object>) value;
+				for (String childKey : childMap.keySet()) {
+					Object childValue = childMap.get(childKey);
+					if (!(childValue instanceof Map<String, Object>) && !hasUsableInputValue(targetMap, childKey)) {
+						targetMap.put(childKey, childValue);
+					}
+				}
+				flattenNestedMaps(childMap, targetMap);
+			}
+		}
+	}
+
+	private static void hydratePlanillaDesembolsoDefaults(
+		Map<String, Object> pdfInput,
+		Map<String, Object> saverInput,
+		Id loanAppId
+	) {
+		Boolean missingTasaFijaPor = !hasUsableInputValue(pdfInput, 'FSC_TasaFijaPorMeses__c');
+		Boolean missingTasaInteres = !hasUsableInputValue(pdfInput, 'FSC_TasaInteres__c');
+		Boolean missingPlazoMeses = !hasUsableInputValue(pdfInput, 'FSC_PlazoMeses__c');
+		Boolean missingTipoGarantia = !hasUsableInputValue(pdfInput, 'FSC_TipoGarantia__c');
 
 		if (
-			inputMap == null ||
-			(!missingTasaFijaPor && !missingTasaInteres) ||
+			pdfInput == null ||
+			(!missingTasaFijaPor && !missingTasaInteres && !missingPlazoMeses && !missingTipoGarantia) ||
 			loanAppId.getSObjectType() != ResidentialLoanApplication.SObjectType
 		) {
 			return;
 		}
 
 		ResidentialLoanApplication rla = [
-			SELECT FSC_TasaFijaPorMeses__c, FSC_TasaInteres__c
+			SELECT
+				FSC_TasaFijaPorMeses__c,
+				FSC_TasaInteres__c,
+				FSC_TasaInteresAprobada__c,
+				FSC_PlazoMeses__c,
+				FSC_PlazoMesesAprobado__c,
+				FSC_TipoGarantia__c,
+				FSC_Tipo_de_Garantia__c
 			FROM ResidentialLoanApplication
 			WHERE Id = :loanAppId
 			LIMIT 1
 		];
 
 		if (missingTasaFijaPor && rla.FSC_TasaFijaPorMeses__c != null) {
-			inputMap.put('FSC_TasaFijaPorMeses__c', rla.FSC_TasaFijaPorMeses__c);
+			pdfInput.put('FSC_TasaFijaPorMeses__c', rla.FSC_TasaFijaPorMeses__c);
 		}
 
-		if (missingTasaInteres && rla.FSC_TasaInteres__c != null) {
-			inputMap.put('FSC_TasaInteres__c', rla.FSC_TasaInteres__c);
+		if (missingTasaInteres) {
+			Decimal tasa = rla.FSC_TasaInteres__c != null ? rla.FSC_TasaInteres__c : rla.FSC_TasaInteresAprobada__c;
+			if (tasa != null) {
+				pdfInput.put('FSC_TasaInteres__c', tasa);
+			}
+		}
+
+		if (missingPlazoMeses) {
+			Decimal plazo = rla.FSC_PlazoMesesAprobado__c != null ? rla.FSC_PlazoMesesAprobado__c : rla.FSC_PlazoMeses__c;
+			if (plazo != null) {
+				pdfInput.put('FSC_PlazoMeses__c', plazo);
+			}
+		}
+
+		if (missingTipoGarantia) {
+			String tipoGarantia = String.isNotBlank(rla.FSC_TipoGarantia__c) ? rla.FSC_TipoGarantia__c : rla.FSC_Tipo_de_Garantia__c;
+			if (String.isNotBlank(tipoGarantia)) {
+				pdfInput.put('FSC_TipoGarantia__c', tipoGarantia);
+				if (saverInput != null && !hasUsableInputValue(saverInput, 'FSC_TipoGarantia__c')) {
+					saverInput.put('FSC_TipoGarantia__c', tipoGarantia);
+				}
+			}
 		}
 	}
 

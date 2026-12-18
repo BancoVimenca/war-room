@@ -75,7 +75,15 @@
 						</section>
 
 						<section class="documentSection">
-							<h3 class="sectionTitle">ASISTENTES</h3>
+							<div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center slds-m-bottom_x-small">
+								<h3 class="sectionTitle slds-m-bottom_none">ASISTENTES</h3>
+								<lightning-button
+									label="Agregar miembro"
+									icon-name="utility:add"
+									disabled={disableActions}
+									onclick={handleAddMember}>
+								</lightning-button>
+							</div>
 							<div class="tableWrapper">
 								<table class="membersTable">
 									<thead>
@@ -89,10 +97,50 @@
 									<tbody>
 										<template for:each={miembros} for:item="miembro">
 											<tr key={miembro.id}>
-												<td>{miembro.nombre}</td>
-												<td>{miembro.perfil}</td>
-												<td>{miembro.funcion}</td>
-												<td>{miembro.modalidad}</td>
+												<td>
+													<lightning-input
+														variant="label-hidden"
+														label="Nombre"
+														data-index={miembro.index}
+														data-key="nombre"
+														value={miembro.nombre}
+														disabled={disableActions}
+														onchange={handleMemberChange}>
+													</lightning-input>
+												</td>
+												<td>
+													<lightning-input
+														variant="label-hidden"
+														label="Perfil"
+														data-index={miembro.index}
+														data-key="perfil"
+														value={miembro.perfil}
+														disabled={disableActions}
+														onchange={handleMemberChange}>
+													</lightning-input>
+												</td>
+												<td>
+													<lightning-input
+														variant="label-hidden"
+														label="Función"
+														data-index={miembro.index}
+														data-key="funcion"
+														value={miembro.funcion}
+														disabled={disableActions}
+														onchange={handleMemberChange}>
+													</lightning-input>
+												</td>
+												<td>
+													<lightning-input
+														variant="label-hidden"
+														label="Modalidad"
+														data-index={miembro.index}
+														data-key="modalidad"
+														value={miembro.modalidad}
+														disabled={disableActions}
+														onchange={handleMemberChange}>
+													</lightning-input>
+												</td>
 											</tr>
 										</template>
 									</tbody>
@@ -103,14 +151,26 @@
 						<section class="documentSection">
 							<h3 class="sectionTitle">COMPROBACIÓN DEL QUÓRUM</h3>
 							<div class="singleField">
-								<lightning-textarea label="Quórum" value={textoQuorum} read-only></lightning-textarea>
+								<lightning-textarea
+									data-key="textoQuorum"
+									label="Quórum"
+									value={textoQuorum}
+									disabled={disableActions}
+									onchange={handleHeaderChange}>
+								</lightning-textarea>
 							</div>
 						</section>
 
 						<section class="documentSection">
 							<h3 class="sectionTitle">OBJETIVO</h3>
 							<div class="singleField">
-								<lightning-textarea label="Objetivo" value={textoObjetivo} read-only></lightning-textarea>
+								<lightning-textarea
+									data-key="textoObjetivo"
+									label="Objetivo"
+									value={textoObjetivo}
+									disabled={disableActions}
+									onchange={handleHeaderChange}>
+								</lightning-textarea>
 							</div>
 						</section>
 
