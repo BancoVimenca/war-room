@@ -1,7 +1,10 @@
 public without sharing class FSC_CreditoAprobadoLockService {
 	private static final String PERMISO_ADMINISTRADOR = 'FSC_CP_Administrador';
 	private static final String MENSAJE_BLOQUEO = 'No es posible editar esta información del crédito ya que se encuentra Aprobada';
-	private static final Set<String> SUBESTADOS_EDICION_GARANTIA_PERMITIDA = new Set<String>{ 'Desembolso' };
+	private static final Set<String> SUBESTADOS_EDICION_GARANTIA_PERMITIDA = new Set<String>{
+		'Desembolso',
+		'Pendiente Planilla de Desembolso'
+	};
 	private static final Set<String> CAMPOS_TASADOR_EDITABLES = new Set<String>{
 		'FSC_EsTasadorExterno__c',
 		'FSC_NombreTasadorExterno__c',
@@ -13,7 +16,8 @@ public without sharing class FSC_CreditoAprobadoLockService {
 		'FSC_Fecha_Formalizacion_Hipotecaria__c',
 		'FSC_Garantia_Constituida__c',
 		'FSC_Comentario_Formalizacion_Vehiculo__c',
-		'FSC_Fecha_Constitucion_Garantia__c'
+		'FSC_Fecha_Constitucion_Garantia__c',
+		'FSC_ModalidadFormalizacion__c'
 	};
 	private static final Set<String> CAMPOS_CRITICOS_SOLICITUD = new Set<String>{
 		'AccountId',
@@ -125,6 +129,7 @@ public without sharing class FSC_CreditoAprobadoLockService {
 	private static Boolean permitirPlanillaDesembolso = false;
 	private static Boolean permitirDatosContrato = false;
 	private static Boolean permitirRetomaSolicitud = false;
+	private static Boolean permitirProcesoPostAprobacion = false;
 
 	public static void iniciarDecisionComite() {
 		permitirDecisionComite = true;
@@ -159,6 +164,15 @@ public without sharing class FSC_CreditoAprobadoLockService {
 
 	public static void finalizarRetomarSolicitud() {
 		permitirRetomaSolicitud = false;
+	}
+
+	// Procesos normales posteriores a la aprobación (Formalización, Documentación para desembolso, etc.)
+	public static void iniciarProcesoPostAprobacion() {
+		permitirProcesoPostAprobacion = true;
+	}
+
+	public static void finalizarProcesoPostAprobacion() {
+		permitirProcesoPostAprobacion = false;
 	}
 
 	public static void validarParticipantes(List<LoanApplicant> registros) {
@@ -227,7 +241,7 @@ public without sharing class FSC_CreditoAprobadoLockService {
 		Boolean esActualizacion,
 		Boolean esEliminacion
 	) {
-		if (esAdministrador() || registros == null || registros.isEmpty()) {
+		if (esAdministrador() || permitirProcesoPostAprobacion || registros == null || registros.isEmpty()) {
 			return;
 		}
 
@@ -268,7 +282,7 @@ public without sharing class FSC_CreditoAprobadoLockService {
 		Set<String> permitidos,
 		Set<String> montosPermitidos
 	) {
-		if (esAdministrador() || registros == null || registros.isEmpty()) {
+		if (esAdministrador() || permitirProcesoPostAprobacion || registros == null || registros.isEmpty()) {
 			return;
 		}
 		Set<Id> solicitudesAprobadas = obtenerSolicitudesAprobadas(registros, campoSolicitud);
@@ -284,7 +298,7 @@ public without sharing class FSC_CreditoAprobadoLockService {
 	}
 
 	public static void validarCamposCriticosSolicitud(List<ResidentialLoanApplication> registros, Map<Id, ResidentialLoanApplication> anteriores) {
-		if (esAdministrador() || permitirDecisionComite || permitirRetomaSolicitud || registros == null || anteriores == null) {
+		if (esAdministrador() || permitirDecisionComite || permitirRetomaSolicitud || permitirProcesoPostAprobacion || registros == null || anteriores == null) {
 			return;
 		}
 
@@ -307,7 +321,7 @@ public without sharing class FSC_CreditoAprobadoLockService {
 	}
 
 	private static void validarRegistrosBloqueados(List<SObject> registros, String campoSolicitud) {
-		if (esAdministrador() || registros == null || registros.isEmpty()) {
+		if (esAdministrador() || permitirProcesoPostAprobacion || registros == null || registros.isEmpty()) {
 			return;
 		}
 

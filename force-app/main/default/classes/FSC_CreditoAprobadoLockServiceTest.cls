@@ -246,12 +246,37 @@ private class FSC_CreditoAprobadoLockServiceTest {
 			);
 			Assert.areEqual(0, errores(actual), 'En Desembolso debe permitirse modificar garantías.');
 
+			FSC_Garantia__c actualModalidad = new FSC_Garantia__c(
+				Id = garantiaId,
+				FSC_Residential_Loan_Application__c = rla.Id,
+				FSC_ModalidadFormalizacion__c = 'Registro antes del desembolso'
+			);
+			FSC_CreditoAprobadoLockService.validarGarantias(
+				new List<FSC_Garantia__c>{ actualModalidad },
+				new Map<Id, FSC_Garantia__c>{ garantiaId => anterior },
+				true
+			);
+			Assert.areEqual(0, errores(actualModalidad), 'La modalidad de formalizaci\u00F3n debe ser editable tras la aprobaci\u00F3n.');
+
 			FSC_Garantia__c garantiaEliminada = new FSC_Garantia__c(
 				Id = garantiaId,
 				FSC_Residential_Loan_Application__c = rla.Id
 			);
 			FSC_CreditoAprobadoLockService.validarGarantias(new List<FSC_Garantia__c>{ garantiaEliminada }, null, false, true);
 			Assert.areEqual(esAdmin ? 0 : 1, errores(garantiaEliminada), 'En Desembolso debe mantenerse bloqueada la eliminación.');
+		}
+	}
+
+	@IsTest
+	static void procesoPostAprobacionPermiteEdicionControlada() {
+		User noAdmin = crearUsuarioNoAdministrador();
+		ResidentialLoanApplication rla = createRlaAprobada();
+		System.runAs(noAdmin) {
+			FSC_CreditoAprobadoLockService.iniciarProcesoPostAprobacion();
+			LoanApplicant participante = new LoanApplicant(LoanApplicationId = rla.Id);
+			FSC_CreditoAprobadoLockService.validarParticipantes(new List<LoanApplicant>{ participante });
+			Assert.areEqual(0, errores(participante));
+			FSC_CreditoAprobadoLockService.finalizarProcesoPostAprobacion();
 		}
 	}
 }
