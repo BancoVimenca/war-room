@@ -100,8 +100,11 @@ export default class FscLoanApplicantManager extends NavigationMixin(OmniscriptB
 
 	get value() {
 		if (!this.applicants.length) return null;
-		if (this.showSalaryCurrency) return this.applicants;
-		return this.applicants.map(({ FSC_MonedaSalario__c, FSC_SalarioOriginal__c, FSC_OtrosIngresosOriginal__c, ...applicant }) => applicant);
+		const effectiveApplicants = !this.getEffectiveDraftRlaId()
+			? this.stripDraftRecordIdsFromApplicants(this.applicants)
+			: this.applicants;
+		if (this.showSalaryCurrency) return effectiveApplicants;
+		return effectiveApplicants.map(({ FSC_MonedaSalario__c, FSC_SalarioOriginal__c, FSC_OtrosIngresosOriginal__c, ...applicant }) => applicant);
 	}
 
 	@track showModal = false;
@@ -914,6 +917,11 @@ export default class FscLoanApplicantManager extends NavigationMixin(OmniscriptB
 			}
 			if (Array.isArray(clean.FSC_Facilidad_Otra_Institucion__c)) {
 				clean.FSC_Facilidad_Otra_Institucion__c = clean.FSC_Facilidad_Otra_Institucion__c.map(({ Id, ...rest }) => rest);
+			}
+			for (const rel of ['Contact_Point_Phones__r', 'Contact_Point_Addresses__r', 'Contact_Point_Emails__r']) {
+				if (Array.isArray(clean[rel])) {
+					clean[rel] = clean[rel].map(({ Id, ...rest }) => rest);
+				}
 			}
 			return clean;
 		});
