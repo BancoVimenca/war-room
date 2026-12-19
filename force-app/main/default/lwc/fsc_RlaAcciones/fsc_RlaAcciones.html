@@ -2019,18 +2019,6 @@
 						required>
 					</lightning-textarea>
 					<div class="slds-text-body_small slds-text-color_weak slds-m-top_x-small">Máximo 255 caracteres.</div>
-
-					<template if:true={isBancaSeguroApproval}>
-						<lightning-textarea
-							class="slds-m-top_medium"
-							label="Comentario"
-							value={comentarioRechazoBancaSeguro}
-							onchange={handleComentarioRechazoBancaSeguroChange}
-							maxlength="2000"
-							required>
-						</lightning-textarea>
-						<div class="slds-text-body_small slds-text-color_weak slds-m-top_x-small">Máximo 2.000 caracteres.</div>
-					</template>
 				</div>
 
 				<footer class="slds-modal__footer">
@@ -2339,6 +2327,18 @@
 						required>
 					</lightning-textarea>
 					<div class="slds-text-body_small slds-text-color_weak slds-m-top_x-small">Máximo 255 caracteres.</div>
+
+					<template if:true={isBancaSeguroApproval}>
+						<lightning-textarea
+							class="slds-m-top_medium"
+							label="Comentario"
+							value={comentarioRechazoBancaSeguro}
+							onchange={handleComentarioRechazoBancaSeguroChange}
+							maxlength="2000"
+							required>
+						</lightning-textarea>
+						<div class="slds-text-body_small slds-text-color_weak slds-m-top_x-small">Máximo 2.000 caracteres.</div>
+					</template>
 				</div>
 
 				<footer class="slds-modal__footer">
