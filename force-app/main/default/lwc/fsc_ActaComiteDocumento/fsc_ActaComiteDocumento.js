@@ -7,6 +7,7 @@ const ROW_FIELDS = [
 	{ key: 'sucursal', label: 'Sucursal' },
 	{ key: 'oficial', label: 'Oficial' },
 	{ key: 'nombreCliente', label: 'Nombre del cliente', wide: true },
+	{ key: 'nombreCodeudor', label: 'Nombre del codeudor', wide: true },
 	{ key: 'tipoFacilidad', label: 'Tipo facilidad', wide: true },
 	{ key: 'montoSolicitado', label: 'Monto solicitado' },
 	{ key: 'montoAprobado', label: 'Monto aprobado' },
@@ -30,6 +31,7 @@ const ROW_FIELDS = [
 export default class FscActaComiteDocumento extends LightningElement {
 	@api pdfUrl;
 	@api actaDate;
+	@api instancia;
 	@track showModal = false;
 	@track loading = false;
 	@track saving = false;
@@ -86,7 +88,10 @@ export default class FscActaComiteDocumento extends LightningElement {
 		this.sections = [];
 		this.baseline = new Map();
 		try {
-			const data = await getActaDocumentData({ actaDate: this.resolvedActaDate });
+			const data = await getActaDocumentData({
+				actaDate: this.resolvedActaDate,
+				instancia: this.resolvedInstancia
+			});
 			this.actaNumero = data.actaNumero ?? '';
 			this.actaFecha = data.actaFecha ?? '';
 			this.textoQuorum = data.textoQuorum ?? '';
@@ -94,8 +99,13 @@ export default class FscActaComiteDocumento extends LightningElement {
 			this.confirmacionRemota = data.confirmacionRemota ?? '';
 			this.miembros = (data.miembrosComite ?? []).map((member, index) => ({
 				...member,
+				index,
 				id: `member-${index}`,
-				presencialId: `presencial-${index}`
+				presencialId: `presencial-${index}`,
+				nombre: member.nombre ?? '',
+				perfil: member.perfil ?? '',
+				funcion: member.funcion ?? '',
+				modalidad: member.modalidad ?? ''
 			}));
 			this.sections = (data.seccionesActa ?? []).map((section, sectionIndex) => ({
 				id: `section-${sectionIndex}`,
@@ -133,9 +143,27 @@ export default class FscActaComiteDocumento extends LightningElement {
 		}
 	}
 
+	get resolvedInstancia() {
+		if (this.instancia) {
+			return this.instancia;
+		}
+		try {
+			return new URL(this.pdfUrl, window.location.origin).searchParams.get('instancia');
+		} catch (error) {
+			return null;
+		}
+	}
+
 	captureBaseline() {
 		this.baseline.set('actaNumero', this.actaNumero);
+		this.baseline.set('textoQuorum', this.textoQuorum);
+		this.baseline.set('textoObjetivo', this.textoObjetivo);
 		this.baseline.set('confirmacionRemota', this.confirmacionRemota);
+		this.miembros.forEach((member, index) => {
+			['nombre', 'perfil', 'funcion', 'modalidad'].forEach((key) => {
+				this.baseline.set(this.memberKey(index, key), member[key] ?? '');
+			});
+		});
 		this.sections.forEach((section, sectionIndex) => {
 			section.rows.forEach((row, rowIndex) => {
 				row.fields.forEach((field) => this.baseline.set(this.rowKey(sectionIndex, rowIndex, field.key), field.value));
@@ -145,6 +173,31 @@ export default class FscActaComiteDocumento extends LightningElement {
 
 	handleHeaderChange(event) {
 		this[event.target.dataset.key] = event.detail?.value ?? event.target.value ?? '';
+	}
+
+	handleMemberChange(event) {
+		const index = Number(event.target.dataset.index);
+		const key = event.target.dataset.key;
+		const value = event.detail?.value ?? event.target.value ?? '';
+		this.miembros = this.miembros.map((member, currentIndex) =>
+			currentIndex === index ? { ...member, [key]: value } : member
+		);
+	}
+
+	handleAddMember() {
+		const index = this.miembros.length;
+		this.miembros = [
+			...this.miembros,
+			{
+				index,
+				id: `member-${index}`,
+				presencialId: `presencial-${index}`,
+				nombre: '',
+				perfil: '',
+				funcion: 'Miembro',
+				modalidad: 'Presencial'
+			}
+		];
 	}
 
 	handleRowChange(event) {
@@ -183,6 +236,7 @@ export default class FscActaComiteDocumento extends LightningElement {
 		try {
 			const result = await generateEditedPdf({
 				actaDate: this.resolvedActaDate,
+				instancia: this.resolvedInstancia,
 				changesJson: JSON.stringify(this.buildChanges())
 			});
 			this.editedPdfData = result.base64Data;
@@ -197,13 +251,32 @@ export default class FscActaComiteDocumento extends LightningElement {
 	}
 
 	buildChanges() {
-		const changes = { rows: [] };
+		const changes = { miembros: [], rows: [] };
 		if (this.actaNumero !== this.baseline.get('actaNumero')) {
 			changes.actaNumero = this.actaNumero;
+		}
+		if (this.textoQuorum !== this.baseline.get('textoQuorum')) {
+			changes.textoQuorum = this.textoQuorum;
+		}
+		if (this.textoObjetivo !== this.baseline.get('textoObjetivo')) {
+			changes.textoObjetivo = this.textoObjetivo;
 		}
 		if (this.confirmacionRemota !== this.baseline.get('confirmacionRemota')) {
 			changes.confirmacionRemota = this.confirmacionRemota;
 		}
+		this.miembros.forEach((member, index) => {
+			const values = {};
+			['nombre', 'perfil', 'funcion', 'modalidad'].forEach((key) => {
+				const baselineKey = this.memberKey(index, key);
+				const currentValue = member[key] ?? '';
+				if (!this.baseline.has(baselineKey) || currentValue !== this.baseline.get(baselineKey)) {
+					values[key] = currentValue;
+				}
+			});
+			if (Object.keys(values).length) {
+				changes.miembros.push({ index, values });
+			}
+		});
 		this.sections.forEach((section, sectionIndex) => {
 			section.rows.forEach((row, rowIndex) => {
 				const values = {};
@@ -218,6 +291,10 @@ export default class FscActaComiteDocumento extends LightningElement {
 			});
 		});
 		return changes;
+	}
+
+	memberKey(index, fieldName) {
+		return `member.${index}.${fieldName}`;
 	}
 
 	rowKey(sectionIndex, rowIndex, fieldName) {

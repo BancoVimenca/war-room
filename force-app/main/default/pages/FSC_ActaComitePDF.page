@@ -177,6 +177,13 @@
             <td colspan="5">{!r.nombreCliente}</td>
           </tr>
 
+          <apex:outputPanel layout="none" rendered="{!NOT(ISBLANK(r.nombreCodeudor))}">
+          <tr>
+            <td class="lbl">NOMBRE DEL CODEUDOR.</td>
+            <td colspan="5">{!r.nombreCodeudor}</td>
+          </tr>
+          </apex:outputPanel>
+
           <tr>
             <td class="lbl">TIPO FACILIDAD.</td>
             <td colspan="5">{!r.tipoFacilidad}</td>

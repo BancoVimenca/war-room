@@ -449,6 +449,107 @@ private class FSC_GenerarPDFTest {
 	}
 
 	@IsTest
+	static void testInvokeMethod_GenerarPDFPlanillaDesembolso_FlattensBlocksAndPersistsFields() {
+		ResidentialLoanApplication rla = createLoanApplication('Israel', 'Delgado', '00118654102', 'RLA Bloques', RT_CREDITO_CONSUMO);
+		update new ResidentialLoanApplication(
+			Id = rla.Id,
+			FSC_PlazoMesesAprobado__c = 24,
+			FSC_TasaInteresAprobada__c = 16.25,
+			FSC_Tipo_de_Garantia__c = 'Sin Garantía'
+		);
+
+		Map<String, Object> blockAmortizacion = new Map<String, Object>{
+			'FSC_PlazoMeses__c' => 24,
+			'FSC_TasaInteresAprobada__c' => 16.25,
+			'FSC_TasaFijaPorMeses__c' => 12,
+			'FSC_PeriodoTasa__c' => 12,
+			'FSC_Mora__c' => '5%',
+			'FSC_FechaVencimiento__c' => '16-01-2029',
+			'FSC_FechaPrimerPagoInteres__c' => '16-01-2027',
+			'primerPagoCapital' => '2027-01-30',
+			'FSC_FechaVencimientoContrato__c' => '2029-06-30',
+			'FSC_Tipo_de_Garantia__c' => 'Sin Garantía',
+			'FSC_LineaCreditoNumero__c' => 98765
+		};
+
+		Map<String, Object> blockDescuentos = new Map<String, Object>{
+			'FSC_OtrosGastosLegales__c' => 'RD$250.00',
+			'FSC_TasasServicios__c' => 150,
+			'FSC_TotalDescuentos__c' => 1625,
+			'FSC_DesembolsoNeto__c' => 78375
+		};
+
+		Map<String, Object> input = new Map<String, Object>{
+			'Id' => rla.Id,
+			'FormulaFecha' => '17-12-2026 11:54',
+			'FormulaCedula' => '00118654102',
+			'FSC_MontoDesembolsar__c' => 80000,
+			'FSC_GastosTramitacion__c' => 1225,
+			'BlockEsquemaAmortizacion' => blockAmortizacion,
+			'BlockDescuentosAplicables' => blockDescuentos
+		};
+
+		Map<String, Object> output = new Map<String, Object>();
+
+		Test.startTest();
+		Boolean ok = new FSC_GenerarPDF().invokeMethod(METHOD_GENERAR_PDF_PLANILLA_DESEMBOLSO, input, output, new Map<String, Object>());
+		Test.stopTest();
+
+		Assert.isTrue(ok, 'Debe generar la planilla aplanando los bloques.');
+		Assert.areEqual(true, (Boolean) output.get('success'));
+
+		ResidentialLoanApplication updated = [
+			SELECT
+				FSC_PlazoMeses__c,
+				FSC_FechaVencimiento__c,
+				FSC_FechaVencimientoContrato__c,
+				FSC_FechaPrimerPagoInteres__c,
+				FSC_FechaPrimerPagoCapital__c,
+				FSC_OtrosGastosLegales__c,
+				FSC_TasasServicios__c,
+				FSC_Mora__c,
+				FSC_TipoGarantia__c,
+				FSC_LineaCreditoNumero__c,
+				FSC_Subestado__c
+			FROM ResidentialLoanApplication
+			WHERE Id = :rla.Id
+		];
+
+		Assert.areEqual(24, updated.FSC_PlazoMeses__c, 'Debe persistir el plazo en meses del bloque.');
+		Assert.areEqual(Date.newInstance(2029, 1, 16), updated.FSC_FechaVencimiento__c, 'Debe convertir y persistir fechas dd-MM-yyyy.');
+		Assert.areEqual(Date.newInstance(2029, 6, 30), updated.FSC_FechaVencimientoContrato__c, 'Debe convertir y persistir fechas yyyy-MM-dd.');
+		Assert.isNotNull(updated.FSC_FechaPrimerPagoInteres__c, 'Debe contar con fecha de primer pago de interes.');
+		Assert.isNotNull(updated.FSC_FechaPrimerPagoCapital__c, 'Debe contar con fecha de primer pago de capital.');
+		Assert.areEqual(250, updated.FSC_OtrosGastosLegales__c, 'Debe persistir Otros Gastos Legales.');
+		Assert.areEqual(150, updated.FSC_TasasServicios__c, 'Debe persistir Tasas por Servicios.');
+		Assert.areEqual(5, updated.FSC_Mora__c, 'Debe limpiar simbolo % en Mora.');
+		Assert.areEqual('Sin Garantía', updated.FSC_TipoGarantia__c, 'Debe mapear FSC_Tipo_de_Garantia__c hacia FSC_TipoGarantia__c.');
+		Assert.areEqual(98765, updated.FSC_LineaCreditoNumero__c, 'Debe persistir Linea Credito No.');
+		Assert.areEqual('Creación de crédito', updated.FSC_Subestado__c);
+	}
+
+	@IsTest
+	static void testInvokeMethod_GenerarPDFPlanillaDesembolso_HandlesLongMortgagePlazoWithoutOverflow() {
+		ResidentialLoanApplication rla = createLoanApplication('Violeta', 'Reyes', '00116995440', 'RLA Plazo 240', RT_CREDITO_CONSUMO);
+
+		Map<String, Object> input = new Map<String, Object>{
+			'Id' => rla.Id,
+			'FormulaFecha' => '2026-12-17T15:54:42.000Z',
+			'FormulaCedula' => '00116995440',
+			'BlockEsquemaAmortizacion' => new Map<String, Object>{ 'FSC_PlazoMeses__c' => 240, 'FSC_FechaVencimiento__c' => '2047-01-16' }
+		};
+
+		Map<String, Object> output = new Map<String, Object>();
+
+		Test.startTest();
+		Boolean ok = new FSC_GenerarPDF().invokeMethod(METHOD_GENERAR_PDF_PLANILLA_DESEMBOLSO, input, output, new Map<String, Object>());
+		Test.stopTest();
+
+		Assert.isTrue(ok, 'No debe fallar por rango numerico en plazos hipotecarios >= 100 meses.');
+		Assert.areEqual(true, (Boolean) output.get('success'));
+	}
+
+	@IsTest
 	static void testInvokeMethod_UnknownMethod() {
 		Map<String, Object> output = new Map<String, Object>();
 

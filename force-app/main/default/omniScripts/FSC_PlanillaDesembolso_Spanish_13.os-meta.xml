@@ -144,6 +144,60 @@
         <isActive>true</isActive>
         <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
         <level>0.0</level>
+        <name>SVAplanarParaPDF</name>
+        <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+        <propertySetConfig>{
+  &quot;HTMLTemplateId&quot;: &quot;&quot;,
+  &quot;controlWidth&quot;: 12,
+  &quot;elementValueMap&quot;: {
+    &quot;PasoSolicitud:FSC_TransferenciaInmobiliaria__c&quot;: &quot;%PasoSolicitud:BlockDescuentosAplicables:FSC_TransferenciaInmobiliaria__c%&quot;,
+    &quot;PasoSolicitud:FSC_InscripcionHipoteca__c&quot;: &quot;%PasoSolicitud:BlockDescuentosAplicables:FSC_InscripcionHipoteca__c%&quot;,
+    &quot;PasoSolicitud:FSC_ComisionEndosoPoliza__c&quot;: &quot;%PasoSolicitud:BlockDescuentosAplicables:FSC_ComisionEndosoPoliza__c%&quot;,
+    &quot;PasoSolicitud:FSC_HonorariosLegalizacion__c&quot;: &quot;%PasoSolicitud:BlockDescuentosAplicables:FSC_HonorariosLegalizacion__c%&quot;,
+    &quot;PasoSolicitud:FSC_TasasServicios__c&quot;: &quot;%PasoSolicitud:BlockDescuentosAplicables:FSC_TasasServicios__c%&quot;,
+    &quot;PasoSolicitud:FSC_AyuntamientoRegistroCivil__c&quot;: &quot;%PasoSolicitud:BlockDescuentosAplicables:FSC_AyuntamientoRegistroCivil__c%&quot;,
+    &quot;PasoSolicitud:FSC_OtrosGastosLegales__c&quot;: &quot;%PasoSolicitud:BlockDescuentosAplicables:FSC_OtrosGastosLegales__c%&quot;,
+    &quot;PasoSolicitud:FSC_ConfeccionCheque__c&quot;: &quot;%PasoSolicitud:BlockDescuentosAplicables:FSC_ConfeccionCheque__c%&quot;,
+    &quot;PasoSolicitud:FSC_TotalDescuentos__c&quot;: &quot;%PasoSolicitud:BlockDescuentosAplicables:FSC_TotalDescuentos__c%&quot;,
+    &quot;PasoSolicitud:FSC_DesembolsoNeto__c&quot;: &quot;%PasoSolicitud:BlockDescuentosAplicables:FSC_DesembolsoNeto__c%&quot;,
+    &quot;PasoSolicitud:FSC_FormaPago__c1&quot;: &quot;%PasoSolicitud:BlockEsquemaAmortizacion:FSC_FormaPago__c1%&quot;,
+    &quot;PasoSolicitud:FSC_FormaPago__c2&quot;: &quot;%PasoSolicitud:BlockEsquemaAmortizacion:FSC_FormaPago__c2%&quot;,
+    &quot;PasoSolicitud:FSC_PlazoMeses__c&quot;: &quot;%PasoSolicitud:BlockEsquemaAmortizacion:FSC_PlazoMeses__c%&quot;,
+    &quot;PasoSolicitud:FSC_TasaInteresAprobada__c&quot;: &quot;%PasoSolicitud:BlockEsquemaAmortizacion:FSC_TasaInteresAprobada__c%&quot;,
+    &quot;PasoSolicitud:Formula2&quot;: &quot;%PasoSolicitud:BlockEsquemaAmortizacion:Formula2%&quot;,
+    &quot;PasoSolicitud:FSC_TasaFijaPorMeses__c&quot;: &quot;%PasoSolicitud:BlockEsquemaAmortizacion:FSC_TasaFijaPorMeses__c%&quot;,
+    &quot;PasoSolicitud:FSC_TipoTasa__c&quot;: &quot;%PasoSolicitud:BlockEsquemaAmortizacion:FSC_TipoTasa__c%&quot;,
+    &quot;PasoSolicitud:FSC_TipoFrecuenciaRevision__c&quot;: &quot;%PasoSolicitud:BlockEsquemaAmortizacion:FSC_TipoFrecuenciaRevision__c%&quot;,
+    &quot;PasoSolicitud:FSC_PeriodoTasa__c&quot;: &quot;%PasoSolicitud:BlockEsquemaAmortizacion:FSC_PeriodoTasa__c%&quot;,
+    &quot;PasoSolicitud:FSC_DiaRevisionTasa__c&quot;: &quot;%PasoSolicitud:BlockEsquemaAmortizacion:FSC_DiaRevisionTasa__c%&quot;,
+    &quot;PasoSolicitud:FSC_DiaPago__c&quot;: &quot;%PasoSolicitud:BlockEsquemaAmortizacion:FSC_DiaPago__c%&quot;,
+    &quot;PasoSolicitud:FSC_FechaRevisionInteres__c&quot;: &quot;%PasoSolicitud:BlockEsquemaAmortizacion:FSC_FechaRevisionInteres__c%&quot;,
+    &quot;PasoSolicitud:FSC_FechaPrimerPagoInteres__c&quot;: &quot;%PasoSolicitud:BlockEsquemaAmortizacion:FSC_FechaPrimerPagoInteres__c%&quot;,
+    &quot;PasoSolicitud:primerPagoCapital&quot;: &quot;%PasoSolicitud:BlockEsquemaAmortizacion:primerPagoCapital%&quot;,
+    &quot;PasoSolicitud:FSC_Mora__c&quot;: &quot;%PasoSolicitud:BlockEsquemaAmortizacion:FSC_Mora__c%&quot;,
+    &quot;PasoSolicitud:FSC_FechaVencimiento__c&quot;: &quot;%PasoSolicitud:BlockEsquemaAmortizacion:FSC_FechaVencimiento__c%&quot;,
+    &quot;PasoSolicitud:FSC_Tipo_de_Garantia__c&quot;: &quot;%PasoSolicitud:BlockEsquemaAmortizacion:FSC_Tipo_de_Garantia__c%&quot;,
+    &quot;PasoSolicitud:fechaVencimientoContrato&quot;: &quot;%PasoSolicitud:BlockEsquemaAmortizacion:fechaVencimientoContrato%&quot;,
+    &quot;PasoSolicitud:FSC_LineaCreditoNumero__c&quot;: &quot;%PasoSolicitud:BlockEsquemaAmortizacion:FSC_LineaCreditoNumero__c%&quot;
+  },
+  &quot;label&quot;: &quot;SVAplanarParaPDF&quot;,
+  &quot;message&quot;: {},
+  &quot;pubsub&quot;: false,
+  &quot;show&quot;: null,
+  &quot;showPersistentComponent&quot;: [
+    true,
+    false
+  ],
+  &quot;ssm&quot;: false,
+  &quot;wpm&quot;: false
+}</propertySetConfig>
+        <sequenceNumber>3.9</sequenceNumber>
+        <type>Set Values</type>
+    </omniProcessElements>
+    <omniProcessElements>
+        <isActive>true</isActive>
+        <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+        <level>0.0</level>
         <name>IP_CrearDocumentoDesembolso</name>
         <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
         <propertySetConfig>{
