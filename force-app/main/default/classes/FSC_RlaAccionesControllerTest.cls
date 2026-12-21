@@ -3483,4 +3483,55 @@ private class FSC_RlaAccionesControllerTest {
 			Assert.isNotNull(expected);
 		}
 	}
+
+	@IsTest
+	static void cambiarInstanciaCredito_ListaOpcionesYCambiaInstanciaAntesDeComite() {
+		FSC_RlaAccionesController.testBypassPermissions = true;
+		ResidentialLoanApplication rla = createRla('CHGIN1', SUBESTADO_ANALISIS, 'FSC_Solicitud_Credito_Consumo');
+
+		Group colaComite = [
+			SELECT Id
+			FROM Group
+			WHERE Type = 'Queue' AND DeveloperName = 'FSC_ColaComiteII_Consumo'
+			LIMIT 1
+		];
+		if ([SELECT COUNT() FROM GroupMember WHERE GroupId = :colaComite.Id AND UserOrGroupId = :UserInfo.getUserId()] == 0) {
+			System.runAs(new User(Id = UserInfo.getUserId())) {
+				insert new GroupMember(GroupId = colaComite.Id, UserOrGroupId = UserInfo.getUserId());
+			}
+		}
+
+		update new ResidentialLoanApplication(
+			Id = rla.Id,
+			FSC_Monto__c = 80000,
+			FSC_Moneda__c = '1',
+			FSC_InstanciaAprobacion__c = FSC_InstanciasCreditoService.ANALISTA,
+			FSC_SubetapaAnalisis__c = 'Validación de Documentos',
+			FSC_DocumentacionValidadaAnalista__c = false,
+			FSC_UsuarioAnalista__c = UserInfo.getUserId()
+		);
+		submitApproval(rla.Id, FSC_InstanciasCreditoService.PROCESO);
+
+		Test.startTest();
+		List<Map<String, String>> opciones = FSC_RlaAccionesController.getOpcionesInstanciaCredito(rla.Id);
+		Assert.areEqual(5, opciones.size(), 'Debe retornar las 5 instancias distintas a la actual.');
+
+		FSC_RlaAccionesController.cambiarInstanciaCredito(
+			rla.Id,
+			FSC_InstanciasCreditoService.COMITE_II,
+			'Cambio gerencial autorizado antes de comité'
+		);
+		Map<String, Object> ctx = FSC_RlaAccionesController.getApprovalContext(rla.Id);
+		Test.stopTest();
+
+		Assert.areEqual(FSC_InstanciasCreditoService.COMITE_II, ctx.get('currentCreditInstance'));
+		ResidentialLoanApplication actualizado = [
+			SELECT FSC_InstanciaAprobacion__c, FSC_InstanciaAsignadaManual__c, FSC_InstanciaOriginal__c
+			FROM ResidentialLoanApplication
+			WHERE Id = :rla.Id
+		];
+		Assert.areEqual(FSC_InstanciasCreditoService.COMITE_II, actualizado.FSC_InstanciaAprobacion__c);
+		Assert.isTrue(actualizado.FSC_InstanciaAsignadaManual__c);
+		Assert.areEqual(FSC_InstanciasCreditoService.ANALISTA, actualizado.FSC_InstanciaOriginal__c);
+	}
 }

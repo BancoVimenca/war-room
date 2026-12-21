@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FSC_FechaCambioInstancia__c</fullName>
+    <description>SOL-0518: Fecha y hora en que Gerencia o Subgerencia de Crédito modificó manualmente la instancia/comité de aprobación.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Fecha y hora del último cambio manual de comité o instancia.</inlineHelpText>
+    <label>Fecha cambio de instancia</label>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <type>DateTime</type>
+</CustomField>

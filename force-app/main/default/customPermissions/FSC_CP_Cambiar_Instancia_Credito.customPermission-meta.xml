@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>SOL-0518: Permite a Gerencia y Subgerencia de Crédito (Altagracia y Xiomayelin) cambiar manualmente la instancia o comité de aprobación de una solicitud de crédito mientras se encuentre en Análisis de crédito antes de ingresar a la etapa de Comité.</description>
+    <isLicensed>false</isLicensed>
+    <label>Rol - Cambiar Instancia / Comité de Crédito</label>
+</CustomPermission>

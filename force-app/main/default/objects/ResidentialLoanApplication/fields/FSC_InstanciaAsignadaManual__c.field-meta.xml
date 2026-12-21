@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FSC_InstanciaAsignadaManual__c</fullName>
+    <defaultValue>false</defaultValue>
+    <description>SOL-0518: Indica que Gerencia o Subgerencia de Crédito modificó manualmente la instancia/comité de aprobación antes de entrar a la etapa de Comité.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>Verdadero cuando la instancia de aprobación fue asignada manualmente por Gerencia/Subgerencia.</inlineHelpText>
+    <label>Instancia asignada manualmente</label>
+    <trackHistory>true</trackHistory>
+    <type>Checkbox</type>
+</CustomField>

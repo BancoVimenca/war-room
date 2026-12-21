@@ -51,6 +51,7 @@ public without sharing class FSC_RlaAccionesController {
 	};
 	private static final String PERMISO_SUPERVISOR = 'FSC_CP_Supervisor';
 	private static final String PERMISO_SUPERVISOR_LEGAL = 'FSC_CP_Supervisor_Legal';
+	private static final String PERMISO_CAMBIAR_INSTANCIA = 'FSC_CP_Cambiar_Instancia_Credito';
 	private static final String PERMISO_OFICIAL_NEGOCIO = 'FSC_CP_Oficial_Negocio';
 	private static final String SUBESTADO_GENERACION_PAGARES = 'Generación de pagarés y plantillas';
 	private static final String SUBESTADO_GENERACION_CONTRATO = 'Generación de contrato';
@@ -379,6 +380,7 @@ public without sharing class FSC_RlaAccionesController {
 						nombres.add(nombre);
 				}
 				result.put('currentApproverName', String.join(nombres, ' o '));
+				result.put('currentCreditInstance', solicitud.FSC_InstanciaAprobacion__c);
 				result.put('isCreditInstanceApproval', true);
 				result.put('isAnalystStage', paso == 'Analista');
 				result.put('isSupervisorReplacement', reemplazoSupervisor);
@@ -419,6 +421,75 @@ public without sharing class FSC_RlaAccionesController {
 		}
 
 		return result;
+	}
+
+	@AuraEnabled(cacheable=true)
+	public static List<Map<String, String>> getOpcionesInstanciaCredito(Id residentialLoanApplicationId) {
+		validarPermisoCambiarInstanciaOAdministrador();
+		String instanciaActual = '';
+		if (residentialLoanApplicationId != null) {
+			List<ResidentialLoanApplication> solicitudes = [
+				SELECT FSC_InstanciaAprobacion__c
+				FROM ResidentialLoanApplication
+				WHERE Id = :residentialLoanApplicationId
+				LIMIT 1
+			];
+			if (!solicitudes.isEmpty() && solicitudes[0].FSC_InstanciaAprobacion__c != null) {
+				instanciaActual = solicitudes[0].FSC_InstanciaAprobacion__c;
+			}
+		}
+		List<Map<String, String>> opciones = new List<Map<String, String>>();
+		for (String instancia : FSC_InstanciasCreditoService.TODAS_INSTANCIAS) {
+			if (instancia != instanciaActual) {
+				opciones.add(new Map<String, String>{ 'label' => instancia, 'value' => instancia });
+			}
+		}
+		return opciones;
+	}
+
+	@AuraEnabled
+	public static void cambiarInstanciaCredito(Id residentialLoanApplicationId, String nuevaInstancia, String motivo) {
+		if (residentialLoanApplicationId == null) {
+			throw new AuraHandledException('Solicitud requerida.');
+		}
+		if (String.isBlank(nuevaInstancia)) {
+			throw new AuraHandledException('Debe seleccionar la nueva instancia o comité.');
+		}
+		if (String.isBlank(motivo)) {
+			throw new AuraHandledException('Debe ingresar el motivo del cambio de instancia.');
+		}
+		validarPermisoCambiarInstanciaOAdministrador();
+
+		List<ProcessInstanceWorkitem> pendientes = [
+			SELECT Id, ActorId
+			FROM ProcessInstanceWorkitem
+			WHERE ProcessInstance.TargetObjectId = :residentialLoanApplicationId
+		];
+		Boolean esActorActual = false;
+		for (ProcessInstanceWorkitem wi : pendientes) {
+			if (wi.ActorId == UserInfo.getUserId()) {
+				esActorActual = true;
+				break;
+			}
+		}
+
+		// Salesforce restringe la edición de un registro en aprobación a AdminOrCurrentApprover.
+		if (!testBypassPermissions && !FeatureManagement.checkPermission(PERMISO_ADMINISTRADOR) && !esActorActual) {
+			FSC_RlaApprovalAdminClient.changeCreditInstance(
+				residentialLoanApplicationId,
+				nuevaInstancia,
+				motivo,
+				UserInfo.getUserId()
+			);
+			return;
+		}
+
+		FSC_InstanciasCreditoService.cambiarInstanciaManual(
+			residentialLoanApplicationId,
+			nuevaInstancia,
+			motivo,
+			UserInfo.getUserId()
+		);
 	}
 
 	@AuraEnabled(cacheable=true)
@@ -3260,6 +3331,17 @@ public without sharing class FSC_RlaAccionesController {
 			!FeatureManagement.checkPermission(PERMISO_ADMINISTRADOR)
 		) {
 			throw new AuraHandledException('Solo un Supervisor Legal, Supervisor o Administrador puede reasignar esta etapa.');
+		}
+	}
+
+	private static void validarPermisoCambiarInstanciaOAdministrador() {
+		if (testBypassPermissions)
+			return;
+		if (
+			!FeatureManagement.checkPermission(PERMISO_CAMBIAR_INSTANCIA) &&
+			!FeatureManagement.checkPermission(PERMISO_ADMINISTRADOR)
+		) {
+			throw new AuraHandledException('Solo Gerencia o Subgerencia de Crédito autorizada o un Administrador puede cambiar el comité o instancia.');
 		}
 	}
 
