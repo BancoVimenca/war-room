@@ -140,7 +140,7 @@ export default class Fsc_ChecklistDocs extends LightningElement {
 
 	get isBusinessOfficialOnly() {
 		if (this.esEtapaContratos) return this.subestado === SUBESTADO_CONTRATOS && this.puedeCargarContratos;
-		return this.hasOfficialPermission;
+		return this.hasOfficialPermission && !this.hasReviewerPermission && !this.hasAdminPermission;
 	}
 
 	get canSave() {
