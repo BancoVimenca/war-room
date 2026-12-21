@@ -344,7 +344,12 @@ public without sharing class FSC_ChecklistDocsController {
 				if (!puedeRevisar && (nuevoComentario != actual.FSC_Comentario__c || (nuevoEstado != actual.FSC_EstadoRevision__c && nuevoEstado != ESTADO_PENDIENTE))) {
 					throw new AuraHandledException('Solo el responsable de pagarés y contratos puede revisar esta documentación.');
 				}
-				if (!puedeEditarComoOficial && (nuevoNoAplica != actual.FSC_NoAplica__c || nuevoComentarioOficial != actual.FSC_ComentarioOficialNegocio__c)) {
+				Boolean revisorLimpiaNoAplica =
+					puedeRevisar &&
+					actual.FSC_NoAplica__c == true &&
+					nuevoNoAplica == false &&
+					(nuevoEstado == ESTADO_PENDIENTE || nuevoEstado == ESTADO_OBSERVADO);
+				if (!puedeEditarComoOficial && ((nuevoNoAplica != actual.FSC_NoAplica__c && !revisorLimpiaNoAplica) || nuevoComentarioOficial != actual.FSC_ComentarioOficialNegocio__c)) {
 					throw new AuraHandledException('Solo el creador o un administrador puede completar la documentación en Documentación para contratos.');
 				}
 				if (puedeRevisar && nuevoEstado == ESTADO_APROBADO && nuevoNoAplica != true && !conArchivo.contains(joinId)) {
@@ -389,12 +394,24 @@ public without sharing class FSC_ChecklistDocsController {
 				(nuevoEstado == ESTADO_PENDIENTE || nuevoEstado == ESTADO_OBSERVADO) &&
 				nuevoComentarioOficial == actual.FSC_ComentarioOficialNegocio__c;
 
+			// SOL-0517: El responsable de pagarés y contratos en "Generación de pagarés y plantillas" puede revertir
+			// un documento previamente "Aprobado" (incluso si tenía No aplica = true) hacia "Pendiente" u "Observado"
+			// (limpiando No aplica si estaba marcado).
+			Boolean canReviewerRevertApprovedInContratos =
+				puedeRevisar &&
+				esContrato &&
+				actual.FSC_EstadoRevision__c == ESTADO_APROBADO &&
+				subestado == FSC_DocumentacionContratosService.SUBESTADO_GENERACION &&
+				(nuevoEstado == ESTADO_PENDIENTE || nuevoEstado == ESTADO_OBSERVADO) &&
+				nuevoComentarioOficial == actual.FSC_ComentarioOficialNegocio__c;
+
 			if (
 				!esAdministrador &&
 				actual.FSC_EstadoRevision__c == ESTADO_APROBADO &&
 				!changesApprovedOnlyComment &&
 				!canReviewerRevertApprovedInAnalisis &&
-				!canReviewerRevertApprovedInDesembolso
+				!canReviewerRevertApprovedInDesembolso &&
+				!canReviewerRevertApprovedInContratos
 			) {
 				throw new AuraHandledException('No puedes modificar documentos con estado de revisión "Aprobado".');
 			}
