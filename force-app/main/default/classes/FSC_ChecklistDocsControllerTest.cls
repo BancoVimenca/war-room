@@ -1428,6 +1428,75 @@ private class FSC_ChecklistDocsControllerTest {
 		Assert.areEqual('Pendiente', updatedById.get(joinPend.Id).FSC_EstadoRevision__c);
 	}
 
+	@IsTest
+	static void testSaveRows_responsableContratosPuedeRevertirAprobadoConNoAplica() {
+		User responsableContratos = createUserWithPermissionSet('FSC_PS_Analista_Credito', 'cont01');
+		User otroUsuario = createUserWithPermissionSet('FSC_PS_Analista_Credito', 'cont02');
+
+		ResidentialLoanApplication rla = createRla(RT_PYME);
+
+		FSC_ChecklistDocumentos__c docContrato = new FSC_ChecklistDocumentos__c(
+			FSC_TipoDeSolicitudDeCredito__c = TIPO_SOLICITUD_PYME,
+			FSC_CategoriaDelDocumento__c = FSC_DocumentacionContratosService.CATEGORIA,
+			FSC_NroDeDocumento__c = 94,
+			FSC_NombreDelDocumento__c = 'Contrato de préstamo'
+		);
+		insert docContrato;
+
+		FSC_SolicitudDeCreditoYChecklistDeDocs__c joinContrato = createJoin(rla.Id, docContrato.Id, true, null, 'Aprobado');
+
+		update new ResidentialLoanApplication(
+			Id = rla.Id,
+			FSC_Subestado__c = FSC_DocumentacionContratosService.SUBESTADO_CARGA
+		);
+		update new ResidentialLoanApplication(
+			Id = rla.Id,
+			FSC_Subestado__c = FSC_DocumentacionContratosService.SUBESTADO_GENERACION,
+			FSC_UsuarioPagaresYContratos__c = responsableContratos.Id
+		);
+		update new ResidentialLoanApplication(
+			Id = rla.Id,
+			FSC_UsuarioPagaresYContratos__c = responsableContratos.Id
+		);
+
+		Test.startTest();
+		Boolean otroUsuarioBlocked = false;
+		System.runAs(otroUsuario) {
+			try {
+				FSC_ChecklistDocsController.saveRows(
+					new List<Id>{ joinContrato.Id },
+					new List<Boolean>{ false },
+					new List<String>{ 'Intento no autorizado' },
+					new List<String>{ null },
+					new List<String>{ 'Observado' }
+				);
+			} catch (AuraHandledException ex) {
+				otroUsuarioBlocked = true;
+			}
+		}
+		Assert.isTrue(otroUsuarioBlocked, 'Otro usuario sin asignación no debe modificar Documentación para contratos.');
+
+		System.runAs(responsableContratos) {
+			FSC_ChecklistDocsController.saveRows(
+				new List<Id>{ joinContrato.Id },
+				new List<Boolean>{ false },
+				new List<String>{ 'Gastos legales RD$3,800.00' },
+				new List<String>{ null },
+				new List<String>{ 'Observado' }
+			);
+		}
+		Test.stopTest();
+
+		FSC_SolicitudDeCreditoYChecklistDeDocs__c updatedJoin = [
+			SELECT FSC_EstadoRevision__c, FSC_NoAplica__c, FSC_Comentario__c
+			FROM FSC_SolicitudDeCreditoYChecklistDeDocs__c
+			WHERE Id = :joinContrato.Id
+		];
+		Assert.areEqual('Observado', updatedJoin.FSC_EstadoRevision__c);
+		Assert.isFalse(updatedJoin.FSC_NoAplica__c, 'Al pasar a Observado debe limpiar No aplica.');
+		Assert.areEqual('Gastos legales RD$3,800.00', updatedJoin.FSC_Comentario__c);
+	}
+
 	// La org exige Oficina, Codigo y Canal de Atencion en todo usuario (regla Validar_Campos_Obligatorios_Usuario).
 	private static void completarCamposObligatoriosUsuario(User usuario) {
 		Map<String, Schema.SObjectField> campos = Schema.SObjectType.User.fields.getMap();
