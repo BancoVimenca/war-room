@@ -6,6 +6,26 @@ public without sharing class FSC_InstanciasCreditoService {
 	public static final String COMITE_I = 'Comité I';
 	public static final String COMITE_II = 'Comité II';
 	public static final String SUPERIOR = 'Comité Superior';
+	public static final List<String> TODAS_INSTANCIAS = new List<String>{
+		ANALISTA,
+		ANALISTA_GERENCIA,
+		GERENCIA,
+		COMITE_I,
+		COMITE_II,
+		SUPERIOR
+	};
+	private static final Set<String> SUBETAPAS_PREVIAS_COMITE = new Set<String>{
+		'Validación de Documentos',
+		'Realizar Evaluación',
+		'En Revisión Supervisor'
+	};
+	private static final Map<String, List<String>> GRUPOS_RESPALDO_ROL = new Map<String, List<String>>{
+		'Subgerentes' => new List<String>{ 'FSC_AprobSubgerentes_Consumo', 'SUB_GERENTES_DE_CREDITO', 'FSC_GerentesAnalisisCredito' },
+		'Gerentes' => new List<String>{ 'FSC_AprobGerentes_Consumo', 'GERENTES_DE_CR_DITO', 'FSC_GerentesAnalisisCredito' },
+		'VPEjecutivo' => new List<String>{ 'FSC_ColaVPEjecutivo_PYME', 'FSC_PresidenciaOVPEjecutiva' },
+		'VPBancaEmpresarial' => new List<String>{ 'FSC_ColaVPBancaEmpresarial_PYME', 'FSC_VPNegociosBancaEmpresarial' },
+		'VPBancaPersonal' => new List<String>{ 'FSC_ColaVPBancaPersonal_PYME', 'FSC_VPNegociosBancaPersona' }
+	};
 	private static final Map<String, String> CAMPOS_ROL = new Map<String, String>{
 		'Subgerentes' => 'FSC_UsuarioSubgerente__c',
 		'Gerentes' => 'FSC_UsuarioGerente__c',
@@ -33,15 +53,22 @@ public without sharing class FSC_InstanciasCreditoService {
 		for (ProcessInstance proceso : [SELECT TargetObjectId FROM ProcessInstance WHERE TargetObjectId IN :ids AND Status = 'Pending']) {
 			pendientes.add(proceso.TargetObjectId);
 		}
-		Map<String, Group> colas = new Map<String, Group>();
-		for (Group cola : [SELECT Id, DeveloperName FROM Group WHERE Type = 'Queue' AND DeveloperName LIKE 'FSC_Cola%']) {
-			colas.put(cola.DeveloperName, cola);
-		}
+		Map<String, Group> colas = consultarGruposElegibles();
 		Map<Id, Set<Id>> miembros = miembrosActivos(colas.values());
 		List<ResidentialLoanApplication> cambios = new List<ResidentialLoanApplication>();
 		Map<Id, Set<Id>> responsables = new Map<Id, Set<Id>>();
 		for (ResidentialLoanApplication solicitud : [
-			SELECT Id, RecordType.DeveloperName, FSC_Monto__c, FSC_MontoComite__c, FSC_Moneda__c, FSC_UsuarioAnalista__c, FSC_Subestado__c, FSC_DebeRevisarSupervisor__c
+			SELECT
+				Id,
+				RecordType.DeveloperName,
+				FSC_Monto__c,
+				FSC_MontoComite__c,
+				FSC_Moneda__c,
+				FSC_UsuarioAnalista__c,
+				FSC_Subestado__c,
+				FSC_DebeRevisarSupervisor__c,
+				FSC_InstanciaAprobacion__c,
+				FSC_InstanciaAsignadaManual__c
 			FROM ResidentialLoanApplication
 			WHERE Id IN :ids
 		]) {
@@ -51,12 +78,17 @@ public without sharing class FSC_InstanciasCreditoService {
 			if (!new Set<String>{ 'Consumo', 'Hipotecario', 'Vehiculo', 'PYME' }.contains(producto))
 				continue;
 			Cotizacion cotizacion = cotizar(solicitud.FSC_MontoComite__c ?? solicitud.FSC_Monto__c, solicitud.FSC_Moneda__c);
-			String instancia = resolverInstancia(producto, cotizacion.monto);
+			Boolean conservarManual =
+				solicitud.FSC_InstanciaAsignadaManual__c == true &&
+				solicitud.FSC_Subestado__c == 'Análisis de crédito' &&
+				String.isNotBlank(solicitud.FSC_InstanciaAprobacion__c);
+			String instancia = conservarManual ? solicitud.FSC_InstanciaAprobacion__c : resolverInstancia(producto, cotizacion.monto);
 			ResidentialLoanApplication cambio = new ResidentialLoanApplication(
 				Id = solicitud.Id,
 				FSC_Subestado__c = 'Análisis de crédito',
 				FSC_SubetapaAnalisis__c = 'Validación de Documentos',
 				FSC_InstanciaAprobacion__c = instancia,
+				FSC_InstanciaAsignadaManual__c = conservarManual,
 				FSC_CreditoAprobado__c = false,
 				FSC_RevisionAnalistaCompleta__c = false,
 				FSC_MontoInstanciaDOP__c = cotizacion.monto,
@@ -85,44 +117,7 @@ public without sharing class FSC_InstanciasCreditoService {
 				? solicitud.FSC_UsuarioAnalista__c
 				: elegir(analistas, colaAnalista, true);
 			usuarios.add(cambio.FSC_UsuarioAnalista__c);
-			if (instancia == ANALISTA_GERENCIA) {
-				Set<Id> candidatosGerencia = new Set<Id>();
-				candidatosGerencia.addAll(candidatos(colas, miembros, 'FSC_ColaSubgerentes_' + producto));
-				candidatosGerencia.addAll(candidatos(colas, miembros, 'FSC_ColaGerentes_' + producto));
-				if (candidatosGerencia.isEmpty()) {
-					throw new AuraHandledException('Agregue un Subgerente o Gerente activo a las colas de ' + producto + '.');
-				}
-				Id elegidoGerencia = elegir(candidatosGerencia, 'FSC_ColaSubgerentes_' + producto + ' / FSC_ColaGerentes_' + producto, true);
-				cambio.FSC_UsuarioSubgerente__c = elegidoGerencia;
-				cambio.FSC_UsuarioGerente__c = elegidoGerencia;
-				usuarios.add(elegidoGerencia);
-			} else if (instancia == GERENCIA) {
-				asignarRol(cambio, 'Subgerentes', producto, colas, miembros, usuarios, true);
-				asignarRol(cambio, 'Gerentes', producto, colas, miembros, usuarios, true);
-				if (cambio.FSC_UsuarioSubgerente__c == null && cambio.FSC_UsuarioGerente__c == null) {
-					throw new AuraHandledException('Agregue un Subgerente o Gerente activo a las colas de ' + producto + '.');
-				}
-				// Ambos campos deben resolver un usuario; una sola opción disponible sigue siendo válida.
-				if (cambio.FSC_UsuarioSubgerente__c == null)
-					cambio.FSC_UsuarioSubgerente__c = cambio.FSC_UsuarioGerente__c;
-				if (cambio.FSC_UsuarioGerente__c == null)
-					cambio.FSC_UsuarioGerente__c = cambio.FSC_UsuarioSubgerente__c;
-			} else if (instancia == COMITE_I) {
-				asignarRol(cambio, 'VPEjecutivo', producto, colas, miembros, usuarios, true);
-				asignarRol(cambio, 'VPBancaEmpresarial', producto, colas, miembros, usuarios, false);
-				asignarRol(cambio, 'VPBancaPersonal', producto, colas, miembros, usuarios, false);
-				if (cambio.FSC_UsuarioVPBancaEmpresarial__c == null && cambio.FSC_UsuarioVPBancaPersonal__c == null) {
-					throw new AuraHandledException('Agregue un VP de Banca activo a las colas de ' + producto + '.');
-				}
-				if (cambio.FSC_UsuarioVPBancaEmpresarial__c == null)
-					cambio.FSC_UsuarioVPBancaEmpresarial__c = cambio.FSC_UsuarioVPBancaPersonal__c;
-				if (cambio.FSC_UsuarioVPBancaPersonal__c == null)
-					cambio.FSC_UsuarioVPBancaPersonal__c = cambio.FSC_UsuarioVPBancaEmpresarial__c;
-			} else if (instancia == COMITE_II || instancia == SUPERIOR) {
-				String colaComite = 'FSC_ColaComite' + (instancia == COMITE_II ? 'II_' : 'III_') + producto;
-				cambio.FSC_UsuarioComite__c = elegir(candidatos(colas, miembros, colaComite), colaComite, true);
-				usuarios.add(cambio.FSC_UsuarioComite__c);
-			}
+			asignarResponsablesInstancia(cambio, instancia, producto, colas, miembros, usuarios);
 			responsables.put(solicitud.Id, usuarios);
 			cambios.add(cambio);
 		}
@@ -191,6 +186,92 @@ public without sharing class FSC_InstanciasCreditoService {
 		return resultado;
 	}
 
+	private static Map<String, Group> consultarGruposElegibles() {
+		Set<String> respaldos = new Set<String>();
+		for (List<String> nombres : GRUPOS_RESPALDO_ROL.values())
+			respaldos.addAll(nombres);
+		Map<String, Group> colas = new Map<String, Group>();
+		for (Group cola : [
+			SELECT Id, DeveloperName
+			FROM Group
+			WHERE (Type = 'Queue' AND DeveloperName LIKE 'FSC_Cola%') OR DeveloperName IN :respaldos
+		]) {
+			colas.put(cola.DeveloperName, cola);
+		}
+		return colas;
+	}
+
+	private static void asignarResponsablesInstancia(
+		ResidentialLoanApplication cambio,
+		String instancia,
+		String producto,
+		Map<String, Group> colas,
+		Map<Id, Set<Id>> miembros,
+		Set<Id> usuarios
+	) {
+		if (instancia == ANALISTA_GERENCIA) {
+			Set<Id> candidatosGerencia = new Set<Id>();
+			candidatosGerencia.addAll(candidatosRol(colas, miembros, 'Subgerentes', producto));
+			candidatosGerencia.addAll(candidatosRol(colas, miembros, 'Gerentes', producto));
+			if (candidatosGerencia.isEmpty()) {
+				throw new AuraHandledException('Agregue un Subgerente o Gerente activo a las colas de ' + producto + '.');
+			}
+			Id elegidoGerencia = elegir(candidatosGerencia, 'FSC_ColaSubgerentes_' + producto + ' / FSC_ColaGerentes_' + producto, true);
+			cambio.FSC_UsuarioSubgerente__c = elegidoGerencia;
+			cambio.FSC_UsuarioGerente__c = elegidoGerencia;
+			usuarios.add(elegidoGerencia);
+		} else if (instancia == GERENCIA) {
+			asignarRol(cambio, 'Subgerentes', producto, colas, miembros, usuarios, true);
+			asignarRol(cambio, 'Gerentes', producto, colas, miembros, usuarios, true);
+			if (cambio.FSC_UsuarioSubgerente__c == null && cambio.FSC_UsuarioGerente__c == null) {
+				throw new AuraHandledException('Agregue un Subgerente o Gerente activo a las colas de ' + producto + '.');
+			}
+			// Ambos campos deben resolver un usuario; una sola opción disponible sigue siendo válida.
+			if (cambio.FSC_UsuarioSubgerente__c == null)
+				cambio.FSC_UsuarioSubgerente__c = cambio.FSC_UsuarioGerente__c;
+			if (cambio.FSC_UsuarioGerente__c == null)
+				cambio.FSC_UsuarioGerente__c = cambio.FSC_UsuarioSubgerente__c;
+		} else if (instancia == COMITE_I) {
+			Set<Id> candidatosVpEjecutivo = candidatosRol(colas, miembros, 'VPEjecutivo', producto);
+			if (!candidatosVpEjecutivo.isEmpty()) {
+				asignarRol(cambio, 'VPEjecutivo', producto, colas, miembros, usuarios, true);
+				asignarRol(cambio, 'VPBancaEmpresarial', producto, colas, miembros, usuarios, false);
+				asignarRol(cambio, 'VPBancaPersonal', producto, colas, miembros, usuarios, false);
+				if (cambio.FSC_UsuarioVPBancaEmpresarial__c == null && cambio.FSC_UsuarioVPBancaPersonal__c == null) {
+					throw new AuraHandledException('Agregue un VP de Banca activo a las colas de ' + producto + '.');
+				}
+			} else {
+				// Respaldo institucional a FSC_ColaComiteI_<Producto> cuando el ambiente aún no tiene colas VP separadas.
+				String colaComiteI = 'FSC_ColaComiteI_' + producto;
+				Id representante = elegir(candidatos(colas, miembros, colaComiteI), colaComiteI, true);
+				cambio.FSC_UsuarioVPEjecutivo__c = representante;
+				cambio.FSC_UsuarioVPBancaEmpresarial__c = representante;
+				cambio.FSC_UsuarioVPBancaPersonal__c = representante;
+				usuarios.add(representante);
+			}
+			if (cambio.FSC_UsuarioVPBancaEmpresarial__c == null)
+				cambio.FSC_UsuarioVPBancaEmpresarial__c = cambio.FSC_UsuarioVPBancaPersonal__c;
+			if (cambio.FSC_UsuarioVPBancaPersonal__c == null)
+				cambio.FSC_UsuarioVPBancaPersonal__c = cambio.FSC_UsuarioVPBancaEmpresarial__c;
+		} else if (instancia == COMITE_II || instancia == SUPERIOR) {
+			String colaComite = 'FSC_ColaComite' + (instancia == COMITE_II ? 'II_' : 'III_') + producto;
+			cambio.FSC_UsuarioComite__c = elegir(candidatos(colas, miembros, colaComite), colaComite, true);
+			usuarios.add(cambio.FSC_UsuarioComite__c);
+		}
+	}
+
+	private static Set<Id> candidatosRol(Map<String, Group> colas, Map<Id, Set<Id>> miembros, String rol, String producto) {
+		Set<Id> encontrados = new Set<Id>(candidatos(colas, miembros, 'FSC_Cola' + rol + '_' + producto));
+		if (encontrados.isEmpty() && GRUPOS_RESPALDO_ROL.containsKey(rol)) {
+			for (String respaldo : GRUPOS_RESPALDO_ROL.get(rol)) {
+				encontrados.addAll(candidatos(colas, miembros, respaldo));
+				if (!encontrados.isEmpty())
+					break;
+			}
+		}
+		return encontrados;
+	}
+
 	private static void asignarRol(
 		ResidentialLoanApplication solicitud,
 		String rol,
@@ -201,7 +282,7 @@ public without sharing class FSC_InstanciasCreditoService {
 		Boolean obligatorio
 	) {
 		String nombre = 'FSC_Cola' + rol + '_' + producto;
-		Id usuario = elegir(candidatos(colas, miembros, nombre), nombre, obligatorio);
+		Id usuario = elegir(candidatosRol(colas, miembros, rol, producto), nombre, obligatorio);
 		solicitud.put(CAMPOS_ROL.get(rol), usuario);
 		if (usuario != null)
 			usuarios.add(usuario);
@@ -341,13 +422,145 @@ public without sharing class FSC_InstanciasCreditoService {
 			'ComiteSuperior' => new List<String>{ 'ComiteIII' }
 		};
 		Set<String> nombres = new Set<String>();
-		for (String nombre : nombresPorPaso.get(paso))
+		for (String nombre : nombresPorPaso.get(paso)) {
 			nombres.add('FSC_Cola' + nombre + '_' + producto);
-		List<Group> colas = [SELECT Id, DeveloperName FROM Group WHERE DeveloperName IN :nombres AND Type = 'Queue'];
+			if (GRUPOS_RESPALDO_ROL.containsKey(nombre))
+				nombres.addAll(GRUPOS_RESPALDO_ROL.get(nombre));
+		}
+		List<Group> colas = [SELECT Id, DeveloperName FROM Group WHERE DeveloperName IN :nombres];
 		Set<Id> usuarios = new Set<Id>();
 		for (Set<Id> miembros : miembrosActivos(colas).values())
 			usuarios.addAll(miembros);
 		return usuarios;
+	}
+
+	public static Boolean esSubetapaPreviaAComite(String subetapaAnalisis, Boolean documentacionValidadaAnalista) {
+		String subetapaEfectiva = String.isBlank(subetapaAnalisis)
+			? (documentacionValidadaAnalista == true ? 'Realizar Evaluación' : 'Validación de Documentos')
+			: subetapaAnalisis;
+		return SUBETAPAS_PREVIAS_COMITE.contains(subetapaEfectiva);
+	}
+
+	public static void cambiarInstanciaManual(Id solicitudId, String nuevaInstancia, String motivo, Id ejecutorUserId) {
+		if (solicitudId == null) {
+			throw new AuraHandledException('Solicitud requerida.');
+		}
+		if (String.isBlank(nuevaInstancia) || !new Set<String>(TODAS_INSTANCIAS).contains(nuevaInstancia.trim())) {
+			throw new AuraHandledException('Seleccione una instancia o comité de aprobación válido.');
+		}
+		if (String.isBlank(motivo)) {
+			throw new AuraHandledException('Debe ingresar el motivo del cambio de instancia.');
+		}
+		String motivoLimpio = motivo.trim();
+		if (motivoLimpio.length() > 1000) {
+			throw new AuraHandledException('El motivo no puede exceder 1000 caracteres.');
+		}
+		String instanciaDestino = nuevaInstancia.trim();
+
+		ResidentialLoanApplication solicitud = [
+			SELECT
+				Id,
+				Status,
+				RecordType.DeveloperName,
+				FSC_Subestado__c,
+				FSC_SubetapaAnalisis__c,
+				FSC_DocumentacionValidadaAnalista__c,
+				FSC_InstanciaAprobacion__c,
+				FSC_InstanciaOriginal__c,
+				FSC_CreditoAprobado__c,
+				FSC_Aprobado_con_Condiciones__c,
+				FSC_SolicitudAprobadaPorComite__c,
+				FSC_RevisionAnalistaCompleta__c,
+				FSC_DebeRevisarComite__c
+			FROM ResidentialLoanApplication
+			WHERE Id = :solicitudId
+			FOR UPDATE
+		];
+
+		if (
+			solicitud.Status != 'En proceso' ||
+			solicitud.FSC_Subestado__c != 'Análisis de crédito' ||
+			solicitud.FSC_CreditoAprobado__c == true ||
+			solicitud.FSC_Aprobado_con_Condiciones__c == true ||
+			solicitud.FSC_SolicitudAprobadaPorComite__c == true ||
+			solicitud.FSC_RevisionAnalistaCompleta__c == true ||
+			solicitud.FSC_DebeRevisarComite__c == true ||
+			!esSubetapaPreviaAComite(solicitud.FSC_SubetapaAnalisis__c, solicitud.FSC_DocumentacionValidadaAnalista__c)
+		) {
+			throw new AuraHandledException(
+				'Solo es posible cambiar el comité o instancia mientras la solicitud esté en Análisis de crédito antes de ingresar a aprobación de Comité.'
+			);
+		}
+
+		List<ProcessInstanceWorkitem> pendientes = [
+			SELECT Id, ProcessInstanceId, ProcessInstance.ProcessDefinition.DeveloperName
+			FROM ProcessInstanceWorkitem
+			WHERE ProcessInstance.TargetObjectId = :solicitudId
+		];
+		if (pendientes.isEmpty()) {
+			throw new AuraHandledException('La solicitud no tiene un proceso de aprobación de análisis activo.');
+		}
+		for (ProcessInstanceWorkitem wi : pendientes) {
+			String procesoDev = wi.ProcessInstance.ProcessDefinition.DeveloperName;
+			if (procesoDev == PROCESO && pasoPendiente(wi.ProcessInstanceId) != 'Analista') {
+				throw new AuraHandledException('La solicitud ya ingresó a la etapa de aprobación de Comité o Gerencia y no puede cambiarse.');
+			}
+			if (procesoDev == 'FSC_ComiteDeCredito') {
+				throw new AuraHandledException('La solicitud ya ingresó a la etapa de aprobación de Comité y no puede cambiarse.');
+			}
+		}
+
+		if (solicitud.FSC_InstanciaAprobacion__c == instanciaDestino) {
+			throw new AuraHandledException('La solicitud ya tiene asignada la instancia ' + instanciaDestino + '.');
+		}
+
+		String producto = solicitud.RecordType.DeveloperName.substringAfter('FSC_Solicitud_Credito_');
+		if (!new Set<String>{ 'Consumo', 'Hipotecario', 'Vehiculo', 'PYME' }.contains(producto)) {
+			throw new AuraHandledException('Este tipo de solicitud no utiliza la matriz de instancias de aprobación.');
+		}
+
+		Map<String, Group> colas = consultarGruposElegibles();
+		Map<Id, Set<Id>> miembros = miembrosActivos(colas.values());
+		Set<Id> usuarios = new Set<Id>();
+
+		Id actorCambio = ejecutorUserId != null ? ejecutorUserId : UserInfo.getUserId();
+		String instanciaAnterior = String.isBlank(solicitud.FSC_InstanciaAprobacion__c) ? 'Sin instancia' : solicitud.FSC_InstanciaAprobacion__c;
+		String instanciaOriginal = String.isBlank(solicitud.FSC_InstanciaOriginal__c)
+			? solicitud.FSC_InstanciaAprobacion__c
+			: solicitud.FSC_InstanciaOriginal__c;
+
+		ResidentialLoanApplication cambio = new ResidentialLoanApplication(
+			Id = solicitud.Id,
+			FSC_InstanciaAprobacion__c = instanciaDestino,
+			FSC_InstanciaAsignadaManual__c = true,
+			FSC_InstanciaOriginal__c = instanciaOriginal,
+			FSC_MotivoCambioInstancia__c = motivoLimpio,
+			FSC_UsuarioCambioInstancia__c = actorCambio,
+			FSC_FechaCambioInstancia__c = System.now(),
+			FSC_UsuarioSubgerente__c = null,
+			FSC_UsuarioGerente__c = null,
+			FSC_UsuarioVPEjecutivo__c = null,
+			FSC_UsuarioVPBancaEmpresarial__c = null,
+			FSC_UsuarioVPBancaPersonal__c = null,
+			FSC_UsuarioComite__c = null
+		);
+
+		asignarResponsablesInstancia(cambio, instanciaDestino, producto, colas, miembros, usuarios);
+		update cambio;
+		if (!usuarios.isEmpty()) {
+			compartir(new Map<Id, Set<Id>>{ solicitud.Id => usuarios });
+		}
+
+		insert new FSC_HistorialDevolucionCredito__c(
+			FSC_SolicitudDeCredito__c = solicitud.Id,
+			FSC_NumeroDevolucion__c = 0,
+			FSC_TipoEvento__c = 'Cambio de Comité / Instancia',
+			FSC_FechaHora__c = System.now(),
+			FSC_UsuarioEjecutor__c = actorCambio,
+			FSC_RolOrigen__c = 'Gerencia / Subgerencia de Crédito',
+			FSC_Comentarios__c = ('Cambio manual de instancia: ' + instanciaAnterior + ' → ' + instanciaDestino + '. Motivo: ' + motivoLimpio)
+				.abbreviate(4000)
+		);
 	}
 
 	public static Boolean reasignarAnalisis(Id solicitudId, Boolean enviarASupervisor, String motivo) {
@@ -420,7 +633,10 @@ public without sharing class FSC_InstanciasCreditoService {
 					.get(solicitud.RecordTypeId)
 					.getDeveloperName()
 					.substringAfter('FSC_Solicitud_Credito_');
-				if (resolverInstancia(producto, cotizacion.monto) != solicitud.FSC_InstanciaAprobacion__c) {
+				if (
+					solicitud.FSC_InstanciaAsignadaManual__c != true &&
+					resolverInstancia(producto, cotizacion.monto) != solicitud.FSC_InstanciaAprobacion__c
+				) {
 					solicitud.addError(
 						'La tasa de cambio modificó la instancia requerida. Devuelva la solicitud a Negocio para recalcular sus aprobaciones.'
 					);
@@ -439,7 +655,9 @@ public without sharing class FSC_InstanciasCreditoService {
 			Boolean soloCambioAsignacion =
 				(solicitud.FSC_UsuarioAnalista__c != anterior.FSC_UsuarioAnalista__c ||
 				solicitud.FSC_UsuarioSupervisor__c != anterior.FSC_UsuarioSupervisor__c ||
-				solicitud.FSC_DebeRevisarSupervisor__c != anterior.FSC_DebeRevisarSupervisor__c) &&
+				solicitud.FSC_DebeRevisarSupervisor__c != anterior.FSC_DebeRevisarSupervisor__c ||
+				solicitud.FSC_InstanciaAprobacion__c != anterior.FSC_InstanciaAprobacion__c ||
+				solicitud.FSC_InstanciaAsignadaManual__c != anterior.FSC_InstanciaAsignadaManual__c) &&
 				solicitud.FSC_Monto__c == anterior.FSC_Monto__c &&
 				solicitud.FSC_Moneda__c == anterior.FSC_Moneda__c &&
 				solicitud.RecordTypeId == anterior.RecordTypeId;

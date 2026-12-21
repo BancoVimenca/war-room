@@ -25,6 +25,11 @@
                 <label>Reenvío Oficial</label>
             </value>
             <value>
+                <fullName>Reenvío a Análisis de Crédito</fullName>
+                <default>false</default>
+                <label>Reenvío a Análisis de Crédito</label>
+            </value>
+            <value>
                 <fullName>Validación de Documentos</fullName>
                 <default>false</default>
                 <label>Validación de Documentos</label>
@@ -63,6 +68,11 @@
                 <fullName>Rechazo</fullName>
                 <default>false</default>
                 <label>Rechazo</label>
+            </value>
+            <value>
+                <fullName>Cambio de Comité / Instancia</fullName>
+                <default>false</default>
+                <label>Cambio de Comité / Instancia</label>
             </value>
         </valueSetDefinition>
     </valueSet>

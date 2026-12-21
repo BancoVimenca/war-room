@@ -230,4 +230,150 @@ private class FSC_InstanciasCreditoServiceTest {
         Test.stopTest();
         System.assert(String.isBlank(paso));
     }
+
+    @IsTest
+    static void cambiaInstanciaManualSubiendoYBajandoEnLasTresSubetapasPrevias() {
+        ResidentialLoanApplication consumo = solicitud('Consumo', 80000);
+        consumo.FSC_DocumentacionValidadaAnalista__c = false;
+        ResidentialLoanApplication pyme = solicitud('PYME', 1500000);
+        insert new List<ResidentialLoanApplication>{consumo, pyme};
+
+        FSC_InstanciasCreditoService.iniciar(entradas(new List<ResidentialLoanApplication>{consumo, pyme}));
+        ProcessInstanceWorkitem wiOriginal = [
+            SELECT Id, ActorId
+            FROM ProcessInstanceWorkitem
+            WHERE ProcessInstance.TargetObjectId = :consumo.Id
+            LIMIT 1
+        ];
+
+        Test.startTest();
+        // 1. En Validación de Documentos: subir Consumo de Analista a Comité I (prueba respaldo VP hacia PYME)
+        FSC_InstanciasCreditoService.cambiarInstanciaManual(
+            consumo.Id,
+            FSC_InstanciasCreditoService.COMITE_I,
+            'Escalamiento preventivo por riesgo sectorial',
+            UserInfo.getUserId()
+        );
+        // 2. Pasar a Realizar Evaluación y cambiar a Comité Superior
+        update new ResidentialLoanApplication(
+            Id = consumo.Id,
+            FSC_DocumentacionValidadaAnalista__c = true,
+            FSC_SubetapaAnalisis__c = 'Realizar Evaluación'
+        );
+        FSC_InstanciasCreditoService.cambiarInstanciaManual(
+            consumo.Id,
+            FSC_InstanciasCreditoService.SUPERIOR,
+            'Requiere Comité Superior por exposición vinculada',
+            UserInfo.getUserId()
+        );
+        // 3. Pasar a En Revisión Supervisor y bajar a Subgerente + Gerente
+        update new ResidentialLoanApplication(
+            Id = consumo.Id,
+            FSC_DebeRevisarSupervisor__c = true,
+            FSC_SubetapaAnalisis__c = 'En Revisión Supervisor'
+        );
+        FSC_InstanciasCreditoService.cambiarInstanciaManual(
+            consumo.Id,
+            FSC_InstanciasCreditoService.GERENCIA,
+            'Ajuste a instancia de Gerencia tras revisión de garantías',
+            UserInfo.getUserId()
+        );
+        // 4. Bajar PYME de Comité I a Analista + Subgerente o Gerente y luego a Analista
+        FSC_InstanciasCreditoService.cambiarInstanciaManual(
+            pyme.Id,
+            FSC_InstanciasCreditoService.ANALISTA_GERENCIA,
+            'Bajada a Gerencia autorizada',
+            UserInfo.getUserId()
+        );
+        FSC_InstanciasCreditoService.cambiarInstanciaManual(
+            pyme.Id,
+            FSC_InstanciasCreditoService.ANALISTA,
+            'Bajada final a Analista',
+            UserInfo.getUserId()
+        );
+        Test.stopTest();
+
+        ResidentialLoanApplication consumoFinal = [
+            SELECT
+                FSC_InstanciaAprobacion__c,
+                FSC_InstanciaAsignadaManual__c,
+                FSC_InstanciaOriginal__c,
+                FSC_MotivoCambioInstancia__c,
+                FSC_UsuarioCambioInstancia__c,
+                FSC_FechaCambioInstancia__c,
+                FSC_UsuarioSubgerente__c,
+                FSC_UsuarioGerente__c,
+                FSC_UsuarioComite__c,
+                FSC_UsuarioVPEjecutivo__c
+            FROM ResidentialLoanApplication
+            WHERE Id = :consumo.Id
+        ];
+        System.assertEquals(FSC_InstanciasCreditoService.GERENCIA, consumoFinal.FSC_InstanciaAprobacion__c);
+        System.assertEquals(true, consumoFinal.FSC_InstanciaAsignadaManual__c);
+        System.assertEquals(FSC_InstanciasCreditoService.ANALISTA, consumoFinal.FSC_InstanciaOriginal__c);
+        System.assertEquals('Ajuste a instancia de Gerencia tras revisión de garantías', consumoFinal.FSC_MotivoCambioInstancia__c);
+        System.assertEquals(UserInfo.getUserId(), consumoFinal.FSC_UsuarioCambioInstancia__c);
+        System.assertNotEquals(null, consumoFinal.FSC_FechaCambioInstancia__c);
+        System.assertNotEquals(null, consumoFinal.FSC_UsuarioSubgerente__c);
+        System.assertNotEquals(null, consumoFinal.FSC_UsuarioGerente__c);
+        System.assertEquals(null, consumoFinal.FSC_UsuarioComite__c);
+        System.assertEquals(null, consumoFinal.FSC_UsuarioVPEjecutivo__c);
+
+        ProcessInstanceWorkitem wiDespues = [
+            SELECT Id, ActorId
+            FROM ProcessInstanceWorkitem
+            WHERE ProcessInstance.TargetObjectId = :consumo.Id
+            LIMIT 1
+        ];
+        System.assertEquals(wiOriginal.Id, wiDespues.Id, 'Debe conservar el mismo workitem activo sin reiniciar el trabajo del analista.');
+
+        // Validar que completarAprobacion respeta FSC_InstanciaAsignadaManual__c sin arrojar addError por discrepancia de monto
+        ResidentialLoanApplication antesDecision = solicitud('Consumo', 80000);
+        antesDecision.Id = consumo.Id;
+        antesDecision.FSC_MontoComite__c = 80000;
+        antesDecision.FSC_InstanciaAprobacion__c = consumoFinal.FSC_InstanciaAprobacion__c;
+        antesDecision.FSC_InstanciaAsignadaManual__c = true;
+        antesDecision.FSC_RevisionAnalistaCompleta__c = false;
+        antesDecision.FSC_CreditoAprobado__c = false;
+        ResidentialLoanApplication despuesDecision = antesDecision.clone(true, false, false, false);
+        despuesDecision.FSC_RevisionAnalistaCompleta__c = true;
+        despuesDecision.FSC_CreditoAprobado__c = true;
+        FSC_InstanciasCreditoService.completarAprobacion(
+            new List<ResidentialLoanApplication>{despuesDecision},
+            new Map<Id, ResidentialLoanApplication>{antesDecision.Id => antesDecision}
+        );
+        System.assert(!despuesDecision.hasErrors(), 'No debe bloquear aprobación final cuando la instancia fue asignada manualmente.');
+        System.assertEquals('15', despuesDecision.FSC_CodigoAprobacion__c, 'Debe estampar el código Abanks de la instancia manual.');
+
+        Integer eventosAuditoria = [
+            SELECT COUNT()
+            FROM FSC_HistorialDevolucionCredito__c
+            WHERE FSC_SolicitudDeCredito__c = :consumo.Id AND FSC_TipoEvento__c = 'Cambio de Comité / Instancia'
+        ];
+        System.assertEquals(3, eventosAuditoria);
+    }
+
+    @IsTest
+    static void bloqueaCambioInstanciaCuandoYaEntroAComiteOPorValidaciones() {
+        ResidentialLoanApplication rla = solicitud('Consumo', 300000);
+        insert rla;
+        FSC_InstanciasCreditoService.iniciar(entradas(new List<ResidentialLoanApplication>{rla}));
+
+        Integer fallos = 0;
+        try { FSC_InstanciasCreditoService.cambiarInstanciaManual(null, 'Comité II', 'Motivo', null); }
+        catch (AuraHandledException ex) { fallos++; }
+        try { FSC_InstanciasCreditoService.cambiarInstanciaManual(rla.Id, 'Instancia Inexistente', 'Motivo', null); }
+        catch (AuraHandledException ex) { fallos++; }
+        try { FSC_InstanciasCreditoService.cambiarInstanciaManual(rla.Id, 'Comité II', '', null); }
+        catch (AuraHandledException ex) { fallos++; }
+        try { FSC_InstanciasCreditoService.cambiarInstanciaManual(rla.Id, FSC_InstanciasCreditoService.ANALISTA_GERENCIA, 'Misma instancia', null); }
+        catch (AuraHandledException ex) { fallos++; }
+
+        // Simular que ya entró a Comité o Instancia de Aprobación
+        update new ResidentialLoanApplication(Id = rla.Id, FSC_SubetapaAnalisis__c = 'Comité o Instancia de Aprobación');
+        try { FSC_InstanciasCreditoService.cambiarInstanciaManual(rla.Id, 'Comité II', 'Intento tardío', null); }
+        catch (AuraHandledException ex) { fallos++; }
+
+        System.assertEquals(5, fallos, 'Deben rechazarse todas las invocaciones inválidas o fuera de etapa.');
+    }
 }

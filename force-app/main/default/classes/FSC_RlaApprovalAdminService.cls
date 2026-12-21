@@ -186,6 +186,7 @@ public without sharing class FSC_RlaApprovalAdminService {
 			FSC_DocumentacionValidadaAnalista__c = false,
 			FSC_RevisionAnalistaCompleta__c = false,
 			FSC_InstanciaAprobacion__c = null,
+			FSC_InstanciaAsignadaManual__c = false,
 			FSC_DebeRevisarSupervisor__c = false,
 			FSC_DebeRevisarComite__c = false,
 			FSC_Aprobado_con_Condiciones__c = false,
@@ -324,6 +325,7 @@ public without sharing class FSC_RlaApprovalAdminService {
 		ResidentialLoanApplication rlaUpd = new ResidentialLoanApplication(
 			Id = residentialLoanApplicationId,
 			FSC_InstanciaAprobacion__c = null,
+			FSC_InstanciaAsignadaManual__c = false,
 			FSC_RevisionAnalistaCompleta__c = false,
 			FSC_DebeRevisarComite__c = false,
 			FSC_DebeRevisarSupervisor__c = false,
