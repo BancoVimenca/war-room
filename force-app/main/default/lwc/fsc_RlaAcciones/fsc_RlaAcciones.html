@@ -153,6 +153,17 @@
 							<span class="text">Puede reasignar el proceso de aprobación actual.</span>
 						</div>
 					</template>
+
+					<template if:true={showCambiarInstanciaComite}>
+						<div class="banner warning">
+							<span class="icon">🔄</span>
+							<span class="text">
+								Gerencia / Subgerencia: Puede cambiar el comité o instancia de aprobación actual
+								<template if:true={currentCreditInstance}> (<strong>{currentCreditInstance}</strong>)</template>
+								mientras la solicitud aún no ingrese a la etapa de aprobación de Comité.
+							</span>
+						</div>
+					</template>
 				</template>
 
 				<!-- Enviar a archivo y custodia de valores -->
@@ -639,6 +650,17 @@
 									variant="neutral"
 									label="Reasignar"
 									onclick={openModalReasignar}>
+								</lightning-button>
+							</div>
+						</template>
+
+						<template if:true={showCambiarInstanciaComite}>
+							<div class="btnRow center">
+								<lightning-button
+									variant="neutral"
+									label="Cambiar comité / instancia"
+									onclick={openModalCambiarInstancia}
+									disabled={loading}>
 								</lightning-button>
 							</div>
 						</template>
@@ -2637,6 +2659,66 @@
 						label="Enviar a revisión"
 						onclick={handleConfirmarReenvioAnalisis}
 						disabled={loading}></lightning-button>
+				</footer>
+			</div>
+		</section>
+		<div class="slds-backdrop slds-backdrop_open"></div>
+	</template>
+
+	<template if:true={showModalCambiarInstancia}>
+		<section
+			role="dialog"
+			tabindex="-1"
+			aria-modal="true"
+			aria-labelledby="titulo-cambiar-instancia"
+			class="slds-modal slds-fade-in-open">
+			<div class="slds-modal__container">
+				<header class="slds-modal__header">
+					<h2
+						id="titulo-cambiar-instancia"
+						class="slds-text-heading_medium">
+						Cambiar comité / instancia de aprobación
+					</h2>
+				</header>
+				<div class="slds-modal__content slds-p-around_medium">
+					<template if:true={currentCreditInstance}>
+						<p class="slds-text-body_small slds-m-bottom_small">
+							Instancia actual: <strong>{currentCreditInstance}</strong>. El avance del Analista/Supervisor se conservará intacto y los aprobadores de la nueva instancia se asignarán automáticamente según las colas institucionales.
+						</p>
+					</template>
+					<lightning-combobox
+						name="nuevaInstancia"
+						label="Nueva instancia o comité"
+						placeholder="Seleccione una opción..."
+						value={nuevaInstanciaSeleccionada}
+						options={instanciasOptions}
+						onchange={handleNuevaInstanciaChange}
+						required>
+					</lightning-combobox>
+					<lightning-textarea
+						class="slds-m-top_small"
+						name="motivoCambioInstancia"
+						label="Motivo del cambio"
+						value={motivoCambioInstancia}
+						onchange={handleMotivoCambioInstanciaChange}
+						max-length="1000"
+						required>
+					</lightning-textarea>
+				</div>
+				<footer class="slds-modal__footer">
+					<lightning-button
+						variant="neutral"
+						label="Cancelar"
+						onclick={closeModalCambiarInstancia}
+						disabled={loading}>
+					</lightning-button>
+					<lightning-button
+						class="slds-m-left_small"
+						variant="brand"
+						label="Guardar cambio"
+						onclick={handleGuardarCambioInstancia}
+						disabled={loading}>
+					</lightning-button>
 				</footer>
 			</div>
 		</section>

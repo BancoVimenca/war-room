@@ -183,6 +183,33 @@ private class FSC_RlaApprovalAdminClientTest {
 	}
 
 	@IsTest
+	static void changeCreditInstance_callsNamedCredentialAndValidatesArgs() {
+		Test.setMock(HttpCalloutMock.class, new SuccessMock('Motivo gerencial'));
+
+		Test.startTest();
+		FSC_RlaApprovalAdminClient.changeCreditInstance(UserInfo.getUserId(), 'Comité II', 'Motivo gerencial', UserInfo.getUserId());
+		Test.stopTest();
+
+		Integer fallos = 0;
+		try {
+			FSC_RlaApprovalAdminClient.changeCreditInstance(null, 'Comité II', 'Motivo', null);
+		} catch (AuraHandledException ex) {
+			fallos++;
+		}
+		try {
+			FSC_RlaApprovalAdminClient.changeCreditInstance(UserInfo.getUserId(), '', 'Motivo', null);
+		} catch (AuraHandledException ex) {
+			fallos++;
+		}
+		try {
+			FSC_RlaApprovalAdminClient.changeCreditInstance(UserInfo.getUserId(), 'Comité II', '', null);
+		} catch (AuraHandledException ex) {
+			fallos++;
+		}
+		Assert.areEqual(3, fallos);
+	}
+
+	@IsTest
 	static void validatesRequiredArguments() {
 		assertThrowsNullSupervisor();
 		assertThrowsBlankAnalystReason();
