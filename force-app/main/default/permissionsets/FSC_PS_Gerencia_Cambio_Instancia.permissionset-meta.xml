@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <classAccesses>
+        <apexClass>FSC_RlaAccionesController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
+        <apexClass>FSC_RlaChangeInstanceAdminRest</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <customPermissions>
+        <enabled>true</enabled>
+        <name>FSC_CP_Cambiar_Instancia_Credito</name>
+    </customPermissions>
+    <description>SOL-0518: Habilita el botón Cambiar comité / instancia en Solicitudes de Crédito para Gerencia y Subgerencia de Crédito mientras la solicitud esté en Análisis de crédito antes de entrar a la etapa de aprobación de Comité.</description>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>ResidentialLoanApplication.FSC_FechaCambioInstancia__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>ResidentialLoanApplication.FSC_InstanciaAprobacion__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>ResidentialLoanApplication.FSC_InstanciaAsignadaManual__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>ResidentialLoanApplication.FSC_InstanciaOriginal__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>ResidentialLoanApplication.FSC_MotivoCambioInstancia__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>ResidentialLoanApplication.FSC_UsuarioCambioInstancia__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>FSC - Gerencia Cambio de Instancia / Comité</label>
+</PermissionSet>

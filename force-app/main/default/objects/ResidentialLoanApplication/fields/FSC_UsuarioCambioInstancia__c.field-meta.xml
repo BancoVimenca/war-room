@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FSC_UsuarioCambioInstancia__c</fullName>
+    <deleteConstraint>SetNull</deleteConstraint>
+    <description>SOL-0518: Usuario de Gerencia/Subgerencia o Administrador que realizó el último cambio manual de comité o instancia de aprobación.</description>
+    <inlineHelpText>Usuario que ejecutó el cambio manual de comité o instancia.</inlineHelpText>
+    <label>Usuario cambio de instancia</label>
+    <referenceTo>User</referenceTo>
+    <relationshipName>Solicitudes_Cambio_Instancia</relationshipName>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+    <type>Lookup</type>
+</CustomField>

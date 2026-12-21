@@ -20,6 +20,7 @@ import TIENE_PERMISO_SUPERVISOR_LEGAL from '@salesforce/customPermission/FSC_CP_
 import TIENE_PERMISO_DESEMBOLSO_CREDITOS from '@salesforce/customPermission/FSC_CP_Desembolso_Creditos';
 import TIENE_PERMISO_FORMALIZACION_CREDITOS from '@salesforce/customPermission/FSC_CP_Formalizacion_Creditos';
 import TIENE_PERMISO_BANCA_SEGURO from '@salesforce/customPermission/FSC_CP_BancaSeguro';
+import TIENE_PERMISO_CAMBIAR_INSTANCIA from '@salesforce/customPermission/FSC_CP_Cambiar_Instancia_Credito';
 
 import reintentarListas from '@salesforce/apex/FSC_RlaAccionesController.reintentarListas';
 import reintentarBuro from '@salesforce/apex/FSC_RlaAccionesController.reintentarBuro';
@@ -50,6 +51,8 @@ import aprobarProcesoActual from '@salesforce/apex/FSC_RlaAccionesController.apr
 import rechazarProcesoActual from '@salesforce/apex/FSC_RlaAccionesController.rechazarProcesoActual';
 import rechazarBancaSeguro from '@salesforce/apex/FSC_RlaAccionesController.rechazarBancaSeguro';
 import reasignarProcesoActual from '@salesforce/apex/FSC_RlaAccionesController.reasignarProcesoActual';
+import getOpcionesInstanciaCredito from '@salesforce/apex/FSC_RlaAccionesController.getOpcionesInstanciaCredito';
+import cambiarInstanciaCredito from '@salesforce/apex/FSC_RlaAccionesController.cambiarInstanciaCredito';
 
 import marcarDocCompletaDesembolso from '@salesforce/apex/FSC_RlaAccionesController.marcarDocCompletaDesembolso';
 import getCapturaOperacionesContext from '@salesforce/apex/FSC_RlaAccionesController.getCapturaOperacionesContext';
@@ -345,6 +348,10 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 	@track usuarioReasignadoId = '';
 	@track usuariosOptions = [];
+	@track showModalCambiarInstancia = false;
+	@track nuevaInstanciaSeleccionada = '';
+	@track motivoCambioInstancia = '';
+	@track instanciasOptions = [];
 
 	@track showModalAprobacion = false;
 	@track comentarioAprobacion = '';
@@ -507,6 +514,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		this.showModalCondicionExcepcion = false;
 		this.showModalRechazoExcepcion = false;
 		this.showModalFormalizacionGarantias = false;
+		this.showModalCambiarInstancia = false;
 	}
 
 	@wire(getRecord, { recordId: '$recordId', fields: FIELDS, optionalFields: OPTIONAL_FIELDS })
@@ -1153,6 +1161,35 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 	get allowSupervisorLegal() {
 		return Boolean(TIENE_PERMISO_SUPERVISOR_LEGAL);
+	}
+
+	get allowCambiarInstanciaOrAdmins() {
+		return Boolean(TIENE_PERMISO_CAMBIAR_INSTANCIA) || this.hasAdminPermission;
+	}
+
+	get currentCreditInstance() {
+		return this.approvalContext?.currentCreditInstance || '';
+	}
+
+	get showCambiarInstanciaComite() {
+		const subetapasPermitidas = new Set([
+			'Validación de Documentos',
+			'Realizar Evaluación',
+			'En Revisión Supervisor',
+		]);
+		return (
+			this.allowCambiarInstanciaOrAdmins &&
+			this.status === 'En proceso' &&
+			this.substatus === 'Análisis de crédito' &&
+			subetapasPermitidas.has(this.subetapaAnalisis) &&
+			this.hasActiveApproval &&
+			this.isCreditInstanceApproval &&
+			this.approvalContext.isAnalystStage === true &&
+			!this.approvalContext.isCommitteeStage &&
+			this.debeRevisarComite === false &&
+			this.aprobadoConCond === false &&
+			!this.excepcionBloqueaAccionesOrdinarias
+		);
 	}
 
 	get allowArchivoCustodiaOrAdmins() {
@@ -2149,6 +2186,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			this.showApprovalSection ||
 			this.showAnalystValidationStage ||
 			this.showEnviarRevisionSupervisor ||
+			this.showCambiarInstanciaComite ||
 			this.showEnviarAFirmar ||
 			this.showConsultarEstadoFirma ||
 			this.showPreguntaFormalizacion ||
@@ -2206,6 +2244,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			this.showErrorAPIDesembolso ||
 			this.showApprovalSection ||
 			this.showAnalystValidationStage ||
+			this.showCambiarInstanciaComite ||
 			this.showGestionPlanillaAssignedBanner ||
 			this.showPagaresAssignedBanner ||
 			this.showFormalizacionAssignedBanner ||
@@ -2513,6 +2552,74 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 	handleUsuarioReasignadoChange(event) {
 		this.usuarioReasignadoId = event.detail.value;
+	}
+
+	async openModalCambiarInstancia() {
+		this.loading = true;
+		try {
+			const opciones = await getOpcionesInstanciaCredito({ residentialLoanApplicationId: this.recordId });
+			this.instanciasOptions = opciones || [];
+			this.nuevaInstanciaSeleccionada = '';
+			this.motivoCambioInstancia = '';
+			this.showModalCambiarInstancia = true;
+		} catch (e) {
+			this.showToast('Error', this.getErrorMessage(e, 'No se pudieron cargar las instancias de aprobación.'), 'error');
+		} finally {
+			this.loading = false;
+		}
+	}
+
+	closeModalCambiarInstancia() {
+		if (!this.loading) {
+			this.showModalCambiarInstancia = false;
+		}
+	}
+
+	handleNuevaInstanciaChange(event) {
+		this.nuevaInstanciaSeleccionada = event.detail.value;
+	}
+
+	handleMotivoCambioInstanciaChange(event) {
+		this.motivoCambioInstancia = event.target.value;
+	}
+
+	async handleGuardarCambioInstancia() {
+		const nuevaInstancia = (this.nuevaInstanciaSeleccionada || '').trim();
+		const motivo = (this.motivoCambioInstancia || '').trim();
+		if (!nuevaInstancia) {
+			this.showToast('Error', 'Debe seleccionar la nueva instancia o comité.', 'error');
+			return;
+		}
+		if (!motivo) {
+			this.showToast('Error', 'Debe ingresar el motivo del cambio de comité o instancia.', 'error');
+			return;
+		}
+		if (motivo.length > 1000) {
+			this.showToast('Error', 'El motivo no puede superar los 1,000 caracteres.', 'error');
+			return;
+		}
+
+		this.showModalCambiarInstancia = false;
+		this.loading = true;
+		try {
+			await cambiarInstanciaCredito({
+				residentialLoanApplicationId: this.recordId,
+				nuevaInstancia,
+				motivo,
+			});
+			this.showToast(
+				'Instancia actualizada',
+				`La solicitud fue cambiada a "${nuevaInstancia}" y sus aprobadores fueron asignados.`,
+				'success'
+			);
+			await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
+			await this.refreshAll();
+			this.dispatchEvent(new RefreshEvent());
+		} catch (e) {
+			this.showToast('Error', this.getErrorMessage(e, 'No se pudo cambiar el comité o instancia.'), 'error');
+		} finally {
+			this.loading = false;
+		}
 	}
 
 	async handleGuardarReasignacion() {

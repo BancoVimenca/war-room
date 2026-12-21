@@ -18,6 +18,10 @@ public with sharing class FSC_RlaApprovalAdminClient {
 		'callout:' +
 		NAMED_CREDENTIAL +
 		'/services/apexrest/fsc/rla-approval-admin/client-decision';
+	private static final String CHANGE_INSTANCE_ENDPOINT =
+		'callout:' +
+		NAMED_CREDENTIAL +
+		'/services/apexrest/fsc/rla-approval-admin/change-instance';
 
 	public static void sendToSupervisor(Id residentialLoanApplicationId) {
 		if (residentialLoanApplicationId == null) {
@@ -114,6 +118,29 @@ public with sharing class FSC_RlaApprovalAdminClient {
 			FSC_RlaApprovalAdminService.ACCION_CLIENTE_RECHAZA,
 			comentarioAuditoria,
 			'No se pudo ejecutar el fallback tecnico para registrar el rechazo del cliente.'
+		);
+	}
+
+	public static void changeCreditInstance(Id residentialLoanApplicationId, String nuevaInstancia, String motivo, Id ejecutorUserId) {
+		if (residentialLoanApplicationId == null) {
+			throw new AuraHandledException('Solicitud requerida.');
+		}
+		if (String.isBlank(nuevaInstancia)) {
+			throw new AuraHandledException('Debe seleccionar la nueva instancia o comité.');
+		}
+		if (String.isBlank(motivo)) {
+			throw new AuraHandledException('Motivo requerido.');
+		}
+		Map<String, Object> body = new Map<String, Object>{
+			'residentialLoanApplicationId' => residentialLoanApplicationId,
+			'nuevaInstancia' => nuevaInstancia.trim(),
+			'motivo' => motivo.trim(),
+			'ejecutorUserId' => ejecutorUserId != null ? ejecutorUserId : UserInfo.getUserId()
+		};
+		sendRequest(
+			CHANGE_INSTANCE_ENDPOINT,
+			JSON.serialize(body),
+			'No se pudo cambiar el comité o instancia de aprobación como administrador.'
 		);
 	}
 
