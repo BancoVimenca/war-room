@@ -464,6 +464,14 @@ public with sharing class FSC_DocumentoLegalService {
     return resultado;
   }
 
+  public static Id obtenerPagareIdEnFirmas(Id solicitudId) {
+    if (solicitudId == null) {
+      return null;
+    }
+    Map<String, ContentVersion> documentos = archivos(solicitudId);
+    return documentos.get(PAGARE)?.Id;
+  }
+
   public static Map<String, Object> contexto(Id solicitudId) {
     ResidentialLoanApplication rla = solicitud(solicitudId, false, true);
     Map<String, ContentVersion> documentos = archivos(solicitudId);
@@ -904,7 +912,7 @@ public with sharing class FSC_DocumentoLegalService {
 
   /**
    * Retorna los IDs de solicitudes de Crédito Consumo que tienen al menos una garantía
-   * elegible para salto directo a 'Gestionar firmas'.
+   * elegible para salto directo a 'Gestionar firmas' y no requieren pagaré notarial.
    */
   public static Set<Id> filtrarConsumoSaltoDirectoFirmas(Set<Id> solicitudIds) {
     Set<Id> elegibles = new Set<Id>();
@@ -913,11 +921,15 @@ public with sharing class FSC_DocumentoLegalService {
     }
     Set<Id> consumoIds = new Set<Id>();
     for (ResidentialLoanApplication rla : [
-      SELECT Id, RecordType.DeveloperName
+      SELECT Id, RecordType.DeveloperName, FSC_RequiereContratoPagareNotarial__c, FSC_Monto__c
       FROM ResidentialLoanApplication
       WHERE Id IN :solicitudIds
     ]) {
-      if (rla.RecordType?.DeveloperName == 'FSC_Solicitud_Credito_Consumo') {
+      if (
+        rla.RecordType?.DeveloperName == 'FSC_Solicitud_Credito_Consumo' &&
+        rla.FSC_RequiereContratoPagareNotarial__c != true &&
+        (rla.FSC_Monto__c == null || rla.FSC_Monto__c <= 2000000)
+      ) {
         consumoIds.add(rla.Id);
       }
     }
