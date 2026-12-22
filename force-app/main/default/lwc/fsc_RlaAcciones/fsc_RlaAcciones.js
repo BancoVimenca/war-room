@@ -149,6 +149,7 @@ import MAX_LOAN_TERM_FIELD from '@salesforce/schema/ResidentialLoanApplication.F
 import TASA_INTERES_APROBADA_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_TasaInteresAprobada__c';
 import CUOTA_APROBADA_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_CuotaAprobada__c';
 import OTRAS_CONDICIONES_COMITE_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_OtrasCondicionesComite__c';
+import REQUIERE_PAGARE_NOTARIAL_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_RequiereContratoPagareNotarial__c';
 import FIRMA_COMPLETADA_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_Firma_completada__c';
 import ENVIADO_A_FIRMAR_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_EnviadoAFirmar__c';
 import DOCUMENTOS_FIRMADOS_FIS_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_DocumentosFirmadosFis__c';
@@ -245,6 +246,7 @@ const FIELDS = [
 	PLAZO_MESES_APROBADO_FIELD,
 	TASA_INTERES_APROBADA_FIELD,
 	OTRAS_CONDICIONES_COMITE_FIELD,
+	REQUIERE_PAGARE_NOTARIAL_FIELD,
 	FIRMA_COMPLETADA_FIELD,
 	ENVIADO_A_FIRMAR_FIELD,
 	DOC_INCOMPLETA_POST_DESEMBOLSO_FIELD,
@@ -338,6 +340,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	@track plazoAprobado;
 	@track tasaAprobada;
 	@track otrasCondicionesComite = '';
+	@track requierePagareNotarialCondicion = false;
 
 	@track motivoDevolver = '';
 	@track devolverContext = 'ANALISIS';
@@ -3971,8 +3974,14 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	openModalCondiciones() {
 		this.montoAprobado = getFieldValue(this.wiredRecordResult?.data, MONTO_APROBADO_FIELD) ?? null;
 		this.plazoAprobado = getFieldValue(this.wiredRecordResult?.data, PLAZO_MESES_APROBADO_FIELD) ?? null;
-		this.tasaAprobada = getFieldValue(this.wiredRecordResult?.data, TASA_INTERES_APROBADA_FIELD) ?? null;
+		this.tasaAprobada =
+			getFieldValue(this.wiredRecordResult?.data, TASA_INTERES_APROBADA_FIELD) ??
+			getFieldValue(this.wiredRecordResult?.data, TASA_INTERES_FIELD) ??
+			null;
 		this.otrasCondicionesComite = getFieldValue(this.wiredRecordResult?.data, OTRAS_CONDICIONES_COMITE_FIELD) ?? '';
+		this.requierePagareNotarialCondicion = Boolean(
+			getFieldValue(this.wiredRecordResult?.data, REQUIERE_PAGARE_NOTARIAL_FIELD)
+		);
 		this.showModalCondiciones = true;
 	}
 
@@ -4044,6 +4053,9 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	handleOtrasCondicionesComiteChange(e) {
 		this.otrasCondicionesComite = e.target.value;
 	}
+	handleRequierePagareNotarialCondicionChange(e) {
+		this.requierePagareNotarialCondicion = e.target.checked;
+	}
 
 	sanitizeTasaAprobada(value) {
 		const valueWithoutCommas = String(value ?? '').replace(/,/g, '');
@@ -4111,6 +4123,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 				plazoMesesAprobado: this.plazoAprobado ? Number(this.plazoAprobado) : null,
 				tasaInteresAprobada: this.tasaAprobada ? Number(this.tasaAprobada) : null,
 				otrasCondicionesComite: this.otrasCondicionesComite || null,
+				requierePagareNotarial: this.requierePagareNotarialCondicion,
 			});
 
 			this.showToast('Actualizado', 'Aprobado con condición.', 'success');
