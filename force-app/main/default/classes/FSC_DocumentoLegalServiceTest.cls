@@ -865,4 +865,71 @@ private class FSC_DocumentoLegalServiceTest {
       'Consumo con Carta de Compromiso debe quedar asignado al Oficial (OwnerId) en Formalización'
     );
   }
+
+  @IsTest
+  static void consumoSolaFirmaConPagareNotarialNoSaltaAFirmas() {
+    ResidentialLoanApplication rla = crear(
+      'FSC_Solicitud_Credito_Consumo',
+      false
+    );
+    insert new FSC_Garantia__c(
+      Name = 'A sola firma',
+      FSC_Residential_Loan_Application__c = rla.Id,
+      FSC_Clase_de_Garantia__c = 'A SOLA FIRMA',
+      FSC_Tipo_de_Garantia__c = 'A SOLA FIRMA'
+    );
+    update new ResidentialLoanApplication(
+      Id = rla.Id,
+      FSC_Subestado__c = 'Análisis de crédito',
+      FSC_RequiereContratoPagareNotarial__c = true,
+      FSC_Monto__c = 2000000
+    );
+
+    System.assertEquals(
+      false,
+      FSC_DocumentoLegalService.esConsumoSaltoDirectoFirmas(rla.Id),
+      'Consumo con pagaré notarial requerido no debe ser elegible para salto directo a firmas'
+    );
+
+    update new ResidentialLoanApplication(
+      Id = rla.Id,
+      FSC_Subestado__c = FSC_DocumentoLegalService.ETAPA
+    );
+
+    ResidentialLoanApplication actualizado = [
+      SELECT FSC_Subestado__c
+      FROM ResidentialLoanApplication
+      WHERE Id = :rla.Id
+    ];
+    System.assertEquals(
+      FSC_DocumentoLegalService.ETAPA,
+      actualizado.FSC_Subestado__c,
+      'Consumo con pagaré notarial debe permanecer en Generación de pagarés y plantillas'
+    );
+  }
+
+  @IsTest
+  static void consumoSolaFirmaMontoMayorDosMillonesNoSaltaAFirmas() {
+    ResidentialLoanApplication rla = crear(
+      'FSC_Solicitud_Credito_Consumo',
+      false
+    );
+    insert new FSC_Garantia__c(
+      Name = 'A sola firma monto alto',
+      FSC_Residential_Loan_Application__c = rla.Id,
+      FSC_Clase_de_Garantia__c = 'A SOLA FIRMA',
+      FSC_Tipo_de_Garantia__c = 'A SOLA FIRMA'
+    );
+    update new ResidentialLoanApplication(
+      Id = rla.Id,
+      FSC_RequiereContratoPagareNotarial__c = false,
+      FSC_Monto__c = 2500000
+    );
+
+    System.assertEquals(
+      false,
+      FSC_DocumentoLegalService.esConsumoSaltoDirectoFirmas(rla.Id),
+      'Consumo con monto superior a 2,000,000 no debe ser elegible para salto directo a firmas'
+    );
+  }
 }
