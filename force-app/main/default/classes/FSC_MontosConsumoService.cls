@@ -477,7 +477,7 @@ global with sharing class FSC_MontosConsumoService implements Callable {
 		}
 	}
 
-	// Nueva definición universal: Monto Comité = siempre Monto del crédito + Deuda Actual Total en BV.
+	// Exposición neta: Monto del crédito + Deuda Actual Total en BV descontando lo refinanciado cuando aplica Refinanciamiento.
 	public static Decimal calcularMontoComite(
 		Boolean esConsolidacion,
 		Boolean esRefinanciamiento,
@@ -485,7 +485,13 @@ global with sharing class FSC_MontosConsumoService implements Callable {
 		Decimal refinanciamiento,
 		Decimal montoSolicitado
 	) {
-		return (montoSolicitado ?? 0) + (deudaBV ?? 0);
+		Decimal base = montoSolicitado ?? 0;
+		Decimal deudaActualBV = deudaBV ?? 0;
+		if (esRefinanciamiento == true) {
+			Decimal deudaNoRefinanciada = Math.max(0, deudaActualBV - (refinanciamiento ?? 0));
+			return base + deudaNoRefinanciada;
+		}
+		return base + deudaActualBV;
 	}
 
 	public static Decimal calcularMontoComite(Decimal deudaBV, Decimal refinanciamiento, Decimal montoSolicitado) {
