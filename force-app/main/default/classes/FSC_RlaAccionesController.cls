@@ -1400,7 +1400,8 @@ public without sharing class FSC_RlaAccionesController {
 		Decimal montoAprobado,
 		Integer plazoMesesAprobado,
 		Decimal tasaInteresAprobada,
-		String otrasCondicionesComite
+		String otrasCondicionesComite,
+		Boolean requierePagareNotarial
 	) {
 		if (residentialLoanApplicationId == null) {
 			throw new AuraHandledException('Solicitud requerida.');
@@ -1424,35 +1425,58 @@ public without sharing class FSC_RlaAccionesController {
 		) {
 			throw new AuraHandledException('Las condiciones no pueden registrarse en esta etapa del proceso.');
 		}
+		ResidentialLoanApplication rlaActual = [
+			SELECT Id, FSC_InstanciaAprobacion__c, FSC_TasaInteres__c, FSC_TasaInteresAprobada__c
+			FROM ResidentialLoanApplication
+			WHERE Id = :residentialLoanApplicationId
+			WITH USER_MODE
+			LIMIT 1
+		];
 		if (esInstancia && esPasoAnalista) {
-			ResidentialLoanApplication rlaInstancia = [
-				SELECT FSC_InstanciaAprobacion__c
-				FROM ResidentialLoanApplication
-				WHERE Id = :residentialLoanApplicationId
-				WITH USER_MODE
-				LIMIT 1
-			];
 			if (
-				rlaInstancia.FSC_InstanciaAprobacion__c != FSC_InstanciasCreditoService.ANALISTA &&
-				rlaInstancia.FSC_InstanciaAprobacion__c != FSC_InstanciasCreditoService.ANALISTA_GERENCIA
+				rlaActual.FSC_InstanciaAprobacion__c != FSC_InstanciasCreditoService.ANALISTA &&
+				rlaActual.FSC_InstanciaAprobacion__c != FSC_InstanciasCreditoService.ANALISTA_GERENCIA
 			) {
 				throw new AuraHandledException('En esta instancia el analista solo puede recomendar o desestimar.');
 			}
 		}
 
+		// La tasa en aprobación con condición es de solo lectura: se conserva la tasa aprobada previa o la solicitada.
+		Decimal tasaSoloLectura = rlaActual.FSC_TasaInteresAprobada__c != null
+			? rlaActual.FSC_TasaInteresAprobada__c
+			: (rlaActual.FSC_TasaInteres__c != null ? rlaActual.FSC_TasaInteres__c : tasaInteresAprobada);
+
 		ResidentialLoanApplication upd = new ResidentialLoanApplication(
 			Id = residentialLoanApplicationId,
 			FSC_MontoAprobado__c = montoAprobado,
 			FSC_PlazoMesesAprobado__c = plazoMesesAprobado,
-			FSC_TasaInteresAprobada__c = tasaInteresAprobada,
+			FSC_TasaInteresAprobada__c = tasaSoloLectura,
 			FSC_OtrasCondicionesComite__c = otrasCondicionesComite,
 			FSC_Aprobado_con_Condiciones__c = !esInstancia,
 			FSC_SubetapaAnalisis__c = esInstancia ? 'Comité o Instancia de Aprobación' : 'Aprobación de Cliente',
 			FSC_SolicitudAprobadaPorComite__c = !esInstancia,
 			FSC_FechaYHoraAprobacionComite__c = esInstancia ? null : System.now()
 		);
+		if (requierePagareNotarial != null) {
+			upd.FSC_RequiereContratoPagareNotarial__c = requierePagareNotarial;
+		}
 
 		update upd;
+
+		if (requierePagareNotarial != null) {
+			List<FSC_Facilidades_De_Credito__c> facilidades = [
+				SELECT Id, FSC_Requiere_Contrato_Pagare_Notarial__c
+				FROM FSC_Facilidades_De_Credito__c
+				WHERE FSC_Residential_Loan_Application__c = :residentialLoanApplicationId
+				WITH USER_MODE
+			];
+			for (FSC_Facilidades_De_Credito__c fac : facilidades) {
+				fac.FSC_Requiere_Contrato_Pagare_Notarial__c = requierePagareNotarial;
+			}
+			if (!facilidades.isEmpty()) {
+				update facilidades;
+			}
+		}
 		if (esInstancia) {
 			String msgCondicion = esPasoAnalista
 				? 'Recomendado con condiciones para revisión de instancia superior.'
