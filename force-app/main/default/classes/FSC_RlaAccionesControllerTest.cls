@@ -198,7 +198,7 @@ private class FSC_RlaAccionesControllerTest {
 				} else if (action == 'Reject') {
 					FSC_RlaAccionesController.rechazarProcesoActual(rla.Id, 'Rechazo ajeno', '1');
 				} else {
-					FSC_RlaAccionesController.aprobarConCondicion(rla.Id, 6100, 18, 11, 'Condición ajena');
+					FSC_RlaAccionesController.aprobarConCondicion(rla.Id, 6100, 18, 11, 'Condición ajena', null);
 				}
 				Assert.fail('Un supervisor no puede decidir sobre el trabajo de otro usuario.');
 			} catch (AuraHandledException expected) {
@@ -679,7 +679,7 @@ private class FSC_RlaAccionesControllerTest {
 		ResidentialLoanApplication application = createRla('CONDCOMITE', SUBESTADO_ANALISIS);
 		submitApproval(application.Id, 'FSC_ComiteDeCredito');
 		Test.startTest();
-		FSC_RlaAccionesController.aprobarConCondicion(application.Id, 6100, 18, 11, 'Aportar garantía');
+		FSC_RlaAccionesController.aprobarConCondicion(application.Id, 6100, 18, 11, 'Aportar garantía', true);
 		Test.stopTest();
 		ResidentialLoanApplication saved = [
 			SELECT
@@ -688,14 +688,16 @@ private class FSC_RlaAccionesControllerTest {
 				FSC_TasaInteresAprobada__c,
 				FSC_OtrasCondicionesComite__c,
 				FSC_Aprobado_con_Condiciones__c,
-				FSC_SolicitudAprobadaPorComite__c
+				FSC_SolicitudAprobadaPorComite__c,
+				FSC_RequiereContratoPagareNotarial__c
 			FROM ResidentialLoanApplication
 			WHERE Id = :application.Id
 		];
 		Assert.areEqual(6100, saved.FSC_MontoAprobado__c, 'Debe guardar el monto aprobado.');
 		Assert.areEqual(18, saved.FSC_PlazoMesesAprobado__c, 'Debe guardar el plazo aprobado.');
-		Assert.areEqual(11, saved.FSC_TasaInteresAprobada__c, 'Debe guardar la tasa aprobada.');
+		Assert.areEqual(14, saved.FSC_TasaInteresAprobada__c, 'Debe conservar la tasa solicitada como tasa aprobada (solo lectura).');
 		Assert.areEqual('Aportar garantía', saved.FSC_OtrasCondicionesComite__c, 'Debe conservar la condición acordada.');
+		Assert.isTrue(saved.FSC_RequiereContratoPagareNotarial__c, 'Debe guardar el check de pagaré notarial.');
 		Assert.isTrue(saved.FSC_Aprobado_con_Condiciones__c && saved.FSC_SolicitudAprobadaPorComite__c, 'Debe registrar la decisión condicionada.');
 	}
 
@@ -1310,7 +1312,7 @@ private class FSC_RlaAccionesControllerTest {
 
 		Test.startTest();
 		try {
-			FSC_RlaAccionesController.aprobarConCondicion(rla.Id, 6100, 18, 11, 'Condicion adicional');
+			FSC_RlaAccionesController.aprobarConCondicion(rla.Id, 6100, 18, 11, 'Condicion adicional', null);
 			invoked = true;
 		} catch (Exception e) {
 			invoked = true;
@@ -1857,7 +1859,7 @@ private class FSC_RlaAccionesControllerTest {
 
 		thrown = false;
 		try {
-			FSC_RlaAccionesController.aprobarConCondicion(null, 1, 1, 1, 'x');
+			FSC_RlaAccionesController.aprobarConCondicion(null, 1, 1, 1, 'x', null);
 		} catch (Exception e) {
 			thrown = true;
 		}
@@ -3294,7 +3296,7 @@ private class FSC_RlaAccionesControllerTest {
 
 		Test.startTest();
 		// Paso 1 de comité (Subgerente) aprueba con condición: NO debe pasar a Aprobación de Cliente todavía
-		FSC_RlaAccionesController.aprobarConCondicion(rla.Id, 2000000, 24, 12.0, 'Anexar contrato promesa');
+		FSC_RlaAccionesController.aprobarConCondicion(rla.Id, 2000000, 24, 12.0, 'Anexar contrato promesa', true);
 		ResidentialLoanApplication trasSubgerente = [
 			SELECT FSC_SubetapaAnalisis__c, FSC_Aprobado_con_Condiciones__c, FSC_SolicitudAprobadaPorComite__c, FSC_MontoAprobado__c
 			FROM ResidentialLoanApplication
@@ -3533,5 +3535,35 @@ private class FSC_RlaAccionesControllerTest {
 		Assert.areEqual(FSC_InstanciasCreditoService.COMITE_II, actualizado.FSC_InstanciaAprobacion__c);
 		Assert.isTrue(actualizado.FSC_InstanciaAsignadaManual__c);
 		Assert.areEqual(FSC_InstanciasCreditoService.ANALISTA, actualizado.FSC_InstanciaOriginal__c);
+	}
+
+	@IsTest
+	static void aprobarConCondicion_sincronizaFacilidadYBloqueaTasa() {
+		ResidentialLoanApplication rla = createRla('CONDFAC1', SUBESTADO_ANALISIS);
+		FSC_Facilidades_De_Credito__c fac = new FSC_Facilidades_De_Credito__c(
+			FSC_Residential_Loan_Application__c = rla.Id,
+			FSC_Monto_Solicitado__c = 6100,
+			FSC_Requiere_Contrato_Pagare_Notarial__c = false
+		);
+		insert fac;
+		submitApproval(rla.Id, 'FSC_ComiteDeCredito');
+
+		Test.startTest();
+		FSC_RlaAccionesController.aprobarConCondicion(rla.Id, 6000, 12, 9.5, 'Requiere pagaré notarial', true);
+		Test.stopTest();
+
+		ResidentialLoanApplication savedRla = [
+			SELECT FSC_TasaInteres__c, FSC_TasaInteresAprobada__c, FSC_RequiereContratoPagareNotarial__c
+			FROM ResidentialLoanApplication
+			WHERE Id = :rla.Id
+		];
+		FSC_Facilidades_De_Credito__c savedFac = [
+			SELECT FSC_Requiere_Contrato_Pagare_Notarial__c
+			FROM FSC_Facilidades_De_Credito__c
+			WHERE Id = :fac.Id
+		];
+		Assert.areEqual(savedRla.FSC_TasaInteres__c, savedRla.FSC_TasaInteresAprobada__c, 'La tasa aprobada debe permanecer igual a la solicitada.');
+		Assert.isTrue(savedRla.FSC_RequiereContratoPagareNotarial__c, 'La solicitud debe quedar marcada con pagaré notarial.');
+		Assert.isTrue(savedFac.FSC_Requiere_Contrato_Pagare_Notarial__c, 'La facilidad debe sincronizarse con pagaré notarial.');
 	}
 }

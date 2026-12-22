@@ -2129,10 +2129,8 @@
 						type="text"
 						label="Tasa interés aprobada (%)"
 						value={tasaAprobada}
-						onchange={handleTasaAprobadaChange}
-						oninput={handleTasaAprobadaChange}
 						inputmode="decimal"
-						pattern="[0-9]{0,2}(\.[0-9]{0,2})?"
+						disabled
 						required>
 					</lightning-input>
 
@@ -2151,6 +2149,14 @@
 						onchange={handleOtrasCondicionesComiteChange}
 						maxlength="2000">
 					</lightning-textarea>
+
+					<lightning-input
+						type="checkbox"
+						class="slds-m-top_small"
+						label="¿Requiere Pagaré Notarial?"
+						checked={requierePagareNotarialCondicion}
+						onchange={handleRequierePagareNotarialCondicionChange}>
+					</lightning-input>
 				</div>
 
 				<footer class="slds-modal__footer">
