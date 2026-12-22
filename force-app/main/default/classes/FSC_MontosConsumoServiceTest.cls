@@ -51,12 +51,12 @@ private class FSC_MontosConsumoServiceTest {
 			}
 		});
 		guardarMontosRaw(solicitud.Id, payloadOmni);
-		// Monto Comité = siempre Monto (50,000) + Deuda Actual BV (80,000) = 130,000.
-		verificarMontos(solicitud.Id, 8000, 40000, 63000, 130000);
+		// Monto Comité = Monto (50,000) + (Deuda Actual BV 80,000 - Refinanciado 40,000) = 90,000.
+		verificarMontos(solicitud.Id, 8000, 40000, 63000, 90000);
 
-		// Al actualizar monto del crédito a 60,000, Monto Comité = 60,000 + 80,000 = 140,000.
+		// Al actualizar monto del crédito a 60,000, Monto Comité = 60,000 + (80,000 - 40,000) = 100,000.
 		update new ResidentialLoanApplication(Id = solicitud.Id, FSC_Monto__c = 60000);
-		verificarMontos(solicitud.Id, 8000, 40000, 63000, 140000);
+		verificarMontos(solicitud.Id, 8000, 40000, 63000, 100000);
 
 		// Incluso con ambos flags en false, Monto Comité sigue siendo Monto (60,000) + Deuda BV (80,000) = 140,000.
 		update new ResidentialLoanApplication(Id = solicitud.Id, FSC_EsRefinanciamiento__c = false, FSC_EsConsolidacionDeudas__c = false);
@@ -97,7 +97,7 @@ private class FSC_MontosConsumoServiceTest {
 		Assert.areEqual(3, inicial.productosConsolidacion.size(), 'Consolidación debe listar préstamo BV + TC BV + facilidad externa.');
 
 		// 1. Solo Refinanciamiento: aunque se pase la TC, se ignora y solo cuenta el préstamo (100,000).
-		// Monto Comité = 200,000 + Deuda BV (125,000) = 325,000.
+		// Monto Comité = 200,000 + (Deuda BV 125,000 - Refinanciado 100,000) = 225,000.
 		FSC_MontosConsumoService.actualizarRefinanciamiento(
 			solicitud.Id,
 			false,
@@ -105,9 +105,10 @@ private class FSC_MontosConsumoServiceTest {
 			new List<Id>{ prestamo.Id, tarjeta.Id },
 			new List<Id>{ tarjeta.Id }
 		);
-		verificarMontos(solicitud.Id, 12000, 100000, 0, 325000);
+		verificarMontos(solicitud.Id, 12000, 100000, 0, 225000);
 
 		// 2. Solo Consolidación: selecciona TC BV (25,000) + facilidad externa (12,000) = 37,000.
+		// Sin Refinanciamiento: Monto Comité = 200,000 + Deuda BV (125,000) = 325,000.
 		FSC_MontosConsumoService.actualizarRefinanciamiento(
 			solicitud.Id,
 			true,
@@ -118,6 +119,7 @@ private class FSC_MontosConsumoServiceTest {
 		verificarMontos(solicitud.Id, 12000, 0, 37000, 325000);
 
 		// 3. Ambos activos de forma independiente: Refinanciamiento = préstamo (100,000), Consolidación = TC + externa (37,000).
+		// Monto Comité = 200,000 + (Deuda BV 125,000 - Refinanciado 100,000) = 225,000.
 		FSC_MontosConsumoService.ContextoRefinanciamientoDTO ambos = FSC_MontosConsumoService.actualizarRefinanciamiento(
 			solicitud.Id,
 			true,
@@ -128,7 +130,7 @@ private class FSC_MontosConsumoServiceTest {
 		Test.stopTest();
 		Assert.areEqual(1, ambos.productosSeleccionadosIds.size());
 		Assert.areEqual(2, ambos.productosConsolidarIds.size());
-		verificarMontos(solicitud.Id, 12000, 100000, 37000, 325000);
+		verificarMontos(solicitud.Id, 12000, 100000, 37000, 225000);
 	}
 
 	@IsTest
@@ -230,6 +232,9 @@ private class FSC_MontosConsumoServiceTest {
 	static void rechazaSolicitudSinIdYNoConsumo() {
 		Assert.isTrue(FSC_MontosConsumoService.obtenerProductos(null).isEmpty());
 		Assert.areEqual(60000, FSC_MontosConsumoService.calcularMontoComite(10000, 5000, 50000));
+		Assert.areEqual(55000, FSC_MontosConsumoService.calcularMontoComite(false, true, 10000, 5000, 50000));
+		Assert.areEqual(859408.17, FSC_MontosConsumoService.calcularMontoComite(true, true, 387439.72, 328031.55, 800000));
+		Assert.areEqual(50000, FSC_MontosConsumoService.calcularMontoComite(false, true, 4000, 5000, 50000));
 		try {
 			guardarMontosRaw(null, '[]');
 			Assert.fail('La solicitud sin Id debe rechazarse.');
