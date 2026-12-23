@@ -199,7 +199,11 @@ public with sharing class FSC_ExcepcionesCreditoController {
 
 	@AuraEnabled
 	public static void aprobarExcepcion(Id excepcionId) {
-		FSC_ExcepcionApprovalService.process(excepcionId, 'Approve', 'Excepción aprobada.');
+		TargetSnapshot target = requireTarget(excepcionId);
+		Approval.ProcessResult result = FSC_ExcepcionApprovalService.process(excepcionId, 'Approve', 'Excepción aprobada.');
+		if (result.getInstanceStatus() == 'Approved' && String.isNotBlank(target.condicion)) {
+			updateTargetState(excepcionId, ESTADO_PENDIENTE);
+		}
 	}
 
 	@AuraEnabled
@@ -217,10 +221,12 @@ public with sharing class FSC_ExcepcionesCreditoController {
 			comentario = comentario.substring(0, LONGITUD_COMENTARIO_APROBACION);
 		}
 		Approval.ProcessResult result = FSC_ExcepcionApprovalService.process(excepcionId, 'Approve', comentario);
-		if (result.getInstanceStatus() != 'Approved') {
-			throw new AuraHandledException('No se pudo finalizar la aprobación condicionada.');
+		if (result.getInstanceStatus() == 'Rejected') {
+			throw new AuraHandledException('No se pudo procesar la aprobación condicionada.');
 		}
-		updateTargetState(excepcionId, ESTADO_PENDIENTE);
+		if (result.getInstanceStatus() == 'Approved') {
+			updateTargetState(excepcionId, ESTADO_PENDIENTE);
+		}
 	}
 
 	@AuraEnabled

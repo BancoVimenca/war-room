@@ -29,8 +29,7 @@
         <entryCriteria>
             <formula>AND(
     FSC_Tipo__c = &quot;Excepciones de Negocios&quot;,
-    FSC_Solicitud_Prestamo__r.RecordType.DeveloperName &lt;&gt; &quot;FSC_Solicitud_Credito_PYME&quot;,
-    ISBLANK(FSC_Condicion__c)
+    FSC_Solicitud_Prestamo__r.RecordType.DeveloperName &lt;&gt; &quot;FSC_Solicitud_Credito_PYME&quot;
 )</formula>
         </entryCriteria>
         <ifCriteriaNotMet>GotoNextStep</ifCriteriaNotMet>
@@ -50,8 +49,7 @@
         <entryCriteria>
             <formula>AND(
     FSC_Tipo__c = &quot;Excepciones de Negocios&quot;,
-    FSC_Solicitud_Prestamo__r.RecordType.DeveloperName = &quot;FSC_Solicitud_Credito_PYME&quot;,
-    ISBLANK(FSC_Condicion__c)
+    FSC_Solicitud_Prestamo__r.RecordType.DeveloperName = &quot;FSC_Solicitud_Credito_PYME&quot;
 )</formula>
         </entryCriteria>
         <ifCriteriaNotMet>GotoNextStep</ifCriteriaNotMet>
@@ -77,8 +75,7 @@
     OR(
         AND(NOT(FSC_Solicitud_Prestamo__r.FSC_Aplica_Garantia__c), FSC_Solicitud_Prestamo__r.FSC_Monto__c &lt;= 2000000),
         AND(FSC_Solicitud_Prestamo__r.FSC_Aplica_Garantia__c, FSC_Solicitud_Prestamo__r.FSC_Monto__c &lt;= 5000000)
-    ),
-    ISBLANK(FSC_Condicion__c)
+    )
 )</formula>
         </entryCriteria>
         <ifCriteriaNotMet>GotoNextStep</ifCriteriaNotMet>
@@ -104,8 +101,7 @@
     OR(
         AND(NOT(FSC_Solicitud_Prestamo__r.FSC_Aplica_Garantia__c), FSC_Solicitud_Prestamo__r.FSC_Monto__c &lt;= 2000000),
         AND(FSC_Solicitud_Prestamo__r.FSC_Aplica_Garantia__c, FSC_Solicitud_Prestamo__r.FSC_Monto__c &lt;= 5000000)
-    ),
-    ISBLANK(FSC_Condicion__c)
+    )
 )</formula>
         </entryCriteria>
         <ifCriteriaNotMet>GotoNextStep</ifCriteriaNotMet>
@@ -131,8 +127,7 @@
     OR(
         AND(NOT(FSC_Solicitud_Prestamo__r.FSC_Aplica_Garantia__c), FSC_Solicitud_Prestamo__r.FSC_Monto__c &gt; 2000000, FSC_Solicitud_Prestamo__r.FSC_Monto__c &lt;= 5000000),
         AND(FSC_Solicitud_Prestamo__r.FSC_Aplica_Garantia__c, FSC_Solicitud_Prestamo__r.FSC_Monto__c &gt; 5000000, FSC_Solicitud_Prestamo__r.FSC_Monto__c &lt;= 15000000)
-    ),
-    ISBLANK(FSC_Condicion__c)
+    )
 )</formula>
         </entryCriteria>
         <ifCriteriaNotMet>GotoNextStep</ifCriteriaNotMet>
@@ -158,8 +153,7 @@
     OR(
         AND(NOT(FSC_Solicitud_Prestamo__r.FSC_Aplica_Garantia__c), FSC_Solicitud_Prestamo__r.FSC_Monto__c &gt; 5000000),
         AND(FSC_Solicitud_Prestamo__r.FSC_Aplica_Garantia__c, FSC_Solicitud_Prestamo__r.FSC_Monto__c &gt; 15000000)
-    ),
-    ISBLANK(FSC_Condicion__c)
+    )
 )</formula>
         </entryCriteria>
         <ifCriteriaNotMet>GotoNextStep</ifCriteriaNotMet>
@@ -185,8 +179,7 @@
     OR(
         AND(NOT(FSC_Solicitud_Prestamo__r.FSC_Aplica_Garantia__c), FSC_Solicitud_Prestamo__r.FSC_Monto__c &gt; 2000000),
         AND(FSC_Solicitud_Prestamo__r.FSC_Aplica_Garantia__c, FSC_Solicitud_Prestamo__r.FSC_Monto__c &gt; 5000000)
-    ),
-    ISBLANK(FSC_Condicion__c)
+    )
 )</formula>
         </entryCriteria>
         <label>VP de Crédito y Recuperación</label>
