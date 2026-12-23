@@ -58,7 +58,7 @@ export default class Fsc_ExcepcionAcciones extends LightningElement {
 	}
 
 	get showBannerPendiente() {
-		return this.ctx.estado === 'Pendiente' && !this.ctx.condicion;
+		return this.ctx.estado === 'Pendiente' && (this.ctx.hasActiveApproval === true || !this.ctx.condicion);
 	}
 
 	get mensajePendiente() {
@@ -76,7 +76,7 @@ export default class Fsc_ExcepcionAcciones extends LightningElement {
 	}
 
 	get showBannerCondicion() {
-		return this.ctx.estado === 'Pendiente' && !!this.ctx.condicion;
+		return this.ctx.estado === 'Pendiente' && !!this.ctx.condicion && this.ctx.hasActiveApproval !== true;
 	}
 
 	get showBannerAprobada() {
@@ -88,7 +88,7 @@ export default class Fsc_ExcepcionAcciones extends LightningElement {
 	}
 
 	get showAccionesAprobador() {
-		return this.ctx.hasActiveApproval === true && this.ctx.canActOnApproval === true && this.ctx.estado === 'Pendiente' && !this.ctx.condicion;
+		return this.ctx.hasActiveApproval === true && this.ctx.canActOnApproval === true && this.ctx.estado === 'Pendiente';
 	}
 
 	get showSubsanar() {
@@ -151,7 +151,7 @@ export default class Fsc_ExcepcionAcciones extends LightningElement {
 		this.loading = true;
 		try {
 			await aprobarExcepcionConCondicion({ excepcionId: this.recordId, condicion });
-			this.showToast('Actualizado', 'La excepción quedó pendiente de respuesta del cliente.', 'success');
+			this.showToast('Actualizado', 'La aprobación con condición fue registrada.', 'success');
 			await this.refreshData();
 		} catch (error) {
 			this.showToast('Error', this.extractError(error, 'No se pudo aprobar con condición.'), 'error');
