@@ -1047,13 +1047,12 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		return (
 			this.excepcionContext.hasActiveApproval === true &&
 			this.excepcionContext.canActOnApproval === true &&
-			this.excepcionContext.estado === 'Pendiente' &&
-			!this.excepcionContext.condicion
+			this.excepcionContext.estado === 'Pendiente'
 		);
 	}
 
 	get showMensajeExcepcionPendiente() {
-		return this.excepcionContext.hasActiveApproval === true && this.excepcionContext.estado === 'Pendiente' && !this.excepcionContext.condicion;
+		return this.excepcionContext.hasActiveApproval === true && this.excepcionContext.estado === 'Pendiente';
 	}
 
 	get mensajeExcepcionPendiente() {
@@ -4350,7 +4349,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 				excepcionId: this.excepcionContext.excepcionId,
 				condicion,
 			});
-			this.showToast('Actualizado', 'La excepción quedó pendiente de respuesta del cliente.', 'success');
+			this.showToast('Actualizado', 'La aprobación con condición fue registrada.', 'success');
 			await this.refreshAll();
 		} catch (error) {
 			this.showToast('Error', this.getErrorMessage(error, 'No se pudo aprobar con condición.'), 'error');

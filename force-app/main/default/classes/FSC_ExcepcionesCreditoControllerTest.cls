@@ -614,6 +614,45 @@ private class FSC_ExcepcionesCreditoControllerTest {
 		Test.stopTest();
 	}
 
+	@IsTest
+	static void shouldEscalateConditionalApprovalAcrossAllSteps() {
+		ResidentialLoanApplication solicitud = getSolicitud(RLA_ELEGIBLE);
+		FSC_ExcepcionesCreditoController.FSC_OpcionExcepcion option = getNonBusinessOption();
+		forceAuthorization();
+		Id excepcionId = FSC_ExcepcionesCreditoController.solicitarExcepcion(
+			solicitud.Id,
+			option.tipo,
+			option.detalle,
+			'Justificación multipaso con condición'
+		);
+
+		Test.startTest();
+		FSC_ExcepcionesCreditoController.aprobarExcepcionConCondicion(excepcionId, 'Condición nivel 1');
+		Map<String, Object> intermediateContext = FSC_ExcepcionesCreditoController.getContextoPorExcepcion(excepcionId);
+		Assert.areEqual(true, intermediateContext.get('hasActiveApproval'), 'Debe escalar al segundo autorizador.');
+		Assert.areEqual(false, intermediateContext.get('puedeResponderCondicion'), 'No debe habilitar respuesta de cliente mientras siga en escalamiento.');
+
+		FSC_ExcepcionesCreditoController.aprobarExcepcion(excepcionId);
+		Test.stopTest();
+
+		FSC_Excepcion__c finalExcepcion = [SELECT FSC_Estado__c, FSC_Condicion__c FROM FSC_Excepcion__c WHERE Id = :excepcionId];
+		Map<String, Object> finalContext = FSC_ExcepcionesCreditoController.getContextoPorExcepcion(excepcionId);
+		Assert.areEqual('Pendiente', finalExcepcion.FSC_Estado__c, 'Al finalizar todos los pasos debe quedar Pendiente por respuesta del cliente.');
+		Assert.areEqual('Condición nivel 1', finalExcepcion.FSC_Condicion__c, 'Debe conservar la condición registrada.');
+		Assert.areEqual(false, finalContext.get('hasActiveApproval'), 'No deben quedar aprobaciones pendientes tras el último paso.');
+		Assert.areEqual(true, finalContext.get('puedeResponderCondicion'), 'Debe habilitar la respuesta del cliente al concluir el escalamiento.');
+	}
+
+	private static FSC_ExcepcionesCreditoController.FSC_OpcionExcepcion getNonBusinessOption() {
+		for (FSC_ExcepcionesCreditoController.FSC_OpcionExcepcion option : FSC_ExcepcionesCreditoController.getOpcionesExcepcion()) {
+			if (option.tipo != TIPO_NEGOCIOS) {
+				return option;
+			}
+		}
+		Assert.fail('No se encontró una opción configurada distinta a ' + TIPO_NEGOCIOS);
+		return null;
+	}
+
 	private static void forceAuthorization() {
 		FSC_ExcepcionesCreditoController.testForceAuthorized = true;
 		FSC_ExcepcionApprovalService.testForceAuthorized = true;
