@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Permite visualizar y ejecutar las acciones de generación y envío a firma electrónica al cliente de KYC, Contrato Único y Resumen de Convenio Único, así como asignar el Gerente Verificador, sin habilitar otras acciones operativas de Front Office.</description>
+    <isLicensed>false</isLicensed>
+    <label>FSC Generar y Firmar Documentos Cliente</label>
+</CustomPermission>
