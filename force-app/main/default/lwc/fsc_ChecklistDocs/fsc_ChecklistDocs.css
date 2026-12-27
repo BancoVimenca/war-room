@@ -29,35 +29,39 @@
 }
 
 .col-doc {
-	width: 15%;
+	width: 14%;
 }
 
 .col-archivo {
-	width: 18%;
+	width: 16%;
+}
+
+.col-requerimiento {
+	width: 10%;
 }
 
 .col-no-aplica {
-	width: 6%;
+	width: 5%;
 }
 
 .col-estado {
-	width: 11%;
+	width: 10%;
 }
 
 .col-comentario-oficial {
-	width: 16%;
+	width: 14%;
 }
 
 .col-comentario {
-	width: 16%;
+	width: 15%;
 }
 
 .col-modifica {
-	width: 9%;
+	width: 8%;
 }
 
 .col-fecha {
-	width: 9%;
+	width: 8%;
 }
 
 .doc-wrap,
