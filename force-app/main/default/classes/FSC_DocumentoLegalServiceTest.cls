@@ -270,6 +270,17 @@ private class FSC_DocumentoLegalServiceTest {
     );
     FSC_RlaAccionesController.validarDocumentosLegales(rla.Id);
     System.assertEquals(
+      'Generación de contrato',
+      [
+        SELECT FSC_Subestado__c
+        FROM ResidentialLoanApplication
+        WHERE Id = :rla.Id
+      ]
+      .FSC_Subestado__c,
+      'SOL-0536: Consumo no notarial pasa a Generación de contrato para que el Oficial valide el pagaré.'
+    );
+    FSC_RlaAccionesController.validarPagareNoNotarialOficial(rla.Id);
+    System.assertEquals(
       'Gestionar firmas',
       [
         SELECT FSC_Subestado__c
@@ -278,12 +289,9 @@ private class FSC_DocumentoLegalServiceTest {
       ]
       .FSC_Subestado__c
     );
-    try {
-      FSC_DocumentoLegalService.contexto(rla.Id);
-      System.assert(false);
-    } catch (AuraHandledException esperado) {
-      System.assertNotEquals(null, esperado);
-    }
+    Map<String, Object> ctxFirmas = FSC_DocumentoLegalService.contexto(rla.Id);
+    System.assertEquals(true, ctxFirmas.get('pagareValidado'));
+    System.assertEquals(false, ctxFirmas.get('puedeEditarPagare'));
   }
 
   @IsTest
@@ -855,14 +863,9 @@ private class FSC_DocumentoLegalServiceTest {
       WHERE Id = :rla.Id
     ];
     System.assertEquals(
-      'Gestionar firmas',
+      'Generación de pagarés y plantillas',
       actualizado.FSC_Subestado__c,
-      'Consumo con Carta de Compromiso debe saltar directo a Gestionar firmas'
-    );
-    System.assertEquals(
-      actualizado.OwnerId,
-      actualizado.FSC_UsuarioFormalizacion__c,
-      'Consumo con Carta de Compromiso debe quedar asignado al Oficial (OwnerId) en Formalización'
+      'SOL-0536: Ya no hay salto automático a Gestionar firmas sin validación explícita del pagaré.'
     );
   }
 

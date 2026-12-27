@@ -65,6 +65,14 @@ public without sharing class FSC_ChecklistDocsController {
 		@AuraEnabled
 		public Boolean noAplica;
 		@AuraEnabled
+		public String requerimientoLegal;
+		@AuraEnabled
+		public String areaRevisora;
+		@AuraEnabled
+		public Boolean esDesembolsoLegal;
+		@AuraEnabled
+		public Boolean esItemBancaSeguroOficial;
+		@AuraEnabled
 		public String comentario;
 		@AuraEnabled
 		public String comentarioOficial;
@@ -110,7 +118,7 @@ public without sharing class FSC_ChecklistDocsController {
 		}
 
 		ResidentialLoanApplication rla = [
-			SELECT Id, AccountId, Status, RecordType.DeveloperName
+			SELECT Id, AccountId, Status, RecordTypeId, RecordType.DeveloperName
 			FROM ResidentialLoanApplication
 			WHERE Id = :residentialLoanApplicationId
 			LIMIT 1
@@ -126,9 +134,13 @@ public without sharing class FSC_ChecklistDocsController {
 			return new List<RowDTO>();
 		}
 
+		if (FSC_BancaSeguroLegalParaleloService.requiereBancaSeguro(rla)) {
+			FSC_BancaSeguroLegalParaleloService.asegurarCatalogoBancaSeguro(tipoSolicitud);
+		}
+
 		List<FSC_ChecklistDocumentos__c> docs = [
 			SELECT Id, FSC_TipoDeSolicitudDeCredito__c, FSC_CategoriaDelDocumento__c, FSC_NroDeDocumento__c,
-				FSC_NombreDelDocumento__c, FSC_ClaveTecnicaPrecarga__c
+				FSC_NombreDelDocumento__c, FSC_ClaveTecnicaPrecarga__c, FSC_AreaRevisora__c
 			FROM FSC_ChecklistDocumentos__c
 			WHERE FSC_TipoDeSolicitudDeCredito__c = :tipoSolicitud
 			ORDER BY FSC_NroDeDocumento__c ASC
@@ -147,6 +159,7 @@ public without sharing class FSC_ChecklistDocsController {
 				Id,
 				FSC_Documento__c,
 				FSC_NoAplica__c,
+				FSC_RequerimientoLegal__c,
 				FSC_Comentario__c,
 				FSC_ComentarioOficialNegocio__c,
 				FSC_EstadoRevision__c,
@@ -166,6 +179,7 @@ public without sharing class FSC_ChecklistDocsController {
 						FSC_SolicitudDeCredito__c = residentialLoanApplicationId,
 						FSC_Documento__c = d.Id,
 						FSC_NoAplica__c = false,
+						FSC_RequerimientoLegal__c = 'Obligatorio',
 						FSC_Comentario__c = null,
 						FSC_ComentarioOficialNegocio__c = null,
 						FSC_EstadoRevision__c = ESTADO_PENDIENTE
@@ -187,6 +201,7 @@ public without sharing class FSC_ChecklistDocsController {
 					Id,
 					FSC_Documento__c,
 					FSC_NoAplica__c,
+					FSC_RequerimientoLegal__c,
 					FSC_Comentario__c,
 					FSC_ComentarioOficialNegocio__c,
 					FSC_EstadoRevision__c,
@@ -259,6 +274,13 @@ public without sharing class FSC_ChecklistDocsController {
 
 			row.joinId = j != null ? j.Id : null;
 			row.noAplica = j != null ? j.FSC_NoAplica__c : false;
+			row.requerimientoLegal = (j != null && !String.isBlank(j.FSC_RequerimientoLegal__c))
+				? j.FSC_RequerimientoLegal__c
+				: (row.noAplica == true ? 'No aplica' : 'Obligatorio');
+			row.areaRevisora = d.FSC_AreaRevisora__c;
+			row.esDesembolsoLegal = FSC_BancaSeguroLegalParaleloService.esDocumentoDesembolsoLegal(d);
+			row.esItemBancaSeguroOficial = d.FSC_CategoriaDelDocumento__c == FSC_BancaSeguroLegalParaleloService.CAT_BANCA_SEGURO &&
+				d.FSC_NombreDelDocumento__c == FSC_BancaSeguroLegalParaleloService.DOC_BS_FORMULARIO_COMPLETADO;
 			row.comentario = j != null ? j.FSC_Comentario__c : null;
 			row.comentarioOficial = j != null ? j.FSC_ComentarioOficialNegocio__c : null;
 			row.estadoRevision = j != null ? j.FSC_EstadoRevision__c : ESTADO_PENDIENTE;
@@ -281,6 +303,18 @@ public without sharing class FSC_ChecklistDocsController {
 		List<String> comentarioOficialList,
 		List<String> estadoRevisionList
 	) {
+		saveRowsWithRequerimiento(joinIds, noAplicaList, null, comentarioList, comentarioOficialList, estadoRevisionList);
+	}
+
+	@AuraEnabled
+	public static void saveRowsWithRequerimiento(
+		List<Id> joinIds,
+		List<Boolean> noAplicaList,
+		List<String> requerimientoLegalList,
+		List<String> comentarioList,
+		List<String> comentarioOficialList,
+		List<String> estadoRevisionList
+	) {
 		if (joinIds == null || joinIds.isEmpty())
 			return;
 
@@ -292,17 +326,23 @@ public without sharing class FSC_ChecklistDocsController {
 			joinIds.size() != noAplicaList.size() ||
 			joinIds.size() != comentarioList.size() ||
 			joinIds.size() != comentarioOficialList.size() ||
-			joinIds.size() != estadoRevisionList.size()
+			joinIds.size() != estadoRevisionList.size() ||
+			(requerimientoLegalList != null && joinIds.size() != requerimientoLegalList.size())
 		) {
 			throw new AuraHandledException('Parámetros inconsistentes.');
 		}
 
 		Boolean esAdministrador = testBypassPermissions || FeatureManagement.checkPermission(PERMISO_ADMINISTRADOR);
+		Boolean tienePermisoBancaSeguro = esAdministrador || FeatureManagement.checkPermission('FSC_CP_BancaSeguro');
 		Map<Id, FSC_SolicitudDeCreditoYChecklistDeDocs__c> actuales = new Map<Id, FSC_SolicitudDeCreditoYChecklistDeDocs__c>(
 			[
-				SELECT Id, FSC_SolicitudDeCredito__c, FSC_NoAplica__c, FSC_Comentario__c, FSC_ComentarioOficialNegocio__c, FSC_EstadoRevision__c,
-					FSC_Documento__r.FSC_CategoriaDelDocumento__c, FSC_SolicitudDeCredito__r.FSC_Subestado__c,
-					FSC_SolicitudDeCredito__r.CreatedById, FSC_SolicitudDeCredito__r.FSC_UsuarioPagaresYContratos__c
+				SELECT Id, FSC_SolicitudDeCredito__c, FSC_NoAplica__c, FSC_RequerimientoLegal__c, FSC_Comentario__c,
+					FSC_ComentarioOficialNegocio__c, FSC_EstadoRevision__c,
+					FSC_Documento__r.FSC_CategoriaDelDocumento__c, FSC_Documento__r.FSC_NombreDelDocumento__c,
+					FSC_Documento__r.FSC_AreaRevisora__c,
+					FSC_SolicitudDeCredito__r.FSC_Subestado__c, FSC_SolicitudDeCredito__r.CreatedById,
+					FSC_SolicitudDeCredito__r.OwnerId, FSC_SolicitudDeCredito__r.FSC_UsuarioPagaresYContratos__c,
+					FSC_SolicitudDeCredito__r.FSC_UsuarioBancaSeguro__c
 				FROM FSC_SolicitudDeCreditoYChecklistDeDocs__c
 				WHERE Id IN :joinIds
 			]
@@ -322,25 +362,62 @@ public without sharing class FSC_ChecklistDocsController {
 			String categoria = actual.FSC_Documento__r.FSC_CategoriaDelDocumento__c;
 			String subestado = actual.FSC_SolicitudDeCredito__r.FSC_Subestado__c;
 			Boolean esContrato = categoria == FSC_DocumentacionContratosService.CATEGORIA;
-			Boolean etapaContratos = subestado == FSC_DocumentacionContratosService.SUBESTADO_CARGA || subestado == FSC_DocumentacionContratosService.SUBESTADO_GENERACION;
+			Boolean esBancaSeguroCat = categoria == FSC_BancaSeguroLegalParaleloService.CAT_BANCA_SEGURO;
+			Boolean esDesembolsoLegal = FSC_BancaSeguroLegalParaleloService.esDocumentoDesembolsoLegal(actual.FSC_Documento__r);
+			Boolean esLegalResponsable = esAdministrador || FSC_RoleAuthorizationService.canManagePagares(actual.FSC_SolicitudDeCredito__r.FSC_UsuarioPagaresYContratos__c);
+			Boolean esCreadorOPropietario = esAdministrador ||
+				actual.FSC_SolicitudDeCredito__r.CreatedById == UserInfo.getUserId() ||
+				actual.FSC_SolicitudDeCredito__r.OwnerId == UserInfo.getUserId();
+
+			Boolean etapaIndicacionLegal = subestado == FSC_BancaSeguroLegalParaleloService.SUBESTADO_INDICACION_LEGAL;
+			Boolean etapaContratos = etapaIndicacionLegal ||
+				subestado == FSC_DocumentacionContratosService.SUBESTADO_CARGA ||
+				subestado == FSC_DocumentacionContratosService.SUBESTADO_GENERACION;
+			Boolean etapaPostFirmasLegal = subestado == FSC_BancaSeguroLegalParaleloService.SUBESTADO_VALIDACION_POST_FIRMAS;
+			Boolean etapaGestionarFirmas = subestado == FSC_BancaSeguroLegalParaleloService.SUBESTADO_GESTIONAR_FIRMAS;
+
+			Boolean puedeIndicarLegal = esContrato && etapaIndicacionLegal && esLegalResponsable;
 			Boolean puedeRevisar = esAdministrador || tienePermisoRevisor();
 			Boolean puedeEditarComoOficial = esAdministrador || FeatureManagement.checkPermission(PERMISO_OFICIAL_NEGOCIO);
-			if (esContrato || etapaContratos) {
-				puedeRevisar = esContrato && subestado == FSC_DocumentacionContratosService.SUBESTADO_GENERACION &&
-					(esAdministrador || actual.FSC_SolicitudDeCredito__r.FSC_UsuarioPagaresYContratos__c == UserInfo.getUserId());
-				puedeEditarComoOficial = esContrato && subestado == FSC_DocumentacionContratosService.SUBESTADO_CARGA &&
-					(esAdministrador || actual.FSC_SolicitudDeCredito__r.CreatedById == UserInfo.getUserId());
+
+			if (esBancaSeguroCat) {
+				Boolean esItemOficialBs = actual.FSC_Documento__r.FSC_NombreDelDocumento__c == FSC_BancaSeguroLegalParaleloService.DOC_BS_FORMULARIO_COMPLETADO;
+				puedeRevisar = tienePermisoBancaSeguro;
+				puedeEditarComoOficial = esItemOficialBs ? (esCreadorOPropietario || puedeEditarComoOficial) : tienePermisoBancaSeguro;
+			} else if (esContrato || etapaContratos) {
+				puedeRevisar = esContrato && (subestado == FSC_DocumentacionContratosService.SUBESTADO_GENERACION || etapaIndicacionLegal) && esLegalResponsable;
+				puedeEditarComoOficial = esContrato && subestado == FSC_DocumentacionContratosService.SUBESTADO_CARGA && esCreadorOPropietario;
+			} else if (etapaGestionarFirmas && categoria == 'Documentos para desembolso') {
+				puedeRevisar = false;
+				puedeEditarComoOficial = esDesembolsoLegal && (esCreadorOPropietario || puedeEditarComoOficial);
+			} else if (etapaPostFirmasLegal && categoria == 'Documentos para desembolso') {
+				puedeRevisar = esDesembolsoLegal && esLegalResponsable;
+				puedeEditarComoOficial = false;
 			}
-			if (!puedeRevisar && !puedeEditarComoOficial) throw new AuraHandledException('No tienes permisos para modificar esta categoría en el subestado actual.');
+
+			if (!puedeRevisar && !puedeEditarComoOficial && !puedeIndicarLegal) {
+				throw new AuraHandledException('No tienes permisos para modificar esta categoría en el subestado actual.');
+			}
+
+			String reqActual = String.isBlank(actual.FSC_RequerimientoLegal__c)
+				? (actual.FSC_NoAplica__c ? 'No aplica' : 'Obligatorio')
+				: actual.FSC_RequerimientoLegal__c;
+			String nuevoReq = (requerimientoLegalList != null && !String.isBlank(requerimientoLegalList[i]))
+				? requerimientoLegalList[i]
+				: reqActual;
 
 			Boolean nuevoNoAplica = noAplicaList[i] == null ? actual.FSC_NoAplica__c : noAplicaList[i];
+			if (puedeIndicarLegal && requerimientoLegalList != null && !String.isBlank(requerimientoLegalList[i])) {
+				nuevoNoAplica = (nuevoReq == 'No aplica');
+			} else if (puedeEditarComoOficial && noAplicaList[i] != null && esContrato) {
+				nuevoReq = nuevoNoAplica ? 'No aplica' : (reqActual == 'Opcional' ? 'Opcional' : 'Obligatorio');
+			}
 
 			String nuevoComentario = comentarioList[i] == null ? actual.FSC_Comentario__c : comentarioList[i];
-
 			String nuevoComentarioOficial = comentarioOficialList[i] == null ? actual.FSC_ComentarioOficialNegocio__c : comentarioOficialList[i];
-
 			String nuevoEstado = String.isBlank(estadoRevisionList[i]) ? actual.FSC_EstadoRevision__c : estadoRevisionList[i];
-			if (esContrato) {
+
+			if (esContrato && !etapaIndicacionLegal) {
 				if (!puedeRevisar && (nuevoComentario != actual.FSC_Comentario__c || (nuevoEstado != actual.FSC_EstadoRevision__c && nuevoEstado != ESTADO_PENDIENTE))) {
 					throw new AuraHandledException('Solo el responsable de pagarés y contratos puede revisar esta documentación.');
 				}
@@ -352,9 +429,13 @@ public without sharing class FSC_ChecklistDocsController {
 				if (!puedeEditarComoOficial && ((nuevoNoAplica != actual.FSC_NoAplica__c && !revisorLimpiaNoAplica) || nuevoComentarioOficial != actual.FSC_ComentarioOficialNegocio__c)) {
 					throw new AuraHandledException('Solo el creador o un administrador puede completar la documentación en Documentación para contratos.');
 				}
-				if (puedeRevisar && nuevoEstado == ESTADO_APROBADO && nuevoNoAplica != true && !conArchivo.contains(joinId)) {
-					throw new AuraHandledException('No se puede aprobar un documento sin archivo, salvo que esté marcado No aplica.');
+				if (puedeRevisar && nuevoEstado == ESTADO_APROBADO && nuevoNoAplica != true && nuevoReq != 'Opcional' && !conArchivo.contains(joinId)) {
+					throw new AuraHandledException('No se puede aprobar un documento sin archivo, salvo que esté marcado No aplica u Opcional.');
 				}
+			}
+
+			if (etapaPostFirmasLegal && esDesembolsoLegal && puedeRevisar && nuevoEstado == ESTADO_APROBADO && nuevoNoAplica != true && !conArchivo.contains(joinId)) {
+				throw new AuraHandledException('No se puede aprobar un documento de desembolso sin archivo, salvo que esté marcado No aplica.');
 			}
 
 			if (
@@ -373,9 +454,6 @@ public without sharing class FSC_ChecklistDocsController {
 				nuevoEstado == actual.FSC_EstadoRevision__c &&
 				nuevoComentarioOficial == actual.FSC_ComentarioOficialNegocio__c;
 
-			// SOL-0391 / SOL-0462: El Analista / Revisor en "Análisis de crédito" puede revertir un documento previamente
-			// "Aprobado" (incluso si tenía No aplica = true) hacia "Pendiente" u "Observado" para solicitar más documentación
-			// al Oficial de Negocio. Solo "Observado" exige comentario obligatorio; "Pendiente" puede guardarse directamente.
 			Boolean canReviewerRevertApprovedInAnalisis =
 				puedeRevisar &&
 				actual.FSC_EstadoRevision__c == ESTADO_APROBADO &&
@@ -383,20 +461,14 @@ public without sharing class FSC_ChecklistDocsController {
 				(nuevoEstado == ESTADO_PENDIENTE || nuevoEstado == ESTADO_OBSERVADO) &&
 				nuevoComentarioOficial == actual.FSC_ComentarioOficialNegocio__c;
 
-			// SOL-0467: El revisor de Recepción y Control de Documentos en "Documentación para desembolso y firmas"
-			// puede revertir un documento previamente "Aprobado" de la categoría "Documentos para desembolso"
-			// hacia "Pendiente" u "Observado" (limpiando No aplica si estaba marcado).
 			Boolean canReviewerRevertApprovedInDesembolso =
-				(esAdministrador || FeatureManagement.checkPermission(PERMISO_CONTROL_DOCUMENTOS)) &&
+				(esAdministrador || FeatureManagement.checkPermission(PERMISO_CONTROL_DOCUMENTOS) || (etapaPostFirmasLegal && esDesembolsoLegal && esLegalResponsable)) &&
 				actual.FSC_EstadoRevision__c == ESTADO_APROBADO &&
-				subestado == 'Documentación para desembolso y firmas' &&
+				(subestado == 'Documentación para desembolso y firmas' || etapaPostFirmasLegal) &&
 				categoria == 'Documentos para desembolso' &&
 				(nuevoEstado == ESTADO_PENDIENTE || nuevoEstado == ESTADO_OBSERVADO) &&
 				nuevoComentarioOficial == actual.FSC_ComentarioOficialNegocio__c;
 
-			// SOL-0517: El responsable de pagarés y contratos en "Generación de pagarés y plantillas" puede revertir
-			// un documento previamente "Aprobado" (incluso si tenía No aplica = true) hacia "Pendiente" u "Observado"
-			// (limpiando No aplica si estaba marcado).
 			Boolean canReviewerRevertApprovedInContratos =
 				puedeRevisar &&
 				esContrato &&
@@ -416,24 +488,36 @@ public without sharing class FSC_ChecklistDocsController {
 				throw new AuraHandledException('No puedes modificar documentos con estado de revisión "Aprobado".');
 			}
 
-			if (puedeRevisar && nuevoEstado == ESTADO_OBSERVADO && String.isBlank(nuevoComentario)) {
+			if (puedeRevisar && !etapaIndicacionLegal && nuevoEstado == ESTADO_OBSERVADO && String.isBlank(nuevoComentario)) {
 				throw new AuraHandledException('Si el estado de revisión es "Observado", debes ingresar un comentario.');
 			}
 
 			FSC_SolicitudDeCreditoYChecklistDeDocs__c rowToUpdate = new FSC_SolicitudDeCreditoYChecklistDeDocs__c(Id = joinId);
 
-			if (puedeRevisar) {
+			if (puedeIndicarLegal) {
+				rowToUpdate.FSC_RequerimientoLegal__c = nuevoReq;
+				rowToUpdate.FSC_NoAplica__c = (nuevoReq == 'No aplica');
 				rowToUpdate.FSC_Comentario__c = nuevoComentario;
-				rowToUpdate.FSC_EstadoRevision__c = nuevoEstado;
-				if ((nuevoEstado == ESTADO_PENDIENTE || nuevoEstado == ESTADO_OBSERVADO) && actual.FSC_NoAplica__c == true) {
-					rowToUpdate.FSC_NoAplica__c = false;
+			} else {
+				if (puedeRevisar) {
+					rowToUpdate.FSC_Comentario__c = nuevoComentario;
+					rowToUpdate.FSC_EstadoRevision__c = nuevoEstado;
+					if ((nuevoEstado == ESTADO_PENDIENTE || nuevoEstado == ESTADO_OBSERVADO) && actual.FSC_NoAplica__c == true) {
+						rowToUpdate.FSC_NoAplica__c = false;
+						if (esContrato) {
+							rowToUpdate.FSC_RequerimientoLegal__c = 'Obligatorio';
+						}
+					}
 				}
-			}
-			if (puedeEditarComoOficial) {
-				rowToUpdate.FSC_NoAplica__c = nuevoNoAplica;
-				rowToUpdate.FSC_ComentarioOficialNegocio__c = nuevoComentarioOficial;
-				if (!puedeRevisar) {
-					rowToUpdate.FSC_EstadoRevision__c = ESTADO_PENDIENTE;
+				if (puedeEditarComoOficial) {
+					rowToUpdate.FSC_NoAplica__c = nuevoNoAplica;
+					if (esContrato) {
+						rowToUpdate.FSC_RequerimientoLegal__c = nuevoReq;
+					}
+					rowToUpdate.FSC_ComentarioOficialNegocio__c = nuevoComentarioOficial;
+					if (!puedeRevisar) {
+						rowToUpdate.FSC_EstadoRevision__c = ESTADO_PENDIENTE;
+					}
 				}
 			}
 
@@ -729,16 +813,27 @@ public without sharing class FSC_ChecklistDocsController {
 	private static void validarCargaDocumento(Id joinId, String mensajeError) {
 		FSC_SolicitudDeCreditoYChecklistDeDocs__c fila = [
 			SELECT FSC_EstadoRevision__c, FSC_Documento__r.FSC_CategoriaDelDocumento__c,
-				FSC_SolicitudDeCredito__r.CreatedById, FSC_SolicitudDeCredito__r.FSC_Subestado__c
+				FSC_Documento__r.FSC_NombreDelDocumento__c, FSC_Documento__r.FSC_AreaRevisora__c,
+				FSC_SolicitudDeCredito__r.CreatedById, FSC_SolicitudDeCredito__r.OwnerId, FSC_SolicitudDeCredito__r.FSC_Subestado__c
 			FROM FSC_SolicitudDeCreditoYChecklistDeDocs__c WHERE Id = :joinId
 		];
 		String categoria = fila.FSC_Documento__r.FSC_CategoriaDelDocumento__c;
 		String subestado = fila.FSC_SolicitudDeCredito__r.FSC_Subestado__c;
 		Boolean permitido = false;
 		Boolean esAdmin = testBypassPermissions || FeatureManagement.checkPermission(PERMISO_ADMINISTRADOR);
-		if (categoria == FSC_DocumentacionContratosService.CATEGORIA) {
+		Boolean esOficial = esAdmin ||
+			FeatureManagement.checkPermission(PERMISO_OFICIAL_NEGOCIO) ||
+			fila.FSC_SolicitudDeCredito__r.CreatedById == UserInfo.getUserId() ||
+			fila.FSC_SolicitudDeCredito__r.OwnerId == UserInfo.getUserId();
+
+		if (categoria == FSC_BancaSeguroLegalParaleloService.CAT_BANCA_SEGURO) {
+			Boolean esItemOficialBs = fila.FSC_Documento__r.FSC_NombreDelDocumento__c == FSC_BancaSeguroLegalParaleloService.DOC_BS_FORMULARIO_COMPLETADO;
+			permitido = esItemOficialBs ? esOficial : (esAdmin || FeatureManagement.checkPermission('FSC_CP_BancaSeguro'));
+		} else if (categoria == FSC_DocumentacionContratosService.CATEGORIA) {
 			permitido = subestado == FSC_DocumentacionContratosService.SUBESTADO_CARGA &&
-				(esAdmin || fila.FSC_SolicitudDeCredito__r.CreatedById == UserInfo.getUserId());
+				(esAdmin || fila.FSC_SolicitudDeCredito__r.CreatedById == UserInfo.getUserId() || fila.FSC_SolicitudDeCredito__r.OwnerId == UserInfo.getUserId());
+		} else if (subestado == FSC_BancaSeguroLegalParaleloService.SUBESTADO_GESTIONAR_FIRMAS && categoria == 'Documentos para desembolso') {
+			permitido = esOficial && FSC_BancaSeguroLegalParaleloService.esDocumentoDesembolsoLegal(fila.FSC_Documento__r);
 		} else if (esAdmin || FeatureManagement.checkPermission(PERMISO_OFICIAL_NEGOCIO)) {
 			permitido = (subestado == 'Recepción de documentos – Análisis' && categoria == 'Documentos para análisis') ||
 				(subestado == 'Documentación para desembolso y firmas' && categoria == 'Documentos para desembolso');

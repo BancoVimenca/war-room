@@ -53,11 +53,15 @@ public without sharing class FSC_RlaAccionesController {
 	private static final String PERMISO_SUPERVISOR_LEGAL = 'FSC_CP_Supervisor_Legal';
 	private static final String PERMISO_CAMBIAR_INSTANCIA = 'FSC_CP_Cambiar_Instancia_Credito';
 	private static final String PERMISO_OFICIAL_NEGOCIO = 'FSC_CP_Oficial_Negocio';
+	private static final String SUBESTADO_INDICACION_LEGAL = FSC_BancaSeguroLegalParaleloService.SUBESTADO_INDICACION_LEGAL;
 	private static final String SUBESTADO_GENERACION_PAGARES = 'Generación de pagarés y plantillas';
 	private static final String SUBESTADO_GENERACION_CONTRATO = 'Generación de contrato';
+	private static final String SUBESTADO_VALIDACION_POST_FIRMAS = FSC_BancaSeguroLegalParaleloService.SUBESTADO_VALIDACION_POST_FIRMAS;
 	private static final Set<String> SUBESTADOS_PAGARES_Y_CONTRATOS = new Set<String>{
+		SUBESTADO_INDICACION_LEGAL,
 		SUBESTADO_GENERACION_PAGARES,
-		SUBESTADO_GENERACION_CONTRATO
+		SUBESTADO_GENERACION_CONTRATO,
+		SUBESTADO_VALIDACION_POST_FIRMAS
 	};
 	private static final String COLA_PAGARES_Y_CONTRATOS = 'FSC_GestionDePagaresYContratos';
 	private static final String SUBESTADO_PENDIENTE_PLANILLA = 'Pendiente planilla de desembolso';
@@ -1636,14 +1640,20 @@ public without sharing class FSC_RlaAccionesController {
 			throw new AuraHandledException('Solicitud requerida.');
 		}
 
-		String siguienteSubestado = FSC_GarantiaFormalizacionService.resolverSubestadoPosteriorAFirmas(new Set<Id>{ residentialLoanApplicationId })
-			.get(residentialLoanApplicationId);
+		ResidentialLoanApplication rla = [
+			SELECT Id, RecordTypeId
+			FROM ResidentialLoanApplication
+			WHERE Id = :residentialLoanApplicationId
+			LIMIT 1
+		];
+		Boolean docsLegalListos = FSC_BancaSeguroLegalParaleloService.verificarDocsDesembolsoLegal(rla, false);
 		ResidentialLoanApplication upd = new ResidentialLoanApplication(
 			Id = residentialLoanApplicationId,
-			FSC_Firma_completada__c = true,
-			FSC_Subestado__c = siguienteSubestado
+			FSC_Firma_completada__c = true
 		);
-
+		if (docsLegalListos) {
+			upd.FSC_Subestado__c = FSC_BancaSeguroLegalParaleloService.SUBESTADO_VALIDACION_POST_FIRMAS;
+		}
 		update upd;
 	}
 
@@ -1664,22 +1674,22 @@ public without sharing class FSC_RlaAccionesController {
 
 		update new ResidentialLoanApplication(Id = residentialLoanApplicationId, FSC_DocumentosFirmadosFis__c = true);
 		ResidentialLoanApplication rla = [
-			SELECT Id, RecordType.DeveloperName
+			SELECT Id, RecordTypeId, RecordType.DeveloperName
 			FROM ResidentialLoanApplication
 			WHERE Id = :residentialLoanApplicationId
 			LIMIT 1
 		];
 		String recordTypeDeveloperName = rla.RecordType == null ? null : rla.RecordType.DeveloperName;
 		if (!FSC_ConfiguracionFirmaDocumentosService.hasDocumentosFirmaDigital(recordTypeDeveloperName)) {
-			String siguienteSubestado = FSC_GarantiaFormalizacionService.resolverSubestadoPosteriorAFirmas(
-					new Set<Id>{ residentialLoanApplicationId }
-				)
-				.get(residentialLoanApplicationId);
-			update new ResidentialLoanApplication(
+			Boolean docsLegalListos = FSC_BancaSeguroLegalParaleloService.verificarDocsDesembolsoLegal(rla, false);
+			ResidentialLoanApplication upd = new ResidentialLoanApplication(
 				Id = residentialLoanApplicationId,
-				FSC_Firma_completada__c = true,
-				FSC_Subestado__c = siguienteSubestado
+				FSC_Firma_completada__c = true
 			);
+			if (docsLegalListos) {
+				upd.FSC_Subestado__c = FSC_BancaSeguroLegalParaleloService.SUBESTADO_VALIDACION_POST_FIRMAS;
+			}
+			update upd;
 			return;
 		}
 
@@ -1839,14 +1849,22 @@ public without sharing class FSC_RlaAccionesController {
 	@AuraEnabled
 	public static List<Map<String, String>> getUsuariosPagares(Id residentialLoanApplicationId) {
 		validarPermisoSupervisorLegalOSupervisorOAdmin();
-		validarSolicitudEnSubestados(residentialLoanApplicationId, SUBESTADOS_PAGARES_Y_CONTRATOS, 'Generación de pagarés y plantillas o Generación de contrato');
+		validarSolicitudEnSubestados(
+			residentialLoanApplicationId,
+			SUBESTADOS_PAGARES_Y_CONTRATOS,
+			'Indicación documental Legal, Generación de pagarés y plantillas, Generación de contrato o Validación Legal Post-Firmas'
+		);
 		return opcionesUsuariosCola(COLA_PAGARES_Y_CONTRATOS);
 	}
 
 	@AuraEnabled
 	public static void reasignarUsuarioPagares(Id residentialLoanApplicationId, Id usuarioId) {
 		validarPermisoSupervisorLegalOSupervisorOAdmin();
-		validarSolicitudEnSubestados(residentialLoanApplicationId, SUBESTADOS_PAGARES_Y_CONTRATOS, 'Generación de pagarés y plantillas o Generación de contrato');
+		validarSolicitudEnSubestados(
+			residentialLoanApplicationId,
+			SUBESTADOS_PAGARES_Y_CONTRATOS,
+			'Indicación documental Legal, Generación de pagarés y plantillas, Generación de contrato o Validación Legal Post-Firmas'
+		);
 		validarUsuarioEnCola(COLA_PAGARES_Y_CONTRATOS, usuarioId, 'Gestión de pagarés y contratos');
 
 		update new ResidentialLoanApplication(Id = residentialLoanApplicationId, FSC_UsuarioPagaresYContratos__c = usuarioId);
@@ -3659,5 +3677,79 @@ public without sharing class FSC_RlaAccionesController {
 		if (!versionsToArchive.isEmpty()) {
 			update versionsToArchive;
 		}
+	}
+
+	// =========================================================================
+	// SOL-0536: MÉTODOS @AuraEnabled FLUJO PARALELO BANCA SEGURO, LEGAL Y PAGARÉS
+	// =========================================================================
+
+	@AuraEnabled(cacheable=false)
+	public static Map<String, Object> getParallelFlowContext(Id residentialLoanApplicationId) {
+		return FSC_BancaSeguroLegalParaleloService.getParallelFlowContext(residentialLoanApplicationId);
+	}
+
+	@AuraEnabled
+	public static void confirmarIndicacionDocumentalLegal(Id residentialLoanApplicationId, String instruccionAdicional) {
+		FSC_BancaSeguroLegalParaleloService.confirmarIndicacionDocumentalLegal(residentialLoanApplicationId, instruccionAdicional);
+	}
+
+	@AuraEnabled
+	public static void confirmarCotizacionBancaSeguro(Id residentialLoanApplicationId) {
+		FSC_BancaSeguroLegalParaleloService.confirmarCotizacionBancaSeguro(residentialLoanApplicationId);
+	}
+
+	@AuraEnabled
+	public static void registrarAseguradoraElegida(Id residentialLoanApplicationId, String aseguradora) {
+		FSC_BancaSeguroLegalParaleloService.registrarAseguradoraElegida(residentialLoanApplicationId, aseguradora);
+	}
+
+	@AuraEnabled
+	public static void aprobarBancaSeguroParalelo(Id residentialLoanApplicationId, String comentario) {
+		FSC_BancaSeguroLegalParaleloService.aprobarBancaSeguroParalelo(residentialLoanApplicationId, comentario);
+	}
+
+	@AuraEnabled
+	public static void rechazarBancaSeguroParalelo(Id residentialLoanApplicationId, String motivo, String comentario) {
+		FSC_BancaSeguroLegalParaleloService.rechazarBancaSeguroParalelo(residentialLoanApplicationId, motivo, comentario);
+	}
+
+	@AuraEnabled
+	public static List<Map<String, String>> getUsuariosBancaSeguroParalelo() {
+		return FSC_BancaSeguroLegalParaleloService.getUsuariosBancaSeguroParalelo();
+	}
+
+	@AuraEnabled
+	public static void reasignarBancaSeguroParalelo(Id residentialLoanApplicationId, Id nuevoUsuarioId) {
+		FSC_BancaSeguroLegalParaleloService.reasignarBancaSeguroParalelo(residentialLoanApplicationId, nuevoUsuarioId);
+	}
+
+	@AuraEnabled
+	public static void devolverDocumentacionContratosObservada(Id residentialLoanApplicationId, String comentarioGeneral) {
+		FSC_BancaSeguroLegalParaleloService.devolverDocumentacionContratosObservada(residentialLoanApplicationId, comentarioGeneral);
+	}
+
+	@AuraEnabled
+	public static void generarPagareNoNotarialOficial(Id residentialLoanApplicationId) {
+		FSC_BancaSeguroLegalParaleloService.generarPagareNoNotarialOficial(residentialLoanApplicationId);
+	}
+
+	@AuraEnabled
+	public static void validarPagareNoNotarialOficial(Id residentialLoanApplicationId) {
+		FSC_BancaSeguroLegalParaleloService.validarPagareNoNotarialOficial(residentialLoanApplicationId);
+	}
+
+	@AuraEnabled
+	public static void enviarAValidacionLegalPostFirmas(Id residentialLoanApplicationId) {
+		FSC_BancaSeguroLegalParaleloService.enviarAValidacionLegalPostFirmas(residentialLoanApplicationId);
+	}
+
+	@AuraEnabled
+	public static void aprobarValidacionLegalPostFirmas(Id residentialLoanApplicationId, String comentario) {
+		FSC_BancaSeguroLegalParaleloService.aprobarValidacionLegalPostFirmas(residentialLoanApplicationId, comentario);
+	}
+
+	@AuraEnabled
+	public static void devolverValidacionLegalPostFirmas(Id residentialLoanApplicationId, String comentario) {
+		FSC_BancaSeguroLegalParaleloService.devolverValidacionLegalPostFirmas(residentialLoanApplicationId, comentario);
 	}
 }
