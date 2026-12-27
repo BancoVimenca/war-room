@@ -1,0 +1,19 @@
+<template>
+    <lightning-card title="Gerente Verificador" icon-name="standard:user">
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+            <lightning-combobox label="Gerente Verificador" value={seleccion} options={opciones}
+                onchange={cambiar} disabled={deshabilitado} placeholder="Seleccione un gerente"></lightning-combobox>
+            <template lwc:if={sinGerentes}>
+                <p class="slds-m-top_small">No hay usuarios activos asignados directamente a la cola Gerentes para Firma.</p>
+            </template>
+            <template lwc:if={asignacionNoDisponible}>
+                <p class="slds-m-top_small">El gerente asignado ya no está disponible. Seleccione un gerente de la lista.</p>
+            </template>
+            <template lwc:if={error}>
+                <p role="alert" class="slds-text-color_error slds-m-top_small">{error}</p>
+            </template>
+            <lightning-button class="slds-m-top_small" label="Guardar" variant="brand" onclick={guardar} disabled={deshabilitado}></lightning-button>
+            <lightning-button class="slds-m-left_small" label="Actualizar lista" onclick={actualizar} disabled={guardando}></lightning-button>
+        </div>
+    </lightning-card>
+</template>

@@ -1,0 +1,92 @@
+<template>
+  <!-- Placeholder invisible para disparar recordId -->
+  <div style="display:none">{recordId}</div>
+
+  <!-- Título dinámico -->
+  <template if:false={documentoSeleccionado}>
+    <h1 style="font-size: 1.2rem; font-weight: bold; margin-bottom: 24px; text-align: center;">Selecciona el tipo de documento</h1>
+  </template>
+  <template if:true={documentoSeleccionado}>
+    <h1 style="font-size: 1.2rem; font-weight: bold; margin-bottom: 24px; text-align: center;">Resumen Convenio Único {documentoSeleccionado}</h1>
+  </template>
+
+  <div class="container loading-container" style="display: flex; flex-direction: column; align-items: center; margin-top: 40px; width: auto; min-width: 0; max-width: 100%; height: auto; min-height: 0; max-height: 100%; position: relative;">
+    <!-- Sección de selección de documento SOLO SI contratoFirmadoERP -->
+    <template if:true={contratoFirmadoERP}>
+      <template if:false={documentoSeleccionado}>
+        <div style="width: 100%; max-width: 676px; margin-bottom: 20px;">
+          <template if:true={tiposDocumento}>
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+              <template for:each={getBotonRows} for:item="row">
+                <div key={row.key} style="display: flex; flex-direction: row; gap: 8px; justify-content: center;">
+                  <template for:each={row.items} for:item="tipo">
+                    <div key={tipo} style="flex: 1 1 0; min-width: 0; max-width: 220px; display: flex; justify-content: center; align-items: center;">
+                      <lightning-button 
+                        class="doc-btn"
+                        label={tipo} 
+                        onclick={handleSeleccionarDocumento} 
+                        data-tipo={tipo}
+                        stretch
+                        variant="neutral"
+                        disabled={estaCargando}>
+                      </lightning-button>
+                    </div>
+                  </template>
+                </div>
+              </template>
+            </div>
+          </template>
+          <template if:false={tiposDocumento}>
+            <p style="text-align: center; color: #666;">No hay tipos de documento disponibles</p>
+          </template>
+        </div>
+      </template>
+    </template>
+
+    <!-- Sección de generar/firmar documento -->
+    <template if:true={documentoSeleccionado}>
+      <div style="display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 600px;">
+        <div style="display: flex; flex-direction: row; gap: 12px; justify-content: center; width: 100%; margin-bottom: 16px;">
+          <div style="width: 220px; display: flex; justify-content: center; align-items: center;">
+            <lightning-button label="Generar Documento" onclick={handleGenerarDocumento} disabled={estaCargando}></lightning-button>
+          </div>
+          <template if:true={contentDocumentId}>
+            <template if:true={documentUrl}>
+              <div style="width: 220px; display: flex; justify-content: center; align-items: center;">
+                <lightning-button label="Visualizar documento" onclick={handleVisualizarDocumento} disabled={estaCargando}></lightning-button>
+              </div>
+              <div style="width: 220px; display: flex; justify-content: center; align-items: center;">
+                <lightning-button label="Firmar Documento" onclick={handleFirmarDocumento} disabled={estaCargando}></lightning-button>
+              </div>
+              <div style="width: 220px; display: flex; justify-content: center; align-items: center;">
+                <lightning-button label="Obtener Resumen firmado" onclick={handleObtenerResumenFirmado} disabled={estaCargando}></lightning-button>
+              </div>
+            </template>
+          </template>
+        </div>
+        <div style="text-align: center; margin-top: 16px;">
+          <a href="javascript:void(0);" onclick={handleCambiarDocumento} style="color: #0070d2; text-decoration: underline; cursor: pointer; font-size: 1rem;">
+            &#8592; Elegir documento
+          </a>
+        </div>
+      </div>
+    </template>
+
+    <!-- Mensaje si NO tiene contrato firmado -->
+    <template if:true={mostrarAvisoContrato}>
+      <div style="width: 100%; max-width: 600px; margin: 32px auto; text-align: center; color: #c00; font-size: 1.1rem;">
+        Debe generar y firmar el Contrato Único para poder generar los resúmenes.
+      </div>
+    </template>
+
+    <template if:true={estaCargando}>
+      <div class="local-spinner-overlay">
+        <lightning-spinner alternative-text="Cargando..." size="medium"></lightning-spinner>
+      </div>
+    </template>
+    
+    <template if:true={mensajeError}>
+      <p class="slds-text-color_error">{mensajeError}</p>
+    </template>
+  </div>
+</template>
