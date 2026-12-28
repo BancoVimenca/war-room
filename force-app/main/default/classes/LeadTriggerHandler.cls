@@ -34,6 +34,7 @@ public with sharing class LeadTriggerHandler {
         setDefaultPersonLeadFields(newList);
         syncCommercialNameForLegalEntity(newList);
         validateParticipantCandidatesBeforeConversion(newList, oldMap);
+        validateJuridicalLegalApprovalBeforeConversion(newList, oldMap);
         cleanIdentificationFields(newList);
         validateUniqueIdentification(newList, oldMap);
         validateUniqueRNC(newList, oldMap);
@@ -277,6 +278,76 @@ public with sharing class LeadTriggerHandler {
                     newLead.Id +
                     ', participantesPendientes=' +
                     participantesPendientes
+                );
+            }
+        }
+    }
+
+    private static void validateJuridicalLegalApprovalBeforeConversion(List<Lead> newList, Map<Id, Lead> oldMap) {
+        if (newList == null || newList.isEmpty() || oldMap == null || oldMap.isEmpty()) {
+            return;
+        }
+
+        Id pjRecordTypeId = Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName()
+            .get('Candidato_Persona_Juridica')?.getRecordTypeId();
+        if (pjRecordTypeId == null) {
+            return;
+        }
+
+        List<Lead> pjConvertingLeads = new List<Lead>();
+        Set<Id> pjLeadIds = new Set<Id>();
+
+        for (Lead newLead : newList) {
+            if (newLead == null || newLead.Id == null) {
+                continue;
+            }
+
+            Lead oldLead = oldMap.get(newLead.Id);
+            Boolean isRealConversion =
+                oldLead != null &&
+                oldLead.IsConverted == false &&
+                newLead.IsConverted == true;
+
+            if (!isRealConversion || newLead.RecordTypeId != pjRecordTypeId) {
+                continue;
+            }
+
+            // Preservar conversión directa para Leads con CIF previo migrado
+            if (String.isNotBlank(newLead.LEA_CIF__c)) {
+                continue;
+            }
+
+            if (newLead.LEA_Doc_Legal_No_Aprobada__c != null && newLead.LEA_Doc_Legal_No_Aprobada__c > 0) {
+                newLead.addError('No se puede convertir el candidato jurídico porque existen documentos legales pendientes de aprobación.');
+                continue;
+            }
+
+            pjConvertingLeads.add(newLead);
+            pjLeadIds.add(newLead.Id);
+        }
+
+        if (pjLeadIds.isEmpty()) {
+            return;
+        }
+
+        Set<Id> approvedLeadIds = new Set<Id>();
+        for (ProcessInstance pi : [
+            SELECT TargetObjectId
+            FROM ProcessInstance
+            WHERE TargetObjectId IN :pjLeadIds
+              AND Status = 'Approved'
+              AND ProcessDefinition.DeveloperName IN (
+                  'Aprobacion_de_Candidatos_por_Legal',
+                  'Aprobacion_de_Participantes_por_Legal_2'
+              )
+        ]) {
+            approvedLeadIds.add(pi.TargetObjectId);
+        }
+
+        for (Lead newLead : pjConvertingLeads) {
+            if (!approvedLeadIds.contains(newLead.Id)) {
+                newLead.addError(
+                    'No se puede convertir un prospecto Persona Jurídica sin haber completado la validación y aprobación formal de PLA y Legal.'
                 );
             }
         }
