@@ -16,7 +16,7 @@ public inherited sharing class FSC_RoleAuthorizationService {
 
 	public static Boolean canManagePagares(Id assignedUserId) {
 		return hasPermission(ADMINISTRATOR_PERMISSION, testAdministratorPermission) ||
-			assignedUserId == UserInfo.getUserId();
+			(assignedUserId == UserInfo.getUserId() && hasPermission(PAGARES_PERMISSION, testPagaresPermission));
 	}
 
 	public static Boolean canManageDisbursement(Id assignedUserId) {

@@ -1,5 +1,9 @@
-<?xml version='1.0' encoding='UTF-8'?>
+<?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <classAccesses>
+        <apexClass>FSC_BancaSeguroLegalParaleloService</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
     <classAccesses>
         <apexClass>FSCRetailMockHttpResponseGenerator</apexClass>
         <enabled>true</enabled>
@@ -561,6 +565,10 @@
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
+        <apexClass>FSC_DatosDesembolsoSelectorController</apexClass>
+        <enabled>true</enabled>
+    </classAccesses>
+    <classAccesses>
         <apexClass>FSC_DatosDocumentosAnalisisCredito</apexClass>
         <enabled>true</enabled>
     </classAccesses>
@@ -918,10 +926,6 @@
     </classAccesses>
     <classAccesses>
         <apexClass>FSC_RegenerarSolicitudCreditoService</apexClass>
-        <enabled>true</enabled>
-    </classAccesses>
-    <classAccesses>
-        <apexClass>FSC_DatosDesembolsoSelectorController</apexClass>
         <enabled>true</enabled>
     </classAccesses>
     <classAccesses>
@@ -1391,11 +1395,6 @@
     </externalCredentialPrincipalAccesses>
     <fieldPermissions>
         <editable>false</editable>
-        <field>ResidentialLoanApplication.FSC_CuotaAprobada__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
         <field>FSC_CatalogoGarantia__c.FSC_Activo__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1546,7 +1545,17 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>ResidentialLoanApplication.FSC_CIFCliente__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>ResidentialLoanApplication.FSC_CanalSolicitudMRI__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ResidentialLoanApplication.FSC_CedulaRNCCliente__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -1567,6 +1576,11 @@
     <fieldPermissions>
         <editable>true</editable>
         <field>ResidentialLoanApplication.FSC_ComentarioBancaSeguro__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ResidentialLoanApplication.FSC_CuotaAprobada__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
@@ -1661,6 +1675,16 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>ResidentialLoanApplication.FSC_OficialCreador__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
+        <field>ResidentialLoanApplication.FSC_OficinaOficialCreador__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>ResidentialLoanApplication.FSC_Owner_Name__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1686,6 +1710,11 @@
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
+        <field>ResidentialLoanApplication.FSC_TipoIdentificacionCliente__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>false</editable>
         <field>ResidentialLoanApplication.FSC_TipoProductoSolicitudMRI__c</field>
         <readable>true</readable>
     </fieldPermissions>
@@ -1705,33 +1734,68 @@
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
-        <field>ResidentialLoanApplication.FSC_CIFCliente__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
-        <editable>false</editable>
-        <field>ResidentialLoanApplication.FSC_CedulaRNCCliente__c</field>
-        <readable>true</readable>
-    </fieldPermissions>
-    <fieldPermissions>
         <editable>true</editable>
         <field>ResidentialLoanApplication.FSC_Vendedor__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
-        <editable>false</editable>
-        <field>ResidentialLoanApplication.FSC_OficialCreador__c</field>
+        <editable>true</editable>
+        <field>ResidentialLoanApplication.FSC_SubetapaBancaSeguro__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>ResidentialLoanApplication.FSC_AseguradoraElegida__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>ResidentialLoanApplication.FSC_IndicacionLegalCompletada__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>ResidentialLoanApplication.FSC_PagareValidadoOficial__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>ResidentialLoanApplication.FSC_ValidacionLegalPostFirmasAprobada__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>ResidentialLoanApplication.FSC_FechaDesembolsoEfectivo__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>FSC_ChecklistDocumentos__c.FSC_AreaRevisora__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>FSC_SolicitudDeCreditoYChecklistDeDocs__c.FSC_RequerimientoLegal__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>ResidentialLoanApplication.FSC_ContratoValidado__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>ResidentialLoanApplication.FSC_PagareValidado__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>ResidentialLoanApplication.FSC_OficinaOficialCreador__c</field>
+        <field>ResidentialLoanApplication.FSC_UsuarioPagaresYContratos__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <fieldPermissions>
         <editable>false</editable>
-        <field>ResidentialLoanApplication.FSC_TipoIdentificacionCliente__c</field>
+        <field>FSC_ChecklistDocumentos__c.FSC_CategoriaDelDocumento__c</field>
         <readable>true</readable>
     </fieldPermissions>
     <hasActivationRequired>false</hasActivationRequired>

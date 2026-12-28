@@ -74,6 +74,61 @@
                 <default>false</default>
                 <label>Cambio de Comité / Instancia</label>
             </value>
+            <value>
+                <fullName>Indicación Documental Legal</fullName>
+                <default>false</default>
+                <label>Indicación Documental Legal</label>
+            </value>
+            <value>
+                <fullName>Cotización Banca Seguro Cargada (1ª Intervención)</fullName>
+                <default>false</default>
+                <label>Cotización Banca Seguro Cargada (1ª Intervención)</label>
+            </value>
+            <value>
+                <fullName>Elección de Aseguradora por Cliente</fullName>
+                <default>false</default>
+                <label>Elección de Aseguradora por Cliente</label>
+            </value>
+            <value>
+                <fullName>Elección de Aseguradora por Oficial</fullName>
+                <default>false</default>
+                <label>Elección de Aseguradora por Oficial</label>
+            </value>
+            <value>
+                <fullName>Aprobación Final Banca Seguro (2ª Intervención)</fullName>
+                <default>false</default>
+                <label>Aprobación Final Banca Seguro (2ª Intervención)</label>
+            </value>
+            <value>
+                <fullName>Rechazo Banca Seguro</fullName>
+                <default>false</default>
+                <label>Rechazo Banca Seguro</label>
+            </value>
+            <value>
+                <fullName>Devolución Documentos Contrato a Oficial</fullName>
+                <default>false</default>
+                <label>Devolución Documentos Contrato a Oficial</label>
+            </value>
+            <value>
+                <fullName>Validación de Pagaré No Notarial</fullName>
+                <default>false</default>
+                <label>Validación de Pagaré No Notarial</label>
+            </value>
+            <value>
+                <fullName>Envío a Validación Legal Post-Firmas</fullName>
+                <default>false</default>
+                <label>Envío a Validación Legal Post-Firmas</label>
+            </value>
+            <value>
+                <fullName>Aprobación Validación Legal Post-Firmas</fullName>
+                <default>false</default>
+                <label>Aprobación Validación Legal Post-Firmas</label>
+            </value>
+            <value>
+                <fullName>Devolución Validación Legal Post-Firmas</fullName>
+                <default>false</default>
+                <label>Devolución Validación Legal Post-Firmas</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>
