@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+    <types>
+        <members>VFS_GenerarDocumentosUtility</members>
+        <members>VFS_GenerarDocumentosUtilityTest</members>
+        <members>VFS_GerenteVerificadorKYC</members>
+        <members>VFS_GerenteVerificadorKYCTest</members>
+        <name>ApexClass</name>
+    </types>
+    <types>
+        <members>Financial_Services_Lightning_Console</members>
+        <name>CustomApplication</name>
+    </types>
+    <types>
+        <members>FSC_GENERAR_FIRMAR_DOCS_CLIENTE</members>
+        <name>CustomPermission</name>
+    </types>
+    <types>
+        <members>cliente_pagina_de_registro_BUSINESS</members>
+        <members>cliente_pagina_de_registro_PERSONA</members>
+        <name>FlexiPage</name>
+    </types>
+    <types>
+        <members>vSC_GeneraryFirmarResumen</members>
+        <members>vfs_GerenteVerificador</members>
+        <name>LightningComponentBundle</name>
+    </types>
+    <types>
+        <members>FSC_PS_Front_Office_Consulta_Firmas</members>
+        <name>PermissionSet</name>
+    </types>
+    <types>
+        <members>Perfil Vimenca - Consulta y Firmas</members>
+        <name>Profile</name>
+    </types>
+    <version>65.0</version>
+</Package>
