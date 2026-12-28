@@ -1207,13 +1207,18 @@ private class LeadConvertService_Test {
   @isTest
   static void testLeadTrigger_PersonaJuridicaDirectConvertBlockedWithoutLegal() {
     Id leadPJRecordTypeId = Schema.SObjectType.Lead.getRecordTypeInfosByDeveloperName().get('Candidato_Persona_Juridica').getRecordTypeId();
+    Id accPJRecordTypeId = Schema.SObjectType.Account.getRecordTypeInfosByDeveloperName().get('Personas_Juridicas').getRecordTypeId();
     Lead lead = [SELECT Id FROM Lead WHERE RecordTypeId = :leadPJRecordTypeId LIMIT 1];
 
     update new Lead(Id = lead.Id, Status = 'Validado', LEA_Resultado_Validacion__c = 'Aprobado', LEA_Vinculacion_Prevencion__c = true);
 
+    Account targetAcc = new Account(Name = 'Empresa Target Test SRL', RecordTypeId = accPJRecordTypeId);
+    insert targetAcc;
+
     LeadStatus convertStatus = [SELECT MasterLabel FROM LeadStatus WHERE IsConverted = TRUE LIMIT 1];
     Database.LeadConvert lc = new Database.LeadConvert();
     lc.setLeadId(lead.Id);
+    lc.setAccountId(targetAcc.Id);
     lc.setConvertedStatus(convertStatus.MasterLabel);
     lc.setDoNotCreateOpportunity(true);
 
