@@ -166,7 +166,8 @@ public without sharing class FSC_GenerarPagarePDF_Action {
                             rla.Id,
                             cv.Title,
                             FSC_DocumentoLegalService.PAGARE,
-                            docxNotarial
+                            docxNotarial,
+                            false
                         );
                     } catch (Exception docxErr) {
                         System.debug(LoggingLevel.WARN, 'SOL-0536: No fue posible enviar copia Word del pagaré notarial: ' + docxErr.getMessage());

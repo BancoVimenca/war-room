@@ -1,11 +1,12 @@
 .table-wrapper {
 	width: 100%;
 	overflow-x: auto;
+	-webkit-overflow-scrolling: touch;
 }
 
 .checklist-table {
 	width: 100%;
-	min-width: 68rem;
+	min-width: 86rem;
 	table-layout: fixed;
 }
 
@@ -13,8 +14,6 @@
 .checklist-table td {
 	vertical-align: top;
 	white-space: normal;
-	word-break: break-word;
-	overflow-wrap: anywhere;
 }
 
 .checklist-table th {
@@ -29,15 +28,15 @@
 }
 
 .col-doc {
-	width: 14%;
+	width: 17%;
 }
 
 .col-archivo {
-	width: 16%;
+	width: 17%;
 }
 
 .col-requerimiento {
-	width: 10%;
+	width: 11%;
 }
 
 .col-no-aplica {
@@ -45,23 +44,23 @@
 }
 
 .col-estado {
-	width: 10%;
+	width: 11%;
 }
 
 .col-comentario-oficial {
-	width: 14%;
+	width: 12%;
 }
 
 .col-comentario {
-	width: 15%;
+	width: 13%;
 }
 
 .col-modifica {
-	width: 8%;
+	width: 7%;
 }
 
 .col-fecha {
-	width: 8%;
+	width: 7%;
 }
 
 .doc-wrap,
@@ -71,6 +70,12 @@
 	white-space: normal;
 	word-break: break-word;
 	overflow-wrap: anywhere;
+}
+
+.checklist-table lightning-file-upload,
+.checklist-table lightning-combobox {
+	word-break: normal;
+	overflow-wrap: normal;
 }
 
 .file-name {
