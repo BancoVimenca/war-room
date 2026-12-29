@@ -187,6 +187,12 @@ import VEHICLE_MODEL_FIELD from '@salesforce/schema/FSC_Garantia__c.FSC_Modelo_V
 const PROCESS_GESTION_PLANILLAS_DESEMBOLSO = 'FSC_GestionPlanillasDeDesembolso';
 const PROCESS_RECEPCION_DOCS_DESEMBOLSO = 'FSC_RecepcionDocsDesembolso';
 const PROCESS_ANALISTA_CREDITO = 'FSC_AnalistasDeCredito';
+const PROCESOS_APROBACION_PLA = new Set([
+	'FSC_Aprobacion_PLA',
+	'FSC_Aprobacion_PLA_CHV',
+	'FSC_Aprobacion_PLA_Consumo',
+	'FSC_Aprobacion_PLA_PYME',
+]);
 const PROCESOS_REASIGNACION_SUPERVISOR = [
 	PROCESS_ANALISTA_CREDITO,
 	'FSC_SupervisorDeCredito',
@@ -987,6 +993,17 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		return this.normalize(this.substatus) === this.normalize('Validacion Legal Post-Firmas');
 	}
 
+	get hasActivePlaApproval() {
+		return this.hasActiveApproval && PROCESOS_APROBACION_PLA.has(this.currentProcessDefinitionDeveloperName);
+	}
+
+	get isPlaApproval() {
+		return (
+			PROCESOS_APROBACION_PLA.has(this.currentProcessDefinitionDeveloperName) ||
+			this.substatus === 'En validación PEP/Listas'
+		);
+	}
+
 	// =========================================================================
 	// SOL-0536: GETTERS Y ACCIONES FLUJO PARALELO BANCA SEGURO, LEGAL Y PAGARÉS
 	// =========================================================================
@@ -1683,6 +1700,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 	get showDesestimarOficial() {
 		if (!this.allowOficialOrAdmins) return false;
+		if (this.hasActivePlaApproval) return false;
 		if (this.status !== 'Borrador' && this.status !== 'En proceso') return false;
 		const subestadosPreviosAnalisis = new Set([
 			'Completando información',
@@ -1724,8 +1742,8 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		if (this.isBancaSeguroApproval) {
 			return { mensaje: 'Aprobar', boton: 'Aprobado' };
 		}
-		if (this.substatus === 'En validación PEP/Listas') {
-			return { mensaje: 'Aprobar', boton: 'Aprobar' };
+		if (this.isPlaApproval) {
+			return { mensaje: 'Validar Cumplimiento PLA', boton: 'Validar Cumplimiento PLA' };
 		}
 
 		if (this.substatus === 'Recepción de documentos – Análisis') {
@@ -1791,8 +1809,8 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		if (this.isCreditInstanceApproval && !this.approvalContext.isAnalystStage) {
 			return 'Rechazar';
 		}
-		if (this.substatus === 'En validación PEP/Listas') {
-			return 'Devolver a negocio';
+		if (this.isPlaApproval) {
+			return 'Reportar Hallazgo PLA';
 		}
 
 		if (this.substatus === 'Recepción de documentos – Análisis') {
