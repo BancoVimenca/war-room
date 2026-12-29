@@ -1702,14 +1702,15 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		if (!this.allowOficialOrAdmins) return false;
 		if (this.hasActivePlaApproval) return false;
 		if (this.status !== 'Borrador' && this.status !== 'En proceso') return false;
-		const subestadosPreviosAnalisis = new Set([
+		const subestadosPermitidos = new Set([
 			'Completando información',
 			'En validación PEP/Listas',
 			'En Motor Buró',
 			'Rechazado por Buró',
 			'Recepción de documentos – Análisis',
+			'Documentación para contratos',
 		]);
-		return subestadosPreviosAnalisis.has(this.substatus);
+		return subestadosPermitidos.has(this.substatus);
 	}
 
 	get showAccionesComite() {
@@ -2521,7 +2522,8 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			this.showDevolverAOficial ||
 			this.showRevisionDocumentosButtons ||
 			this.showGenerarPagareButton ||
-			this.showGenerarActoGarantiaButton
+			this.showGenerarActoGarantiaButton ||
+			this.showDesestimarOficial
 		);
 	}
 
