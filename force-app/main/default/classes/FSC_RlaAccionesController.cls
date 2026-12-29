@@ -243,12 +243,14 @@ public without sharing class FSC_RlaAccionesController {
 		if (cantidadCambios == 0) {
 			throw new AuraHandledException('No se modificó ningún campo.');
 		}
-		// Las fórmulas de capacidad se recalculan en cada guardado para corregir versiones previas incompletas.
+		// Las fórmulas de capacidad se recalculan en cada guardado para corregir versiones previas incompletas,
+		// respetando cualquier campo calculado que el usuario haya editado manualmente en esta solicitud.
+		Set<String> camposEditados = cambios.keySet();
 		if (tipoNormalizado == FSC_ColaGeneracionDocumentosAnalisis.DOCUMENTO_CAPACIDAD) {
-			recalcularCapacidadPago(ajustes, datosEfectivos, solicitud.FSC_Moneda__c);
+			recalcularCapacidadPago(ajustes, datosEfectivos, solicitud.FSC_Moneda__c, camposEditados);
 		}
 		if (esInformePyme) {
-			recalcularInformePyme(ajustes, datosEfectivos, solicitud.FSC_Moneda__c);
+			recalcularInformePyme(ajustes, datosEfectivos, solicitud.FSC_Moneda__c, camposEditados);
 		}
 
 		String ajustesJson = JSON.serialize(ajustes);
@@ -2544,9 +2546,6 @@ public without sharing class FSC_RlaAccionesController {
 				FORMATO_DINERO
 			);
 			agregarFormatos(formatos, new List<String>{ 'fechaInforme', 'fechaTasacion', 'fechaDecision', 'fechaEstadosFinancieros' }, FORMATO_FECHA);
-			for (String campo : CAMPOS_CALCULADOS_INFORME_PYME) {
-				formatos.remove(campo);
-			}
 			return formatos;
 		}
 		if (tipoDocumento == FSC_ColaGeneracionDocumentosAnalisis.DOCUMENTO_INFORME) {
@@ -2579,11 +2578,13 @@ public without sharing class FSC_RlaAccionesController {
 				},
 				FORMATO_TEXTO
 			);
-			agregarFormatos(formatos, new List<String>{ 'edad', 'dependientes', 'garantiaAno', 'scoreCrediticio' }, FORMATO_ENTERO);
+			agregarFormatos(formatos, new List<String>{ 'edad', 'dependientes', 'garantiaAno', 'scoreCrediticio', 'plazoMeses', 'tiempoTasaFija' }, FORMATO_ENTERO);
 			agregarFormatos(formatos, new List<String>{ 'garantiaSuperficie' }, FORMATO_NUMERO);
 			agregarFormatos(
 				formatos,
 				new List<String>{
+					'montoSolicitado',
+					'cuotaEstimada',
 					'ingresosMensualesPromedio',
 					'cuotasFinancieras',
 					'exposicionTotal',
@@ -2596,14 +2597,10 @@ public without sharing class FSC_RlaAccionesController {
 			);
 			agregarFormatos(
 				formatos,
-				new List<String>{ 'relacionCuotaIngresos', 'endeudamientoTotal', 'solvenciaEstimada', 'prestamoSobreTasacion', 'prestamoSobrePrecioVenta' },
+				new List<String>{ 'tasaInteres', 'relacionCuotaIngresos', 'endeudamientoTotal', 'solvenciaEstimada', 'prestamoSobreTasacion', 'prestamoSobrePrecioVenta' },
 				FORMATO_PORCENTAJE
 			);
 			agregarFormatos(formatos, new List<String>{ 'fechaEvaluacion', 'garantiaFechaTasacion', 'fechaAprobacion' }, FORMATO_FECHA);
-			// El servidor tampoco permite sobrescribir los resultados calculados.
-			for (String campo : CAMPOS_CALCULADOS_INFORME) {
-				formatos.remove(campo);
-			}
 			return formatos;
 		}
 
@@ -2658,19 +2655,19 @@ public without sharing class FSC_RlaAccionesController {
 			FORMATO_PORCENTAJE
 		);
 		for (String concepto : TODOS_CONCEPTOS_CAPACIDAD) {
-			if (FILAS_CALCULADAS_CAPACIDAD.contains(concepto)) {
-				continue;
-			}
 			formatos.put('montosPesos.' + concepto, FORMATO_DINERO_DOP);
 			formatos.put('montosDolares.' + concepto, FORMATO_DINERO_USD);
-		}
-		for (String campo : CAMPOS_CALCULADOS_CAPACIDAD) {
-			formatos.remove(campo);
+			formatos.put('totalesPesos.' + concepto, FORMATO_DINERO_DOP);
 		}
 		return formatos;
 	}
 
-	private static void recalcularInformePyme(Map<String, Object> ajustes, Map<String, Object> datosEfectivos, String moneda) {
+	private static void recalcularInformePyme(
+		Map<String, Object> ajustes,
+		Map<String, Object> datosEfectivos,
+		String moneda,
+		Set<String> camposEditados
+	) {
 		Map<String, String> totalPorColumna = new Map<String, String>{
 			'certificadosMontoApertura' => 'certificadosTotalMontoApertura',
 			'certificadosBalanceActual' => 'certificadosTotalBalance',
@@ -2689,7 +2686,8 @@ public without sharing class FSC_RlaAccionesController {
 				totalPorColumna.get(columna),
 				sumarColumnaDocumento(datosEfectivos.get(columna)),
 				FORMATO_DINERO,
-				moneda
+				moneda,
+				camposEditados
 			);
 		}
 
@@ -2701,7 +2699,8 @@ public without sharing class FSC_RlaAccionesController {
 			'cobertura',
 			calcularPorcentaje(valorGarantia, montoSolicitado),
 			FORMATO_PORCENTAJE,
-			null
+			null,
+			camposEditados
 		);
 
 		Decimal totalCuotas = obtenerDecimalEnRuta(datosEfectivos, 'compromisosTotalCuotas');
@@ -2711,7 +2710,8 @@ public without sharing class FSC_RlaAccionesController {
 			'disponibilidadPorcentajeBalance',
 			calcularPorcentaje(totalCuotas, obtenerDecimalEnRuta(datosEfectivos, 'disponibilidadBalancePromedio')),
 			FORMATO_PORCENTAJE,
-			null
+			null,
+			camposEditados
 		);
 		guardarValorCalculadoDocumento(
 			ajustes,
@@ -2719,7 +2719,8 @@ public without sharing class FSC_RlaAccionesController {
 			'disponibilidadPorcentajeFlujo',
 			calcularPorcentaje(totalCuotas, obtenerDecimalEnRuta(datosEfectivos, 'disponibilidadFlujoPromedio')),
 			FORMATO_PORCENTAJE,
-			null
+			null,
+			camposEditados
 		);
 	}
 
@@ -2729,8 +2730,12 @@ public without sharing class FSC_RlaAccionesController {
 		String ruta,
 		Decimal valor,
 		String formato,
-		String moneda
+		String moneda,
+		Set<String> camposEditados
 	) {
+		if (camposEditados != null && camposEditados.contains(ruta)) {
+			return;
+		}
 		String valorPdf = valor == null ? '' : normalizarValorDocumento(valor, formato, moneda, ruta);
 		ponerValorEnRuta(ajustes, ruta, valorPdf);
 		ponerValorEnRuta(datosEfectivos, ruta, valorPdf);
@@ -2754,7 +2759,12 @@ public without sharing class FSC_RlaAccionesController {
 		return numerador == null || denominador == null || denominador == 0 ? null : numerador / denominador * 100;
 	}
 
-	private static void recalcularCapacidadPago(Map<String, Object> ajustes, Map<String, Object> datosEfectivos, String moneda) {
+	private static void recalcularCapacidadPago(
+		Map<String, Object> ajustes,
+		Map<String, Object> datosEfectivos,
+		String moneda,
+		Set<String> camposEditados
+	) {
 		Decimal activos = obtenerDecimalEnRuta(datosEfectivos, 'totalActivos');
 		Decimal pasivos = obtenerDecimalEnRuta(datosEfectivos, 'totalPasivos');
 		guardarValorCalculadoDocumento(
@@ -2763,7 +2773,8 @@ public without sharing class FSC_RlaAccionesController {
 			'patrimonio',
 			activos == null || pasivos == null ? null : activos - pasivos,
 			FORMATO_DINERO,
-			moneda
+			moneda,
+			camposEditados
 		);
 		for (String rutaMoneda : new List<String>{ 'montosPesos', 'montosDolares' }) {
 			String formato = rutaMoneda == 'montosDolares' ? FORMATO_DINERO_USD : FORMATO_DINERO_DOP;
@@ -2774,7 +2785,8 @@ public without sharing class FSC_RlaAccionesController {
 				rutaMoneda,
 				'cuotaTarjetas',
 				deudaTarjetas == null ? null : deudaTarjetas * PORCENTAJE_PAGO_MINIMO_TARJETA,
-				formato
+				formato,
+				camposEditados
 			);
 			guardarMontoCalculado(
 				ajustes,
@@ -2782,7 +2794,8 @@ public without sharing class FSC_RlaAccionesController {
 				rutaMoneda,
 				'totalIngresos',
 				sumarConceptos(datosEfectivos, rutaMoneda, CONCEPTOS_INGRESOS_CAPACIDAD, new List<String>(), false),
-				formato
+				formato,
+				camposEditados
 			);
 			guardarMontoCalculado(
 				ajustes,
@@ -2790,7 +2803,8 @@ public without sharing class FSC_RlaAccionesController {
 				rutaMoneda,
 				'totalAdeudado',
 				sumarConceptos(datosEfectivos, rutaMoneda, CONCEPTOS_DEUDAS_CAPACIDAD, new List<String>(), false),
-				formato
+				formato,
+				camposEditados
 			);
 			guardarMontoCalculado(
 				ajustes,
@@ -2798,7 +2812,8 @@ public without sharing class FSC_RlaAccionesController {
 				rutaMoneda,
 				'totalPagosCreditos',
 				sumarConceptos(datosEfectivos, rutaMoneda, CONCEPTOS_PAGOS_CAPACIDAD, CONCEPTOS_CANCELACIONES_CAPACIDAD, true),
-				formato
+				formato,
+				camposEditados
 			);
 			guardarMontoCalculado(
 				ajustes,
@@ -2806,7 +2821,8 @@ public without sharing class FSC_RlaAccionesController {
 				rutaMoneda,
 				'totalPagos',
 				sumarConceptos(datosEfectivos, rutaMoneda, new List<String>{ 'totalPagosCreditos', 'pagoVivienda' }, new List<String>(), true),
-				formato
+				formato,
+				camposEditados
 			);
 		}
 
@@ -2818,7 +2834,7 @@ public without sharing class FSC_RlaAccionesController {
 			if (montoPesos != null || montoDolares != null) {
 				totalPesos = montoDolares != null && tasaCambio == null ? null : (montoPesos ?? 0) + (montoDolares ?? 0) * (tasaCambio ?? 0);
 			}
-			guardarMontoCalculado(ajustes, datosEfectivos, 'totalesPesos', concepto, totalPesos, FORMATO_DINERO_DOP);
+			guardarMontoCalculado(ajustes, datosEfectivos, 'totalesPesos', concepto, totalPesos, FORMATO_DINERO_DOP, camposEditados);
 		}
 	}
 
@@ -2851,9 +2867,13 @@ public without sharing class FSC_RlaAccionesController {
 		String rutaMapa,
 		String concepto,
 		Decimal valor,
-		String formato
+		String formato,
+		Set<String> camposEditados
 	) {
 		String ruta = rutaMapa + '.' + concepto;
+		if (camposEditados != null && camposEditados.contains(ruta)) {
+			return;
+		}
 		String valorPdf = valor == null ? '' : normalizarValorDocumento(valor, formato, null, ruta);
 		ponerValorEnRuta(ajustes, ruta, valorPdf);
 		ponerValorEnRuta(datosEfectivos, ruta, valorPdf);

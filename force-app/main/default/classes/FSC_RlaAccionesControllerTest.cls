@@ -571,6 +571,56 @@ private class FSC_RlaAccionesControllerTest {
 		);
 	}
 
+	@IsTest
+	static void shouldAllowManualEditOfCalculatedAndFinancialFields() {
+		ContentVersion informeDoc = createEditableAnalysisDocument('INFORME', false);
+		Map<String, Object> informeEdits = new Map<String, Object>{
+			'exposicionTotal' => analysisEdit(450000.75, 'money'),
+			'prestamoSobreTasacion' => analysisEdit(75.5, 'percent'),
+			'prestamoSobrePrecioVenta' => analysisEdit(80.25, 'percent'),
+			'montoSolicitado' => analysisEdit(300000, 'money'),
+			'plazoMeses' => analysisEdit(60, 'integer'),
+			'tasaInteres' => analysisEdit(12.5, 'percent'),
+			'tiempoTasaFija' => analysisEdit(24, 'integer'),
+			'cuotaEstimada' => analysisEdit(6750.15, 'money')
+		};
+		ContentVersion capacidadDoc = createEditableAnalysisDocument('CAPACIDAD', false);
+		Map<String, Object> capacidadEdits = new Map<String, Object>{
+			'prestamoSobreTasacion' => analysisEdit(72.5, 'percent'),
+			'capacidadEndeudamiento' => analysisEdit(33.4, 'percent'),
+			'patrimonio' => analysisEdit(95000, 'money'),
+			'montosPesos.totalIngresos' => analysisEdit(55000, 'moneyDop'),
+			'totalesPesos.totalIngresos' => analysisEdit(65000, 'moneyDop')
+		};
+
+		Test.startTest();
+		FSC_RlaAccionesController.guardarYRegenerarDocumentoAnalisis(informeDoc.FirstPublishLocationId, 'INFORME', JSON.serialize(informeEdits));
+		FSC_RlaAccionesController.guardarYRegenerarDocumentoAnalisis(capacidadDoc.FirstPublishLocationId, 'CAPACIDAD', JSON.serialize(capacidadEdits));
+		Test.stopTest();
+
+		Map<String, Object> savedInforme = getSavedAnalysisValues(informeDoc.ContentDocumentId);
+		Assert.areEqual(formatDop(450000.75), savedInforme.get('exposicionTotal'), 'Debe permitir editar Exposición Total.');
+		Assert.areEqual(
+			Decimal.valueOf('75.5').setScale(2).format() + '%',
+			savedInforme.get('prestamoSobreTasacion'),
+			'Debe permitir editar Préstamo sobre Tasación.'
+		);
+		Assert.areEqual(
+			Decimal.valueOf('80.25').setScale(2).format() + '%',
+			savedInforme.get('prestamoSobrePrecioVenta'),
+			'Debe permitir editar Préstamo sobre Precio de Venta.'
+		);
+		Assert.areEqual(formatDop(300000), savedInforme.get('montoSolicitado'), 'Debe permitir editar Monto Solicitado.');
+		Assert.areEqual('60', savedInforme.get('plazoMeses'), 'Debe permitir editar Plazo en Meses.');
+
+		Map<String, Object> savedCapacidad = getSavedAnalysisValues(capacidadDoc.ContentDocumentId);
+		Map<String, Object> pesos = (Map<String, Object>) savedCapacidad.get('montosPesos');
+		Map<String, Object> totals = (Map<String, Object>) savedCapacidad.get('totalesPesos');
+		Assert.areEqual(formatDop(95000), savedCapacidad.get('patrimonio'), 'Debe conservar Patrimonio editado manualmente.');
+		Assert.areEqual(formatDop(55000), pesos.get('totalIngresos'), 'Debe conservar Total Ingresos RD$ editado manualmente.');
+		Assert.areEqual(formatDop(65000), totals.get('totalIngresos'), 'Debe conservar Total Ingresos consolidado editado manualmente.');
+	}
+
 	private static void assertAnalysisEditRejected(Id applicationId, String documentType, String changesJson) {
 		Integer dmlBefore = Limits.getDmlStatements();
 		try {
