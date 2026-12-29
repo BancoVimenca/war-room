@@ -12,6 +12,7 @@ public inherited sharing class FSC_DocumentacionContratosService {
 
 	private class DocumentoContrato {
 		Boolean noAplica;
+		Boolean esNoAplicaLegal;
 		Boolean esOpcional;
 		Boolean tieneArchivo;
 		String estadoRevision;
@@ -134,8 +135,9 @@ public inherited sharing class FSC_DocumentacionContratosService {
 		List<DocumentoContrato> documentos = obtenerDocumentos(solicitud);
 		Boolean aprobados = true;
 		for (DocumentoContrato documento : documentos) {
-			Boolean exentoSinArchivo = documento.esOpcional == true && !documento.tieneArchivo;
-			if (!exentoSinArchivo && (documento.estadoRevision != 'Aprobado' || (documento.noAplica != true && !documento.tieneArchivo))) {
+			Boolean exentoRevision =
+				(documento.esOpcional == true && !documento.tieneArchivo) || documento.esNoAplicaLegal == true;
+			if (!exentoRevision && (documento.estadoRevision != 'Aprobado' || (documento.noAplica != true && !documento.tieneArchivo))) {
 				aprobados = false;
 			}
 		}
@@ -238,8 +240,9 @@ public inherited sharing class FSC_DocumentacionContratosService {
 		validarResponsable(solicitud);
 		validarEtapaGeneracion(solicitud);
 		for (DocumentoContrato documento : obtenerDocumentos(solicitud)) {
-			Boolean exentoSinArchivo = documento.esOpcional == true && !documento.tieneArchivo;
-			if (!exentoSinArchivo && (documento.estadoRevision != 'Aprobado' || (documento.noAplica != true && !documento.tieneArchivo))) {
+			Boolean exentoRevision =
+				(documento.esOpcional == true && !documento.tieneArchivo) || documento.esNoAplicaLegal == true;
+			if (!exentoRevision && (documento.estadoRevision != 'Aprobado' || (documento.noAplica != true && !documento.tieneArchivo))) {
 				throw new AuraHandledException(
 					'Debe aprobar todos los documentos obligatorios (y opcionales cargados) para confección de contrato en la pestaña Checklist de Documentos antes de generar.'
 				);
@@ -311,7 +314,8 @@ public inherited sharing class FSC_DocumentacionContratosService {
 		for (FSC_ChecklistDocumentos__c documento : catalogo) {
 			FSC_SolicitudDeCreditoYChecklistDeDocs__c fila = porDocumento.get(documento.Id);
 			DocumentoContrato dto = new DocumentoContrato();
-			dto.noAplica = fila != null && (fila.FSC_NoAplica__c || fila.FSC_RequerimientoLegal__c == FSC_BancaSeguroLegalParaleloService.REQ_NO_APLICA);
+			dto.esNoAplicaLegal = fila != null && fila.FSC_RequerimientoLegal__c == FSC_BancaSeguroLegalParaleloService.REQ_NO_APLICA;
+			dto.noAplica = fila != null && (fila.FSC_NoAplica__c || dto.esNoAplicaLegal);
 			dto.esOpcional = fila != null && fila.FSC_RequerimientoLegal__c == FSC_BancaSeguroLegalParaleloService.REQ_OPCIONAL;
 			dto.estadoRevision = fila == null ? 'Pendiente' : fila.FSC_EstadoRevision__c;
 			dto.tieneArchivo = fila != null && conArchivo.contains(fila.Id);

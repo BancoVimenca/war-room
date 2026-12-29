@@ -12,6 +12,8 @@ public with sharing class FSC_DocumentoLegalService {
   @TestVisible
   private static String ultimoNombreArchivoWord;
   @TestVisible
+  private static String ultimoAsuntoWord;
+  @TestVisible
   private static List<String> ultimosDestinatariosWord = new List<String>();
 
   public class Bloque {
@@ -679,7 +681,23 @@ public with sharing class FSC_DocumentoLegalService {
     String tipoDocumento,
     Blob docx
   ) {
-    enviarCopiaWordAreaLegal(solicitudId, tituloDocumento, tipoDocumento, docx);
+    enviarCopiaWordAreaLegal(solicitudId, tituloDocumento, tipoDocumento, docx, true);
+  }
+
+  public static void despacharCopiaWordLegal(
+    Id solicitudId,
+    String tituloDocumento,
+    String tipoDocumento,
+    Blob docx,
+    Boolean esEdicion
+  ) {
+    enviarCopiaWordAreaLegal(
+      solicitudId,
+      tituloDocumento,
+      tipoDocumento,
+      docx,
+      esEdicion == true
+    );
   }
 
   private static void enviarCopiaWordAreaLegal(
@@ -687,6 +705,22 @@ public with sharing class FSC_DocumentoLegalService {
     String tituloDocumento,
     String tipoDocumento,
     Blob docx
+  ) {
+    enviarCopiaWordAreaLegal(
+      solicitudId,
+      tituloDocumento,
+      tipoDocumento,
+      docx,
+      true
+    );
+  }
+
+  private static void enviarCopiaWordAreaLegal(
+    Id solicitudId,
+    String tituloDocumento,
+    String tipoDocumento,
+    Blob docx,
+    Boolean esEdicion
   ) {
     ultimoDocxGenerado = docx;
     ultimoNombreArchivoWord = FSC_DocumentoLegalWordBuilder.nombreArchivoDocx(
@@ -734,19 +768,22 @@ public with sharing class FSC_DocumentoLegalService {
     );
     adjuntoWord.setBody(docx);
 
+    String prefijoAsunto = esEdicion
+      ? '[Confidencial Área Legal] Copia Word editada - '
+      : '[Confidencial Área Legal] Copia Word editable - ';
+    String parrafoIntro = esEdicion
+      ? '<p>Se adjunta la copia editable en formato Microsoft Word (<code>.docx</code>) generada tras guardar cambios en el documento legal:</p>'
+      : '<p>Se adjunta la copia editable en formato Microsoft Word (<code>.docx</code>) generada automáticamente en la emisión inicial del documento legal para revisión del Área Legal:</p>';
+    ultimoAsuntoWord = prefijoAsunto + etiquetaTipo + ' - ' + nombreSolicitud;
+
     Messaging.SingleEmailMessage correo = new Messaging.SingleEmailMessage();
     correo.setToAddresses(destinatarios);
     correo.setSaveAsActivity(false);
-    correo.setSubject(
-      '[Confidencial Área Legal] Copia Word editada - ' +
-        etiquetaTipo +
-        ' - ' +
-        nombreSolicitud
-    );
+    correo.setSubject(ultimoAsuntoWord);
     correo.setHtmlBody(
       '<div style="font-family:Arial,sans-serif;font-size:12pt;color:#333333;line-height:1.45;">' +
         '<p>Estimado equipo de <strong>Área Legal</strong>,</p>' +
-        '<p>Se adjunta la copia editable en formato Microsoft Word (<code>.docx</code>) generada tras guardar cambios en el documento legal:</p>' +
+        parrafoIntro +
         '<ul>' +
         '<li><strong>Solicitud de crédito:</strong> <a href="' +
         enlaceSolicitud.escapeHtml4() +

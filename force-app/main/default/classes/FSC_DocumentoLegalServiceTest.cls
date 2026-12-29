@@ -863,9 +863,9 @@ private class FSC_DocumentoLegalServiceTest {
       WHERE Id = :rla.Id
     ];
     System.assertEquals(
-      'Generación de pagarés y plantillas',
+      'Generación de contrato',
       actualizado.FSC_Subestado__c,
-      'SOL-0536: Ya no hay salto automático a Gestionar firmas sin validación explícita del pagaré.'
+      'SOL-0536: Consumo simple (Sola Firma / Carta Compromiso) deriva a Generación de contrato para que el Oficial genere y valide su pagaré no notarial.'
     );
   }
 

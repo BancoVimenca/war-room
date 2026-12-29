@@ -292,7 +292,8 @@ public without sharing class FSC_GenerarContratoPDFQueueable implements Queueabl
 									fileLoanApplicationIds[i],
 									filesToInsert[i].Title,
 									FSC_DocumentoLegalService.CONTRATO,
-									docxContrato
+									docxContrato,
+									false
 								);
 							}
 						} catch (Exception docxEx) {

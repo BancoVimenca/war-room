@@ -426,7 +426,78 @@ private class FSC_BancaSeguroLegalParaleloTest {
 		Assert.areEqual('OK', res[0].status, 'Error generando pagaré notarial: ' + res[0].message);
 		Assert.isNotNull(FSC_DocumentoLegalService.ultimoDocxGenerado, 'El Pagaré Notarial debe generar y despachar copia Word (.docx) por correo.');
 		Assert.isTrue(FSC_DocumentoLegalService.ultimoNombreArchivoWord.endsWith('.docx'));
+		Assert.isTrue(
+			FSC_DocumentoLegalService.ultimoAsuntoWord != null &&
+			FSC_DocumentoLegalService.ultimoAsuntoWord.contains('Copia Word editable - '),
+			'La generación inicial debe enviar asunto de Copia Word editable (no editada).'
+		);
 		Assert.isNotNull(usuariosBs);
+	}
+
+	@IsTest
+	static void validaHallazgosQaSolaFirmaChecklistExentosYAsuntoWord() {
+		// 1. Hallazgo QA #1: Consumo con hijo FSC_Garantia__c = 'A SOLA FIRMA' resuelve PAGARE_SIMPLE sin excepción
+		ResidentialLoanApplication rlaSolaFirma = crearSolicitud('FSC_Solicitud_Credito_Consumo', 'Generación de contrato');
+		insert new FSC_Garantia__c(
+			Name = 'Garantía A Sola Firma QA',
+			FSC_Residential_Loan_Application__c = rlaSolaFirma.Id,
+			FSC_Clase_de_Garantia__c = 'A SOLA FIRMA'
+		);
+
+		FSC_ConsumoDocumentoResolver.ResolucionDocumento resSolaFirma = FSC_ConsumoDocumentoResolver.resolve(rlaSolaFirma.Id);
+		Assert.areEqual(FSC_ConsumoDocumentoResolver.SIN_GARANTIA, resSolaFirma.tipoGarantia);
+		Assert.areEqual(FSC_ConsumoDocumentoResolver.PAGARE_SIMPLE, resSolaFirma.codigoPagare);
+		Map<String, Object> ctxParalelo = FSC_RlaAccionesController.getParallelFlowContext(rlaSolaFirma.Id);
+		Assert.areEqual(false, ctxParalelo.get('esPagareNotarial'), 'El Oficial debe ver el flujo de pagaré no notarial.');
+
+		// 2. Hallazgo QA #2: Etapa 4 exime filas marcadas por Legal como No aplica (aun en Pendiente) y Opcional sin archivo
+		ResidentialLoanApplication rlaEtapa4 = crearSolicitud(
+			'FSC_Solicitud_Credito_Vehiculo',
+			'Generación de pagarés y plantillas'
+		);
+		FSC_ChecklistDocsController.initAndGetRows(rlaEtapa4.Id);
+		List<FSC_SolicitudDeCreditoYChecklistDeDocs__c> filasContrato = [
+			SELECT Id, FSC_Documento__r.FSC_NroDeDocumento__c
+			FROM FSC_SolicitudDeCreditoYChecklistDeDocs__c
+			WHERE FSC_SolicitudDeCredito__c = :rlaEtapa4.Id
+				AND FSC_Documento__r.FSC_CategoriaDelDocumento__c = 'Documentos para confección de contrato'
+			ORDER BY FSC_Documento__r.FSC_NroDeDocumento__c ASC
+		];
+		Assert.areEqual(2, filasContrato.size());
+		// Fila 1: No aplica clasificado por Legal en Etapa 2A (queda en Pendiente sin tocar en Etapa 4)
+		filasContrato[0].FSC_RequerimientoLegal__c = 'No aplica';
+		filasContrato[0].FSC_NoAplica__c = true;
+		filasContrato[0].FSC_EstadoRevision__c = 'Pendiente';
+		// Fila 2: Opcional sin archivo clasificado por Legal en Etapa 2A (queda en Pendiente sin tocar en Etapa 4)
+		filasContrato[1].FSC_RequerimientoLegal__c = 'Opcional';
+		filasContrato[1].FSC_NoAplica__c = false;
+		filasContrato[1].FSC_EstadoRevision__c = 'Pendiente';
+		update filasContrato;
+
+		Test.startTest();
+		Map<String, Object> ctxContratos = FSC_DocumentacionContratosService.getContexto(rlaEtapa4.Id);
+		Assert.areEqual(true, ctxContratos.get('documentosAprobados'), 'No aplica Legal y Opcional vacío no deben bloquear Etapa 4.');
+		FSC_DocumentacionContratosService.validarGeneracion(rlaEtapa4.Id);
+
+		// 3. Hallazgo QA #5: Asunto diferenciado entre emisión inicial (editable) y edición manual (editada)
+		Blob dummyDocx = Blob.valueOf('PK-DOCX-TEST');
+		FSC_DocumentoLegalService.despacharCopiaWordLegal(
+			rlaEtapa4.Id,
+			'Pagare Inicial',
+			FSC_DocumentoLegalService.PAGARE,
+			dummyDocx,
+			false
+		);
+		Assert.isTrue(FSC_DocumentoLegalService.ultimoAsuntoWord.contains('Copia Word editable - '));
+
+		FSC_DocumentoLegalService.despacharCopiaWordLegal(
+			rlaEtapa4.Id,
+			'Pagare Editado',
+			FSC_DocumentoLegalService.PAGARE,
+			dummyDocx
+		);
+		Assert.isTrue(FSC_DocumentoLegalService.ultimoAsuntoWord.contains('Copia Word editada - '));
+		Test.stopTest();
 	}
 
 	@IsTest
