@@ -97,8 +97,12 @@ private class LeadApprovalSubmissionServiceTest {
         l.LEA_SubEstado__c = 'RECHAZADO';
         update l;
 
+        Account acc = new Account(Name = 'CUENTA TEST ANTI RETROCESO');
+        insert acc;
+
         Documentacion_Legal__c doc = new Documentacion_Legal__c(
             DOC_Candidato__c = l.Id,
+            DOC_Cliente__c = acc.Id,
             DOC_Estado__c = 'DEVUELTO',
             DOC_Sub_Estado__c = 'OTROS',
             DOC_Comentarios_Legal__c = 'Falta acta de asamblea'
