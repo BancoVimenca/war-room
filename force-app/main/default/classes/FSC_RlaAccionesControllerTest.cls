@@ -3269,6 +3269,86 @@ private class FSC_RlaAccionesControllerTest {
 	}
 
 	@IsTest
+	static void aprobarProcesoActual_instanciaAnalistaGerenciaMantieneWorkitemYAuditaAprobacion() {
+		User subgerenteUser = createApprovalSupervisor();
+		ResidentialLoanApplication rla = createRla('INSTANAB1', SUBESTADO_ANALISIS);
+		Id rtConsumo = getRecordTypeId('FSC_Solicitud_Credito_Consumo');
+		update new ResidentialLoanApplication(
+			Id = rla.Id,
+			RecordTypeId = rtConsumo,
+			FSC_Monto__c = 500000,
+			FSC_Moneda__c = '1',
+			FSC_MontoInstanciaDOP__c = 500000,
+			FSC_TasaInstancia__c = 1,
+			FSC_InstanciaAprobacion__c = FSC_InstanciasCreditoService.ANALISTA_GERENCIA,
+			FSC_SubetapaAnalisis__c = 'Realizar Evaluación',
+			FSC_DocumentacionValidadaAnalista__c = true,
+			FSC_UsuarioAnalista__c = UserInfo.getUserId(),
+			FSC_UsuarioSubgerente__c = subgerenteUser.Id,
+			FSC_UsuarioGerente__c = subgerenteUser.Id
+		);
+		FSC_ChecklistDocumentos__c document = new FSC_ChecklistDocumentos__c(
+			FSC_TipoDeSolicitudDeCredito__c = 'Solicitud de crédito consumo a sola firma',
+			FSC_CategoriaDelDocumento__c = CAT_ANALISIS,
+			FSC_NroDeDocumento__c = 93,
+			FSC_NombreDelDocumento__c = 'Documento Consumo 93'
+		);
+		insert document;
+		createJoin(rla.Id, document.Id, true, 'Aprobado');
+		submitApproval(rla.Id, FSC_InstanciasCreditoService.PROCESO);
+
+		Test.startTest();
+		FSC_RlaAccionesController.aprobarProcesoActual(rla.Id, 'Recomendación Instancia B');
+
+		ResidentialLoanApplication trasRecomendacion = [
+			SELECT FSC_SubetapaAnalisis__c, FSC_Recomendaciones__c
+			FROM ResidentialLoanApplication
+			WHERE Id = :rla.Id
+		];
+		List<ProcessInstanceWorkitem> pendientesPaso1 = [
+			SELECT ActorId, ProcessInstanceId
+			FROM ProcessInstanceWorkitem
+			WHERE ProcessInstance.TargetObjectId = :rla.Id
+		];
+		Assert.areEqual('Comité o Instancia de Aprobación', trasRecomendacion.FSC_SubetapaAnalisis__c);
+		Assert.areEqual('Recomendación Instancia B', trasRecomendacion.FSC_Recomendaciones__c);
+		Assert.areEqual(1, pendientesPaso1.size(), 'Tras recomendar en Instancia B debe permanecer el workitem en el Analista.');
+		Assert.areEqual(UserInfo.getUserId(), pendientesPaso1[0].ActorId);
+		Assert.areEqual('Analista', FSC_InstanciasCreditoService.pasoPendiente(pendientesPaso1[0].ProcessInstanceId));
+
+		FSC_RlaAccionesController.aprobarProcesoActual(rla.Id, 'Aprobación Analista en Comité B');
+		Test.stopTest();
+
+		List<ProcessInstanceWorkitem> pendientesPaso2 = [
+			SELECT ActorId, ProcessInstanceId
+			FROM ProcessInstanceWorkitem
+			WHERE ProcessInstance.TargetObjectId = :rla.Id
+		];
+		Assert.areEqual(1, pendientesPaso2.size(), 'Tras aprobar el Analista en Comité debe pasar al Subgerente/Gerente.');
+		Assert.areEqual(subgerenteUser.Id, pendientesPaso2[0].ActorId);
+		Assert.areEqual('SubgerenteOGerente', FSC_InstanciasCreditoService.pasoPendiente(pendientesPaso2[0].ProcessInstanceId));
+
+		List<FSC_HistorialDevolucionCredito__c> eventos = [
+			SELECT FSC_TipoEvento__c, FSC_RolOrigen__c, FSC_Comentarios__c
+			FROM FSC_HistorialDevolucionCredito__c
+			WHERE FSC_SolicitudDeCredito__c = :rla.Id
+			ORDER BY CreatedDate ASC
+		];
+		Boolean tieneRecomendacion = false;
+		Boolean tieneAprobacion = false;
+		for (FSC_HistorialDevolucionCredito__c ev : eventos) {
+			if (ev.FSC_TipoEvento__c == 'Recomendación' && ev.FSC_RolOrigen__c == 'Analista de crédito') {
+				tieneRecomendacion = true;
+			}
+			if (ev.FSC_TipoEvento__c == 'Aprobación' && ev.FSC_RolOrigen__c == 'Analista de crédito') {
+				tieneAprobacion = true;
+			}
+		}
+		Assert.isTrue(tieneRecomendacion, 'Debe existir evento Recomendación del Analista.');
+		Assert.isTrue(tieneAprobacion, 'Debe existir evento Aprobación del Analista al aprobar en Comité.');
+	}
+
+	@IsTest
 	static void aprobarConCondicion_instanciaGerenciaRespetaPasoSecuencial() {
 		ResidentialLoanApplication rla = createRla('INSTCOND1', SUBESTADO_ANALISIS);
 		update new ResidentialLoanApplication(

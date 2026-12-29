@@ -356,6 +356,7 @@ public without sharing class FSC_RlaAccionesController {
 				ResidentialLoanApplication solicitud = [
 					SELECT
 						FSC_InstanciaAprobacion__c,
+						FSC_SubetapaAnalisis__c,
 						FSC_UsuarioSubgerente__c,
 						FSC_UsuarioGerente__c,
 						FSC_UsuarioVPBancaEmpresarial__c,
@@ -404,7 +405,11 @@ public without sharing class FSC_RlaAccionesController {
 				);
 				result.put(
 					'approvalActionLabel',
-					paso == 'Analista' && solicitud.FSC_InstanciaAprobacion__c != FSC_InstanciasCreditoService.ANALISTA ? 'Recomendar' : 'Aprobar'
+					paso == 'Analista' &&
+						solicitud.FSC_InstanciaAprobacion__c != FSC_InstanciasCreditoService.ANALISTA &&
+						solicitud.FSC_SubetapaAnalisis__c != 'Comité o Instancia de Aprobación'
+						? 'Recomendar'
+						: 'Aprobar'
 				);
 				result.put(
 					'approvalStageMessage',
@@ -789,8 +794,11 @@ public without sharing class FSC_RlaAccionesController {
 			if (exigirHistorialAnalista)
 				actualizacion.FSC_HistorialPago__c = historialPago.trim();
 			update actualizacion;
-			// En Instancia A (solo Analista), el mismo analista aprueba posteriormente en esa subetapa.
-			if (rlaAntesAprobacion.FSC_InstanciaAprobacion__c == FSC_InstanciasCreditoService.ANALISTA) {
+			// En Instancia A (solo Analista) y B (Analista + Subgerente o Gerente), el mismo analista aprueba posteriormente en esa subetapa.
+			if (
+				rlaAntesAprobacion.FSC_InstanciaAprobacion__c == FSC_InstanciasCreditoService.ANALISTA ||
+				rlaAntesAprobacion.FSC_InstanciaAprobacion__c == FSC_InstanciasCreditoService.ANALISTA_GERENCIA
+			) {
 				FSC_DevolucionesCreditoAuditController.registrarEventoAuditoria(
 					residentialLoanApplicationId,
 					'Recomendación',
@@ -881,9 +889,13 @@ public without sharing class FSC_RlaAccionesController {
 				}
 			}
 		}
+		Boolean esAprobacionAnalistaEnComite =
+			esProcesoAnalista &&
+			esInstanciasCredito &&
+			rlaAntesAprobacion.FSC_SubetapaAnalisis__c == 'Comité o Instancia de Aprobación';
 		FSC_DevolucionesCreditoAuditController.registrarEventoAuditoria(
 			residentialLoanApplicationId,
-			esProcesoAnalista ? 'Recomendación' : 'Aprobación',
+			esAprobacionAnalistaEnComite ? 'Aprobación' : (esProcesoAnalista ? 'Recomendación' : 'Aprobación'),
 			esProcesoAnalista ? 'Analista de crédito' : 'Comité / Gerencia',
 			comentario.trim()
 		);
