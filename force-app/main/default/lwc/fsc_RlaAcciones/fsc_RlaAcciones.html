@@ -230,7 +230,15 @@
 					<template if:true={showApproveRejectButtons}>
 						<div class="banner warning">
 							<span class="icon">⚠️</span>
-							<span class="text">Puede {mensajeParaAprobar} o {rejectButtonLabel} la solicitud actual.</span>
+							<template if:true={isPlaApproval}>
+								<span class="text">
+									Verificación PLA pendiente: Puede <strong>{approveButtonLabel}</strong> o
+									<strong>{rejectButtonLabel}</strong> sin afectar la decisión crediticia.
+								</span>
+							</template>
+							<template if:false={isPlaApproval}>
+								<span class="text">Puede {mensajeParaAprobar} o {rejectButtonLabel} la solicitud actual.</span>
+							</template>
 						</div>
 					</template>
 

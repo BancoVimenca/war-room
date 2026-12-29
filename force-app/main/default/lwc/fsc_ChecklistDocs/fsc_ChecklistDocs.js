@@ -630,7 +630,7 @@ export default class Fsc_ChecklistDocs extends LightningElement {
 
 		const invalid = inCategory.filter((r) => {
 			if (r.estadoRevision === ESTADO_APROBADO || r.noAplica === true) return false;
-			if (cat === CAT_CONTRATO && r.requerimientoLegal === REQ_OPCIONAL) return false;
+			if (cat === CAT_CONTRATO && (r.requerimientoLegal === REQ_OPCIONAL || r.requerimientoLegal === REQ_NO_APLICA)) return false;
 			return (r.files || []).length < 1;
 		});
 		if (invalid.length === 0) return true;
@@ -689,7 +689,19 @@ export default class Fsc_ChecklistDocs extends LightningElement {
 			this.subestado !== SUBESTADO_DESEMBOLSO &&
 			this.subestado !== SUBESTADO_VALIDACION_POST_FIRMAS
 		) {
-			const invalidEstado = relevantRows.find((r) => !r.estadoRevision || r.estadoRevision === ESTADO_PENDIENTE);
+			const invalidEstado = relevantRows.find((r) => {
+				const isContratoRow = this.normalizeCategoryLabel(r.categoria) === CAT_CONTRATO;
+				const reqVal = r.requerimientoLegal || (r.noAplica === true ? REQ_NO_APLICA : REQ_OBLIGATORIO);
+				const hasFiles = (r.files || []).length > 0;
+				const isExemptContratoRow =
+					this.subestado === SUBESTADO_PAGARES &&
+					isContratoRow &&
+					(r.noAplica === true || reqVal === REQ_NO_APLICA || (reqVal === REQ_OPCIONAL && !hasFiles));
+				if (isExemptContratoRow) {
+					return false;
+				}
+				return !r.estadoRevision || r.estadoRevision === ESTADO_PENDIENTE;
+			});
 
 			if (invalidEstado) {
 				this.toast(

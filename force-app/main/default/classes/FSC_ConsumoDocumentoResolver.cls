@@ -148,7 +148,12 @@ public without sharing class FSC_ConsumoDocumentoResolver {
 
 	private static String classifyGuarantee(String rawValue) {
 		String value = normalize(rawValue);
-		if (String.isBlank(value) || value.contains('SIN GARANTIA'))
+		if (
+			String.isBlank(value) ||
+			value.contains('SIN GARANTIA') ||
+			value.contains('SOLA FIRMA') ||
+			value.contains('CARTA DE COMPROMISO')
+		)
 			return SIN_GARANTIA;
 		if (value.contains('VEHICULO'))
 			return GARANTIA_VEHICULO;
