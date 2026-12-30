@@ -679,8 +679,13 @@ public inherited sharing class FSC_BancaSeguroLegalParaleloService {
 	@AuraEnabled
 	public static void generarPagareNoNotarialOficial(Id residentialLoanApplicationId) {
 		ResidentialLoanApplication rla = new OperacionesSinSharing().consultarSolicitudCompleta(residentialLoanApplicationId);
-		if (rla.Status != 'En proceso' || rla.FSC_Subestado__c != SUBESTADO_GENERACION_CONTRATO) {
-			throw new AuraHandledException('La solicitud debe estar en la etapa Generación de contrato para generar el pagaré no notarial.');
+		if (
+			rla.Status != 'En proceso' ||
+			(rla.FSC_Subestado__c != SUBESTADO_GENERACION_CONTRATO && rla.FSC_Subestado__c != SUBESTADO_GESTIONAR_FIRMAS)
+		) {
+			throw new AuraHandledException(
+				'La solicitud debe estar en Generación de contrato o Gestionar firmas para generar el pagaré no notarial.'
+			);
 		}
 		if (!esAdministrador() && rla.OwnerId != UserInfo.getUserId() && rla.CreatedById != UserInfo.getUserId()) {
 			throw new AuraHandledException('Solo el Oficial de Negocio propietario/creador o un administrador puede generar este pagaré.');
@@ -701,8 +706,13 @@ public inherited sharing class FSC_BancaSeguroLegalParaleloService {
 	@AuraEnabled
 	public static void validarPagareNoNotarialOficial(Id residentialLoanApplicationId) {
 		ResidentialLoanApplication rla = new OperacionesSinSharing().consultarSolicitudCompleta(residentialLoanApplicationId);
-		if (rla.Status != 'En proceso' || rla.FSC_Subestado__c != SUBESTADO_GENERACION_CONTRATO) {
-			throw new AuraHandledException('La solicitud debe estar en Generación de contrato para validar el pagaré.');
+		if (
+			rla.Status != 'En proceso' ||
+			(rla.FSC_Subestado__c != SUBESTADO_GENERACION_CONTRATO && rla.FSC_Subestado__c != SUBESTADO_GESTIONAR_FIRMAS)
+		) {
+			throw new AuraHandledException(
+				'La solicitud debe estar en Generación de contrato o Gestionar firmas para validar el pagaré.'
+			);
 		}
 		if (!esAdministrador() && rla.OwnerId != UserInfo.getUserId() && rla.CreatedById != UserInfo.getUserId()) {
 			throw new AuraHandledException('Solo el Oficial de Negocio propietario/creador o un administrador puede validar este pagaré.');
@@ -711,6 +721,7 @@ public inherited sharing class FSC_BancaSeguroLegalParaleloService {
 			throw new AuraHandledException('Debe generar primero el pagaré antes de validarlo.');
 		}
 
+		Boolean yaEnFirmas = rla.FSC_Subestado__c == SUBESTADO_GESTIONAR_FIRMAS;
 		new OperacionesSinSharing().actualizarSolicitud(
 			new ResidentialLoanApplication(
 				Id = rla.Id,
@@ -724,7 +735,9 @@ public inherited sharing class FSC_BancaSeguroLegalParaleloService {
 			rla.Id,
 			'Validación de Pagaré No Notarial',
 			'Oficial de Negocio',
-			'El Oficial de Negocio validó el pagaré no notarial (edición bloqueada) y avanzó a Gestionar firmas.'
+			yaEnFirmas
+				? 'El Oficial de Negocio validó el pagaré no notarial (edición bloqueada) en Gestionar firmas.'
+				: 'El Oficial de Negocio validó el pagaré no notarial (edición bloqueada) y avanzó a Gestionar firmas.'
 		);
 	}
 

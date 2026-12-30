@@ -1128,9 +1128,12 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get showBannerPagareNoNotarialOficial() {
+		const etapaValida =
+			this.isSubstatusGeneracionContrato ||
+			(this.substatus === 'Gestionar firmas' && this.parallelContext?.pagareValidadoOficial !== true);
 		return (
 			this.status === 'En proceso' &&
-			this.isSubstatusGeneracionContrato &&
+			etapaValida &&
 			this.parallelContext?.esPagareNotarial === false
 		);
 	}
@@ -1159,6 +1162,9 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		}
 		if (this.parallelContext?.tienePagareGenerado !== true) {
 			return 'Genere el pagaré no notarial (se emitirá con fechas de apertura y vencimiento en blanco hasta el desembolso) para revisarlo y validarlo.';
+		}
+		if (this.substatus === 'Gestionar firmas') {
+			return 'Revise el pagaré no notarial en Archivos. Puede modificarlo con «Editar pagaré»; al presionar «Validar pagaré», su edición quedará bloqueada.';
 		}
 		return 'Revise el pagaré no notarial en Archivos. Puede modificarlo con «Editar pagaré»; al presionar «Validar pagaré», su edición quedará bloqueada y la solicitud avanzará a Gestionar firmas.';
 	}
@@ -2098,7 +2104,14 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			this.revisionDocumentos.pagareValidado === true || this.parallelContext?.pagareValidadoOficial === true;
 		const esNotarial =
 			this.revisionDocumentos.esPagareNotarial === true || this.parallelContext?.esPagareNotarial === true;
-		return this.allowOficialOrAdmins && this.substatus === 'Gestionar firmas' && !!pagareId && !pagareValidado && !esNotarial;
+		return (
+			this.allowOficialOrAdmins &&
+			this.substatus === 'Gestionar firmas' &&
+			!this.showAccionesPagareNoNotarialGenerado &&
+			!!pagareId &&
+			!pagareValidado &&
+			!esNotarial
+		);
 	}
 
 	get disableValidarDocumentos() {
@@ -4708,11 +4721,18 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	async handleValidarPagareNoNotarialOficial() {
 		this.loading = true;
 		try {
+			const estabaEnFirmas = this.substatus === 'Gestionar firmas';
 			await validarPagareNoNotarialOficial({ residentialLoanApplicationId: this.recordId });
 			await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
 			await this.refreshAll();
 			this.dispatchEvent(new RefreshEvent());
-			this.showToast('Pagaré validado', 'El pagaré quedó bloqueado para edición y la solicitud avanzó a Gestionar firmas.', 'success');
+			this.showToast(
+				'Pagaré validado',
+				estabaEnFirmas
+					? 'El pagaré quedó bloqueado para edición en Gestionar firmas.'
+					: 'El pagaré quedó bloqueado para edición y la solicitud avanzó a Gestionar firmas.',
+				'success'
+			);
 		} catch (e) {
 			this.showToast('Error', this.getErrorMessage(e, 'No se pudo validar el pagaré.'), 'error');
 		} finally {
