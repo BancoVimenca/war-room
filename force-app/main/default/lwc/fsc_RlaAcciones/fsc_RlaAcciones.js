@@ -104,6 +104,20 @@ import desembolsarSinRegistrarGarantias from '@salesforce/apex/FSC_GarantiaForma
 import guardarFormalizacionGarantias from '@salesforce/apex/FSC_GarantiaFormalizacionController.guardarFormalizacion';
 import getReturnChecklistPreview from '@salesforce/apex/FSC_DevolucionesCreditoAuditController.getReturnChecklistPreview';
 import reabrirDocumentosParaDevolucion from '@salesforce/apex/FSC_ChecklistDocsController.reabrirDocumentosParaDevolucion';
+import getParallelFlowContext from '@salesforce/apex/FSC_RlaAccionesController.getParallelFlowContext';
+import confirmarIndicacionDocumentalLegal from '@salesforce/apex/FSC_RlaAccionesController.confirmarIndicacionDocumentalLegal';
+import confirmarCotizacionBancaSeguro from '@salesforce/apex/FSC_RlaAccionesController.confirmarCotizacionBancaSeguro';
+import registrarAseguradoraElegida from '@salesforce/apex/FSC_RlaAccionesController.registrarAseguradoraElegida';
+import aprobarBancaSeguroParalelo from '@salesforce/apex/FSC_RlaAccionesController.aprobarBancaSeguroParalelo';
+import rechazarBancaSeguroParalelo from '@salesforce/apex/FSC_RlaAccionesController.rechazarBancaSeguroParalelo';
+import getUsuariosBancaSeguroParalelo from '@salesforce/apex/FSC_RlaAccionesController.getUsuariosBancaSeguroParalelo';
+import reasignarBancaSeguroParalelo from '@salesforce/apex/FSC_RlaAccionesController.reasignarBancaSeguroParalelo';
+import devolverDocumentacionContratosObservada from '@salesforce/apex/FSC_RlaAccionesController.devolverDocumentacionContratosObservada';
+import generarPagareNoNotarialOficial from '@salesforce/apex/FSC_RlaAccionesController.generarPagareNoNotarialOficial';
+import validarPagareNoNotarialOficial from '@salesforce/apex/FSC_RlaAccionesController.validarPagareNoNotarialOficial';
+import enviarAValidacionLegalPostFirmas from '@salesforce/apex/FSC_RlaAccionesController.enviarAValidacionLegalPostFirmas';
+import aprobarValidacionLegalPostFirmas from '@salesforce/apex/FSC_RlaAccionesController.aprobarValidacionLegalPostFirmas';
+import devolverValidacionLegalPostFirmas from '@salesforce/apex/FSC_RlaAccionesController.devolverValidacionLegalPostFirmas';
 
 import SUBSTATUS_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_Subestado__c';
 import ACTO_NUMERO_PAGARE_FIELD from '@salesforce/schema/ResidentialLoanApplication.FSC_ActoNumeroPagare__c';
@@ -238,8 +252,6 @@ const FIELDS = [
 	APLICA_EXC_BURO_FIELD,
 	SOLICITA_EXC_BURO_FIELD,
 	DOC_COMPLETA_ANALISIS_FIELD,
-	CANTIDAD_DEVOLUCIONES_ANALISIS_FIELD,
-	SUBETAPA_ANALISIS_FIELD,
 	DOC_COMPLETA_DESEMBOLSO_FIELD,
 	APROBADO_COND_FIELD,
 	DEBE_REVISAR_COMITE_FIELD,
@@ -272,6 +284,8 @@ const OPTIONAL_FIELDS = [
 	CREATED_BY_ID_FIELD,
 	FECHA_CIERRE_PERDIDA_FIELD,
 	SOLICITUD_RETOMADA_FIELD,
+	CANTIDAD_DEVOLUCIONES_ANALISIS_FIELD,
+	SUBETAPA_ANALISIS_FIELD,
 	DOCUMENTOS_FIRMADOS_FIS_FIELD,
 	FLAG_ERROR_API_PRESTAMOS_FIELD,
 	FLAG_ERROR_API_DESEMBOLSO_FIELD,
@@ -420,6 +434,15 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	@track showModalFormalizacionGarantias = false;
 	@track garantiasFormalizacion = [];
 
+	// SOL-0536: Estado flujo paralelo Banca Seguro, Legal y Pagarés No Notariales
+	@track parallelContext = {};
+	@track aseguradoraSeleccionadaInput = '';
+	@track instruccionIndicacionLegalInput = '';
+	@track showModalDevolucionLegal = false;
+	@track tipoDevolucionLegal = 'CONTRATOS';
+	@track comentarioDevolucionLegalInput = '';
+	@track rechazoBancaSeguroParaleloActivo = false;
+
 	@api
 	get recordId() {
 		return this._recordId;
@@ -442,6 +465,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		this.programarActualizacionDesembolso();
 		this.refreshHandlerId = registerRefreshHandler(this, this.handleRefreshDocumentacion.bind(this));
 		this.validarClasificacionMIPYMESInicial();
+		this.cargarParallelContext();
 	}
 
 	disconnectedCallback() {
@@ -524,6 +548,25 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		this.showModalRechazoExcepcion = false;
 		this.showModalFormalizacionGarantias = false;
 		this.showModalCambiarInstancia = false;
+		this.showModalDevolucionLegal = false;
+		this.rechazoBancaSeguroParaleloActivo = false;
+	}
+
+	async cargarParallelContext() {
+		const rlaId = this.recordId;
+		if (!rlaId || !this.componentConnected) return;
+		try {
+			const ctx = await getParallelFlowContext({ residentialLoanApplicationId: rlaId });
+			if (this.recordId !== rlaId) return;
+			this.parallelContext = ctx || {};
+			if (ctx?.aseguradoraElegida && !this.aseguradoraSeleccionadaInput) {
+				this.aseguradoraSeleccionadaInput = ctx.aseguradoraElegida;
+			}
+		} catch {
+			if (this.recordId === rlaId) {
+				this.parallelContext = {};
+			}
+		}
 	}
 
 	@wire(getRecord, { recordId: '$recordId', fields: FIELDS, optionalFields: OPTIONAL_FIELDS })
@@ -534,6 +577,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			this.rlaRecordTypeId = getFieldValue(result.data, RECORD_TYPE_ID_FIELD);
 			this.rlaOwnerId = getFieldValue(result.data, OWNER_ID_FIELD);
 			this.cargarPlanillaPendienteFirma();
+			this.cargarParallelContext();
 		}
 	}
 
@@ -939,6 +983,226 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 	get isSubstatusGeneracionContrato() {
 		return this.normalize(this.substatus) === this.normalize('Generacion de contrato');
+	}
+
+	get isSubstatusIndicacionLegal() {
+		return this.normalize(this.substatus) === this.normalize('Indicacion documental Legal');
+	}
+
+	get isSubstatusValidacionLegalPostFirmas() {
+		return this.normalize(this.substatus) === this.normalize('Validacion Legal Post-Firmas');
+	}
+
+	get hasActivePlaApproval() {
+		return this.hasActiveApproval && PROCESOS_APROBACION_PLA.has(this.currentProcessDefinitionDeveloperName);
+	}
+
+	get isPlaApproval() {
+		return (
+			PROCESOS_APROBACION_PLA.has(this.currentProcessDefinitionDeveloperName) ||
+			this.substatus === 'En validación PEP/Listas'
+		);
+	}
+
+	// =========================================================================
+	// SOL-0536: GETTERS Y ACCIONES FLUJO PARALELO BANCA SEGURO, LEGAL Y PAGARÉS
+	// =========================================================================
+
+	get aplicaBancaSeguroParalelo() {
+		return this.parallelContext?.aplicaBancaSeguro === true;
+	}
+
+	get subetapaBancaSeguroActual() {
+		return this.parallelContext?.subetapaBancaSeguro || 'No aplica';
+	}
+
+	get subetapaBancaSeguroLabel() {
+		const sub = this.subetapaBancaSeguroActual;
+		if (sub === 'Pendiente Cotización') return '1ª Intervención: Pendiente Cotización';
+		if (sub === 'Pendiente Elección de Aseguradora') return 'Turno Oficial: Elección de Aseguradora y Formulario';
+		if (sub === 'En Revisión y Aprobación de Seguro') return '2ª Intervención: Revisión y Aprobación Final de Seguro';
+		return sub;
+	}
+
+	get usuarioBancaSeguroName() {
+		return this.parallelContext?.usuarioBancaSeguroName || '';
+	}
+
+	get aseguradoraElegidaActual() {
+		return this.parallelContext?.aseguradoraElegida || '';
+	}
+
+	get opcionesAseguradoraParalelo() {
+		return this.parallelContext?.opcionesAseguradora || [];
+	}
+
+	get showBancaSeguroParaleloPanel() {
+		return (
+			this.status === 'En proceso' &&
+			this.substatus !== 'Banca Seguro' &&
+			this.aplicaBancaSeguroParalelo &&
+			this.parallelContext?.bancaSeguroAprobada !== true &&
+			['Pendiente Cotización', 'Pendiente Elección de Aseguradora', 'En Revisión y Aprobación de Seguro'].includes(
+				this.subetapaBancaSeguroActual
+			)
+		);
+	}
+
+	get showBancaSeguroAprobadaBadge() {
+		return (
+			this.status === 'En proceso' &&
+			this.aplicaBancaSeguroParalelo &&
+			this.parallelContext?.bancaSeguroAprobada === true &&
+			(this.subetapaBancaSeguroActual === 'Aprobado' || !!this.aseguradoraElegidaActual)
+		);
+	}
+
+	get mensajeBancaSeguroParalelo() {
+		const sub = this.subetapaBancaSeguroActual;
+		if (sub === 'Pendiente Cotización') {
+			return 'Cargue «Cotización Banca Seguro» y «Formularios de Aseguradoras (ZIP)» en la sección Documentos de Banca Seguro del Checklist y notifique al Oficial.';
+		}
+		if (sub === 'Pendiente Elección de Aseguradora') {
+			return 'Presente la cotización al cliente, seleccione la aseguradora elegida y cargue el «Formulario de Aseguradora Completado» en Checklist de Documentos > Documentos de Banca Seguro.';
+		}
+		if (sub === 'En Revisión y Aprobación de Seguro') {
+			return 'Revise la aseguradora elegida y el formulario cargado por el Oficial en Checklist > Documentos de Banca Seguro para aprobar o rechazar la póliza.';
+		}
+		return '';
+	}
+
+	get esActorBancaSeguroParalelo() {
+		return this.hasAdminPermission || this.parallelContext?.esBancaSeguroAsignado === true || this.allowBancaSeguroOrAdmins;
+	}
+
+	get esOficialPropietarioOAdmin() {
+		return this.hasAdminPermission || this.parallelContext?.esOficial === true || (this.allowOficialOrAdmins && (this.ownerId === USER_ID || this.createdById === USER_ID));
+	}
+
+	get showConfirmarCotizacionBancaSeguro() {
+		return (
+			this.showBancaSeguroParaleloPanel &&
+			this.subetapaBancaSeguroActual === 'Pendiente Cotización' &&
+			this.esActorBancaSeguroParalelo
+		);
+	}
+
+	get showEleccionAseguradoraOficial() {
+		return (
+			this.showBancaSeguroParaleloPanel &&
+			this.subetapaBancaSeguroActual === 'Pendiente Elección de Aseguradora' &&
+			this.esOficialPropietarioOAdmin
+		);
+	}
+
+	get showAprobarRechazarBancaSeguroParalelo() {
+		return (
+			this.showBancaSeguroParaleloPanel &&
+			this.subetapaBancaSeguroActual === 'En Revisión y Aprobación de Seguro' &&
+			this.esActorBancaSeguroParalelo
+		);
+	}
+
+	get showReasignarBancaSeguroParalelo() {
+		return (
+			this.showBancaSeguroParaleloPanel &&
+			(this.parallelContext?.puedeReasignarBancaSeguro === true || this.allowSupervisorOrAdmins)
+		);
+	}
+
+	get showBannerIndicacionLegal() {
+		return this.status === 'En proceso' && this.isSubstatusIndicacionLegal;
+	}
+
+	get showAccionesIndicacionLegal() {
+		return (
+			this.showBannerIndicacionLegal &&
+			(this.hasAdminPermission || this.parallelContext?.esLegalAsignado === true || this.canCurrentUserGeneratePagare)
+		);
+	}
+
+	get mensajeIndicacionLegal() {
+		return this.showAccionesIndicacionLegal
+			? 'En la pestaña Checklist de Documentos (> Documentos para confección de contrato) clasifique cada documento como Obligatorio, Opcional o No aplica, guarde y presione el botón inferior para habilitar la carga al Oficial de Negocio.'
+			: 'Pendiente que el Área Legal clasifique qué documentos serán Obligatorios, Opcionales o No aplica para confeccionar el contrato.';
+	}
+
+	get showBannerPagareNoNotarialOficial() {
+		return (
+			this.status === 'En proceso' &&
+			this.isSubstatusGeneracionContrato &&
+			this.parallelContext?.esPagareNotarial === false
+		);
+	}
+
+	get showGenerarPagareNoNotarialOficial() {
+		return (
+			this.showBannerPagareNoNotarialOficial &&
+			this.esOficialPropietarioOAdmin &&
+			this.parallelContext?.tienePagareGenerado !== true &&
+			this.parallelContext?.pagareValidadoOficial !== true
+		);
+	}
+
+	get showAccionesPagareNoNotarialGenerado() {
+		return (
+			this.showBannerPagareNoNotarialOficial &&
+			this.esOficialPropietarioOAdmin &&
+			this.parallelContext?.tienePagareGenerado === true &&
+			this.parallelContext?.pagareValidadoOficial !== true
+		);
+	}
+
+	get mensajePagareNoNotarialOficial() {
+		if (!this.esOficialPropietarioOAdmin) {
+			return `Pendiente que el Oficial de Negocio (${this.oficialResponsableName}) genere, revise y valide el pagaré no notarial.`;
+		}
+		if (this.parallelContext?.tienePagareGenerado !== true) {
+			return 'Genere el pagaré no notarial (se emitirá con fechas de apertura y vencimiento en blanco hasta el desembolso) para revisarlo y validarlo.';
+		}
+		return 'Revise el pagaré no notarial en Archivos. Puede modificarlo con «Editar pagaré»; al presionar «Validar pagaré», su edición quedará bloqueada y la solicitud avanzará a Gestionar firmas.';
+	}
+
+	get showEnviarValidacionLegalPostFirmas() {
+		return (
+			this.status === 'En proceso' &&
+			this.substatus === 'Gestionar firmas' &&
+			this.firmaCompletada === true &&
+			this.esOficialPropietarioOAdmin
+		);
+	}
+
+	get showBannerValidacionLegalPostFirmas() {
+		return this.status === 'En proceso' && this.isSubstatusValidacionLegalPostFirmas;
+	}
+
+	get showAccionesValidacionLegalPostFirmas() {
+		return (
+			this.showBannerValidacionLegalPostFirmas &&
+			(this.hasAdminPermission || this.parallelContext?.esLegalAsignado === true || this.canCurrentUserGeneratePagare)
+		);
+	}
+
+	get mensajeValidacionLegalPostFirmas() {
+		return this.showAccionesValidacionLegalPostFirmas
+			? 'Revise los documentos firmados y apruebe u observe en Checklist de Documentos (> Documentos para desembolso) únicamente los documentos con marca «Revisión Legal».'
+			: 'Pendiente que el Área Legal valide los documentos firmados y los documentos de desembolso de su competencia.';
+	}
+
+	get isBancaSeguroRejectionModal() {
+		return this.isBancaSeguroApproval || this.rechazoBancaSeguroParaleloActivo;
+	}
+
+	get tituloModalDevolucionLegal() {
+		return this.tipoDevolucionLegal === 'POST_FIRMAS'
+			? 'Devolver Validación Legal Post-Firmas al Oficial'
+			: 'Devolver documentación de contratos con observaciones';
+	}
+
+	get ayudaModalDevolucionLegal() {
+		return this.tipoDevolucionLegal === 'POST_FIRMAS'
+			? 'Asegúrese de haber marcado como «Observado» (con su comentario) al menos un documento con marca Revisión Legal en Documentos para desembolso y haber hecho clic en Guardar. La solicitud regresará a Gestionar firmas.'
+			: 'Asegúrese de haber marcado como «Observado» (con su comentario) los documentos a subsanar en Checklist > Documentos para confección de contrato y haber hecho clic en Guardar. Los documentos ya Aprobados se conservarán intactos.';
 	}
 
 	get approvalContext() {
@@ -1449,14 +1713,15 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		if (!this.allowOficialOrAdmins) return false;
 		if (this.hasActivePlaApproval) return false;
 		if (this.status !== 'Borrador' && this.status !== 'En proceso') return false;
-		const subestadosPreviosAnalisis = new Set([
+		const subestadosPermitidos = new Set([
 			'Completando información',
 			'En validación PEP/Listas',
 			'En Motor Buró',
 			'Rechazado por Buró',
 			'Recepción de documentos – Análisis',
+			'Documentación para contratos',
 		]);
-		return subestadosPreviosAnalisis.has(this.substatus);
+		return subestadosPermitidos.has(this.substatus);
 	}
 
 	get showAccionesComite() {
@@ -1550,7 +1815,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get rejectButtonLabel() {
-		if (this.isBancaSeguroApproval) {
+		if (this.isBancaSeguroApproval || this.rechazoBancaSeguroParaleloActivo) {
 			return 'No aprueba';
 		}
 		if (this.isCreditInstanceApproval && !this.approvalContext.isAnalystStage) {
@@ -1603,7 +1868,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get requiereMotivosRechazo() {
-		return !this.isBancaSeguroApproval;
+		return !this.isBancaSeguroApproval && !this.rechazoBancaSeguroParaleloActivo;
 	}
 
 	get showClienteAceptaCondicion() {
@@ -1718,7 +1983,11 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		return (
 			(this.allowSupervisorOrAdmins || this.allowSupervisorLegal) &&
 			this.status === 'En proceso' &&
-			(this.showPagaresAssignedBanner || this.isSubstatusGeneracionPagares || this.isSubstatusGeneracionContrato)
+			(this.showPagaresAssignedBanner ||
+				this.isSubstatusIndicacionLegal ||
+				this.isSubstatusGeneracionPagares ||
+				this.isSubstatusGeneracionContrato ||
+				this.isSubstatusValidacionLegalPostFirmas)
 		);
 	}
 
@@ -1823,11 +2092,24 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	get showEditarDocumentosLegales() {
-		return this.showRevisionDocumentosButtons && !!this.revisionDocumentos.pagareId;
+		return this.showRevisionDocumentosButtons && (!!this.revisionDocumentos.pagareId || !!this.revisionDocumentos.contratoId);
+	}
+
+	get showEditarPagareEnRevisionLegal() {
+		return (
+			this.showEditarDocumentosLegales &&
+			!!this.revisionDocumentos.pagareId &&
+			this.revisionDocumentos.esPagareNotarial !== false
+		);
 	}
 
 	get showEditarPagareEnFirmas() {
-		return this.allowOficialOrAdmins && this.substatus === 'Gestionar firmas' && !!this.revisionDocumentos.pagareId;
+		const pagareId = this.revisionDocumentos.pagareId || this.parallelContext?.pagareVersionId;
+		const pagareValidado =
+			this.revisionDocumentos.pagareValidado === true || this.parallelContext?.pagareValidadoOficial === true;
+		const esNotarial =
+			this.revisionDocumentos.esPagareNotarial === true || this.parallelContext?.esPagareNotarial === true;
+		return this.allowOficialOrAdmins && this.substatus === 'Gestionar firmas' && !!pagareId && !pagareValidado && !esNotarial;
 	}
 
 	get disableValidarDocumentos() {
@@ -1850,7 +2132,9 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 	async loadRevisionDocumentos() {
 		clearTimeout(this.revisionTimer);
-		const debeCargar = this.showRevisionDocumentosButtons || (this.allowOficialOrAdmins && this.substatus === 'Gestionar firmas');
+		const debeCargar =
+			this.showRevisionDocumentosButtons ||
+			(this.allowOficialOrAdmins && (this.substatus === 'Gestionar firmas' || this.isSubstatusGeneracionContrato));
 		if (!this.componentConnected || !debeCargar) return;
 		const recordId = this.recordId;
 		const request = ++this.revisionRequest;
@@ -1897,7 +2181,11 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		try {
 			await validarDocumentosLegales({ residentialLoanApplicationId: this.recordId });
 			clearTimeout(this.revisionTimer);
-			this.showToast('Documentos validados', 'La solicitud avanzó a Gestionar firmas.', 'success');
+			const msgDestino =
+				this.revisionDocumentos.esPagareNotarial === false
+					? 'Contrato validado. La solicitud pasó a Generación de contrato para que el Oficial valide el pagaré no notarial.'
+					: 'La solicitud avanzó a Gestionar firmas.';
+			this.showToast('Documentos validados', msgDestino, 'success');
 			await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
 			await this.refreshAll();
 		} catch (error) {
@@ -1908,7 +2196,13 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	handleEditarPagare() {
-		this.versionLegalEnEdicion = this.revisionDocumentos.pagareId;
+		this.versionLegalEnEdicion = this.revisionDocumentos.pagareId || this.parallelContext?.pagareVersionId;
+		this.tipoLegalEnEdicion = 'PAGARE';
+		this.showModalDocumentoLegal = true;
+	}
+
+	handleEditarPagareOficial() {
+		this.versionLegalEnEdicion = this.parallelContext?.pagareVersionId || this.revisionDocumentos.pagareId;
 		this.tipoLegalEnEdicion = 'PAGARE';
 		this.showModalDocumentoLegal = true;
 	}
@@ -2195,6 +2489,15 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			this.showReasignarPagares ||
 			this.showReasignarGestionPlanilla ||
 			this.showReasignarFormalizacion ||
+			this.showConfirmarCotizacionBancaSeguro ||
+			this.showEleccionAseguradoraOficial ||
+			this.showAprobarRechazarBancaSeguroParalelo ||
+			this.showReasignarBancaSeguroParalelo ||
+			this.showAccionesIndicacionLegal ||
+			this.showGenerarPagareNoNotarialOficial ||
+			this.showAccionesPagareNoNotarialGenerado ||
+			this.showEnviarValidacionLegalPostFirmas ||
+			this.showAccionesValidacionLegalPostFirmas ||
 			this.showEnviarDocumentacionContratos ||
 			this.showEdicionDocumentosAnalisis ||
 			this.showSolicitarExcepcionCredito ||
@@ -2230,7 +2533,8 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			this.showDevolverAOficial ||
 			this.showRevisionDocumentosButtons ||
 			this.showGenerarPagareButton ||
-			this.showGenerarActoGarantiaButton
+			this.showGenerarActoGarantiaButton ||
+			this.showDesestimarOficial
 		);
 	}
 
@@ -2238,6 +2542,12 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		return (
 			this.showRetomarSolicitud ||
 			this.showResponsableManual ||
+			this.showBancaSeguroParaleloPanel ||
+			this.showBancaSeguroAprobadaBadge ||
+			this.showBannerIndicacionLegal ||
+			this.showBannerPagareNoNotarialOficial ||
+			this.showEnviarValidacionLegalPostFirmas ||
+			this.showBannerValidacionLegalPostFirmas ||
 			this.isSubstatusDocumentacionContratos ||
 			this.showEnviarDocumentacionContratos ||
 			this.showDocumentacionContratosEspera ||
@@ -2299,6 +2609,12 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		if (sub === 'Banca Seguro') {
 			return this.currentApproverName || 'Banca Seguro';
 		}
+		if (sub === 'Indicación documental Legal' || sub === 'Validación Legal Post-Firmas') {
+			return this.usuarioPagaresYContratosName || 'Área Legal (Pagarés y Contratos)';
+		}
+		if (sub === 'Generación de contrato' && this.parallelContext?.esPagareNotarial === false) {
+			return `${this.oficialResponsableName} (Oficial de Negocio)`;
+		}
 		if (sub === 'Generación de pagarés y plantillas' || sub === 'Generación de contrato') {
 			return this.usuarioPagaresYContratosName || 'Mesa de Pagarés y Contratos';
 		}
@@ -2339,6 +2655,15 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		}
 		if (sub === 'Banca Seguro') {
 			return 'Pendiente revisión y aprobación de pólizas por Banca Seguro.';
+		}
+		if (sub === 'Indicación documental Legal') {
+			return 'Pendiente que el Área Legal defina los documentos requeridos para confeccionar el contrato.';
+		}
+		if (sub === 'Validación Legal Post-Firmas') {
+			return 'Pendiente que el Área Legal valide los documentos firmados y la documentación legal de desembolso.';
+		}
+		if (sub === 'Generación de contrato' && this.parallelContext?.esPagareNotarial === false) {
+			return 'Pendiente que el Oficial de Negocio genere, revise y valide el pagaré no notarial.';
 		}
 		if (sub === 'Generación de pagarés y plantillas' || sub === 'Generación de contrato') {
 			return 'Pendiente revisión de documentos para contrato y generación de pagarés / plantillas.';
@@ -2503,12 +2828,14 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			return;
 		}
 
-		if (this.isBancaSeguroApproval && !comentarioBancaSeguro) {
+		const esRechazoBs = this.isBancaSeguroApproval || this.rechazoBancaSeguroParaleloActivo;
+
+		if (esRechazoBs && !comentarioBancaSeguro) {
 			this.showToast('Error', 'Comentario requerido.', 'error');
 			return;
 		}
 
-		if (this.isBancaSeguroApproval && comentarioBancaSeguro.length > 2000) {
+		if (esRechazoBs && comentarioBancaSeguro.length > 2000) {
 			this.showToast('Error', 'Comentario máximo 2.000 caracteres.', 'error');
 			return;
 		}
@@ -2518,11 +2845,19 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			return;
 		}
 
+		const eraParaleloBs = this.rechazoBancaSeguroParaleloActivo;
 		this.showModalRechazo = false;
+		this.rechazoBancaSeguroParaleloActivo = false;
 		this.loading = true;
 
 		try {
-			if (this.isBancaSeguroApproval) {
+			if (eraParaleloBs) {
+				await rechazarBancaSeguroParalelo({
+					residentialLoanApplicationId: this.recordId,
+					motivo,
+					comentario: comentarioBancaSeguro,
+				});
+			} else if (this.isBancaSeguroApproval) {
 				await rechazarBancaSeguro({
 					residentialLoanApplicationId: this.recordId,
 					motivo,
@@ -2535,8 +2870,10 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 					motivoDeRechazo,
 				});
 			}
-			this.showToast('Actualizado', 'Proceso de aprobación rechazado correctamente.', 'success');
+			this.showToast('Actualizado', 'Solicitud rechazada correctamente.', 'success');
+			await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
 			await this.refreshAll();
+			this.dispatchEvent(new RefreshEvent());
 		} catch (e) {
 			this.showToast('Error', this.getErrorMessage(e, 'No se pudo rechazar el proceso actual.'), 'error');
 		}
@@ -3893,6 +4230,10 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		return this.abrirReasignacionCola('formalizacion', getUsuariosFormalizacion);
 	}
 
+	handleReasignarBancaSeguroParalelo() {
+		return this.abrirReasignacionCola('banca_seguro_paralelo', () => getUsuariosBancaSeguroParalelo());
+	}
+
 	async abrirReasignacionCola(tipo, obtenerUsuarios) {
 		if (this.loading) return;
 		this.loading = true;
@@ -3934,6 +4275,11 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 				await reasignarUsuarioFormalizacion({
 					residentialLoanApplicationId: this.recordId,
 					usuarioId: this.usuarioManualSeleccionado,
+				});
+			} else if (this.tipoReasignacion === 'banca_seguro_paralelo') {
+				await reasignarBancaSeguroParalelo({
+					residentialLoanApplicationId: this.recordId,
+					nuevoUsuarioId: this.usuarioManualSeleccionado,
 				});
 			} else {
 				await reasignarCapturaOperaciones({
@@ -4192,6 +4538,15 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 	}
 
 	openModalRechazo() {
+		this.rechazoBancaSeguroParaleloActivo = false;
+		this.motivoRechazo = '';
+		this.motivoRechazoPicklist = '';
+		this.comentarioRechazoBancaSeguro = '';
+		this.showModalRechazo = true;
+	}
+
+	openModalRechazoBancaSeguroParalelo() {
+		this.rechazoBancaSeguroParaleloActivo = true;
 		this.motivoRechazo = '';
 		this.motivoRechazoPicklist = '';
 		this.comentarioRechazoBancaSeguro = '';
@@ -4200,6 +4555,213 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 
 	closeModalRechazo() {
 		this.showModalRechazo = false;
+		this.rechazoBancaSeguroParaleloActivo = false;
+	}
+
+	handleAseguradoraSeleccionadaChange(event) {
+		this.aseguradoraSeleccionadaInput = event.detail.value;
+	}
+
+	handleInstruccionIndicacionLegalChange(event) {
+		this.instruccionIndicacionLegalInput = event.target.value;
+	}
+
+	async handleConfirmarIndicacionLegal() {
+		this.loading = true;
+		try {
+			await confirmarIndicacionDocumentalLegal({
+				residentialLoanApplicationId: this.recordId,
+				instruccionAdicional: this.instruccionIndicacionLegalInput,
+			});
+			this.instruccionIndicacionLegalInput = '';
+			await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
+			await this.refreshAll();
+			this.dispatchEvent(new RefreshEvent());
+			this.showToast(
+				'Documentos confirmados',
+				'La solicitud avanzó a Documentación para contratos y se notificó al Oficial de Negocio.',
+				'success'
+			);
+		} catch (e) {
+			this.showToast('Error', this.getErrorMessage(e, 'No se pudo confirmar la indicación documental Legal.'), 'error');
+		} finally {
+			this.loading = false;
+		}
+	}
+
+	async handleConfirmarCotizacionBancaSeguro() {
+		this.loading = true;
+		try {
+			await confirmarCotizacionBancaSeguro({ residentialLoanApplicationId: this.recordId });
+			await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
+			await this.refreshAll();
+			this.dispatchEvent(new RefreshEvent());
+			this.showToast(
+				'Cotización notificada',
+				'Se habilitó al Oficial de Negocio la elección de aseguradora y carga del formulario.',
+				'success'
+			);
+		} catch (e) {
+			this.showToast('Error', this.getErrorMessage(e, 'No se pudo notificar la cotización al Oficial.'), 'error');
+		} finally {
+			this.loading = false;
+		}
+	}
+
+	async handleRegistrarAseguradoraElegida() {
+		const aseg = (this.aseguradoraSeleccionadaInput || '').trim();
+		if (!aseg) {
+			this.showToast('Advertencia', 'Seleccione la aseguradora elegida por el cliente antes de confirmar.', 'warning');
+			return;
+		}
+		this.loading = true;
+		try {
+			await registrarAseguradoraElegida({
+				residentialLoanApplicationId: this.recordId,
+				aseguradora: aseg,
+			});
+			await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
+			await this.refreshAll();
+			this.dispatchEvent(new RefreshEvent());
+			this.showToast(
+				'Aseguradora confirmada',
+				'La elección y el formulario fueron enviados a Banca Seguro (2ª intervención) para aprobación.',
+				'success'
+			);
+		} catch (e) {
+			this.showToast('Error', this.getErrorMessage(e, 'No se pudo registrar la aseguradora elegida.'), 'error');
+		} finally {
+			this.loading = false;
+		}
+	}
+
+	async handleAprobarBancaSeguroParalelo() {
+		this.loading = true;
+		try {
+			await aprobarBancaSeguroParalelo({
+				residentialLoanApplicationId: this.recordId,
+				comentario: 'Seguro aprobado por Banca Seguro (2ª intervención).',
+			});
+			await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
+			await this.refreshAll();
+			this.dispatchEvent(new RefreshEvent());
+			this.showToast('Banca Seguro aprobado', 'La póliza fue aprobada y la compuerta de seguro para desembolso quedó liberada.', 'success');
+		} catch (e) {
+			this.showToast('Error', this.getErrorMessage(e, 'No se pudo aprobar Banca Seguro.'), 'error');
+		} finally {
+			this.loading = false;
+		}
+	}
+
+	openModalDevolverContratosObservados() {
+		this.tipoDevolucionLegal = 'CONTRATOS';
+		this.comentarioDevolucionLegalInput = '';
+		this.showModalDevolucionLegal = true;
+	}
+
+	openModalDevolverPostFirmas() {
+		this.tipoDevolucionLegal = 'POST_FIRMAS';
+		this.comentarioDevolucionLegalInput = '';
+		this.showModalDevolucionLegal = true;
+	}
+
+	closeModalDevolucionLegal() {
+		if (!this.loading) {
+			this.showModalDevolucionLegal = false;
+		}
+	}
+
+	handleComentarioDevolucionLegalChange(event) {
+		this.comentarioDevolucionLegalInput = event.target.value;
+	}
+
+	async handleConfirmarDevolucionLegal() {
+		this.loading = true;
+		try {
+			if (this.tipoDevolucionLegal === 'POST_FIRMAS') {
+				await devolverValidacionLegalPostFirmas({
+					residentialLoanApplicationId: this.recordId,
+					comentario: this.comentarioDevolucionLegalInput,
+				});
+			} else {
+				await devolverDocumentacionContratosObservada({
+					residentialLoanApplicationId: this.recordId,
+					comentarioGeneral: this.comentarioDevolucionLegalInput,
+				});
+			}
+			this.showModalDevolucionLegal = false;
+			await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
+			await this.refreshAll();
+			this.dispatchEvent(new RefreshEvent());
+			this.showToast('Solicitud devuelta', 'Se devolvió la solicitud al Oficial de Negocio conservando los documentos ya aprobados.', 'success');
+		} catch (e) {
+			this.showToast('Error', this.getErrorMessage(e, 'No se pudo devolver la solicitud.'), 'error');
+		} finally {
+			this.loading = false;
+		}
+	}
+
+	async handleGenerarPagareNoNotarialOficial() {
+		this.loading = true;
+		try {
+			await generarPagareNoNotarialOficial({ residentialLoanApplicationId: this.recordId });
+			await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
+			await this.refreshAll();
+			this.dispatchEvent(new RefreshEvent());
+			this.showToast('Pagaré generado', 'El pagaré no notarial fue generado con fechas en blanco. Puede revisarlo, editarlo o validarlo.', 'success');
+		} catch (e) {
+			this.showToast('Error', this.getErrorMessage(e, 'No se pudo generar el pagaré no notarial.'), 'error');
+		} finally {
+			this.loading = false;
+		}
+	}
+
+	async handleValidarPagareNoNotarialOficial() {
+		this.loading = true;
+		try {
+			await validarPagareNoNotarialOficial({ residentialLoanApplicationId: this.recordId });
+			await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
+			await this.refreshAll();
+			this.dispatchEvent(new RefreshEvent());
+			this.showToast('Pagaré validado', 'El pagaré quedó bloqueado para edición y la solicitud avanzó a Gestionar firmas.', 'success');
+		} catch (e) {
+			this.showToast('Error', this.getErrorMessage(e, 'No se pudo validar el pagaré.'), 'error');
+		} finally {
+			this.loading = false;
+		}
+	}
+
+	async handleEnviarValidacionLegalPostFirmas() {
+		this.loading = true;
+		try {
+			await enviarAValidacionLegalPostFirmas({ residentialLoanApplicationId: this.recordId });
+			await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
+			await this.refreshAll();
+			this.dispatchEvent(new RefreshEvent());
+			this.showToast('Enviado a Legal', 'La solicitud avanzó a Validación Legal Post-Firmas.', 'success');
+		} catch (e) {
+			this.showToast('Error', this.getErrorMessage(e, 'No se pudo enviar a Validación Legal Post-Firmas.'), 'error');
+		} finally {
+			this.loading = false;
+		}
+	}
+
+	async handleAprobarValidacionLegalPostFirmas() {
+		this.loading = true;
+		try {
+			await aprobarValidacionLegalPostFirmas({
+				residentialLoanApplicationId: this.recordId,
+				comentario: 'Validación Legal Post-Firmas aprobada.',
+			});
+			await notifyRecordUpdateAvailable([{ recordId: this.recordId }]);
+			await this.refreshAll();
+			this.dispatchEvent(new RefreshEvent());
+			this.showToast('Validación aprobada', 'El Área Legal aprobó la revisión post-firmas y la solicitud continuó con el flujo.', 'success');
+		} catch (e) {
+			this.showToast('Error', this.getErrorMessage(e, 'No se pudo aprobar la Validación Legal Post-Firmas.'), 'error');
+		} finally {
+			this.loading = false;
+		}
 	}
 
 	handleMotivoRechazoChange(event) {
@@ -4636,6 +5198,7 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 			promises.push(refreshApex(this.wiredGarantiasAnalisisResult));
 		}
 		await Promise.all(promises);
+		await this.cargarParallelContext();
 		await this.cargarPlanillaPendienteFirma();
 		await this.loadRevisionDocumentos();
 	}
