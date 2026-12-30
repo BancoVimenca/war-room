@@ -1279,6 +1279,17 @@ export default class Fsc_RlaAcciones extends NavigationMixin(LightningElement) {
 		return this.currentProcessDefinitionDeveloperName === PROCESS_VALIDACION_ABANKS;
 	}
 
+	get hasActivePlaApproval() {
+		return this.hasActiveApproval && PROCESOS_APROBACION_PLA.has(this.currentProcessDefinitionDeveloperName);
+	}
+
+	get isPlaApproval() {
+		return (
+			PROCESOS_APROBACION_PLA.has(this.currentProcessDefinitionDeveloperName) ||
+			this.substatus === 'En validación PEP/Listas'
+		);
+	}
+
 	get isBancaSeguroApproval() {
 		return this.currentProcessDefinitionDeveloperName === PROCESS_BANCA_SEGURO;
 	}
