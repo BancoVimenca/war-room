@@ -14,53 +14,11 @@ const MONEY_USD = 'moneyUsd';
 const PERCENT = 'percent';
 const DATE = 'date';
 
-// Los resultados calculados se muestran, pero no se editan.
-const INFORME_FORMULA_FIELD_KEYS = new Set([
-	'edad',
-	'exposicionTotal',
-	'prestamoSobreTasacion',
-	'prestamoSobrePrecioVenta'
-]);
+// SOL-0545: Todos los campos del informe, capacidad y PyME son editables manualmente.
+const INFORME_FORMULA_FIELD_KEYS = new Set([]);
 const CAPACITY_CALCULATED_ROW_KEYS = new Set(['totalIngresos', 'totalAdeudado', 'totalPagosCreditos', 'totalPagos']);
-const CAPACITY_FORMULA_FIELD_KEYS = new Set([
-	'prestamoSobreTasacion',
-	'montosPesos.cuotaTarjetas',
-	'montosDolares.cuotaTarjetas',
-	'cargaFinanciera',
-	'resultadoCargaFinanciera',
-	'capacidadIncluyendoVivienda',
-	'resultadoCapacidadVivienda',
-	'indiceApalancamiento',
-	'resultadoApalancamiento',
-	'capacidadEndeudamiento',
-	'resultadoEndeudamiento',
-	'patrimonio'
-]);
-const PYME_FORMULA_FIELD_KEYS = new Set([
-	'tasaCambioUsd',
-	'tasaCambioEuro',
-	'deudaSistemaFinanciero',
-	'exposicionConsolidadaBv',
-	'cobertura',
-	'certificadosTotalMontoApertura',
-	'certificadosTotalBalance',
-	'cuentasTotalBalancePromedio',
-	'cuentasTotalDepositosPromedio',
-	'productosBvTotalBalance',
-	'productosBvTotalAutorizado',
-	'creditosOtrosTotalDeuda',
-	'compromisosTotalBalance',
-	'compromisosTotalCuotas',
-	'disponibilidadPorcentajeBalance',
-	'disponibilidadPorcentajeFlujo',
-	'utilidadNeta',
-	'activosTotales',
-	'pasivosTotales',
-	'patrimonio',
-	'apalancamiento',
-	'activosFijos',
-	'deudasBancarias'
-]);
+const CAPACITY_FORMULA_FIELD_KEYS = new Set([]);
+const PYME_FORMULA_FIELD_KEYS = new Set([]);
 
 const CAPACITY_INCOME_DETAIL_KEYS = [
 	'ingresoCartaTrabajo',
@@ -197,8 +155,6 @@ const INFORME_BASE = [
 	},
 	{
 		title: 'CONDICIONES FINANCIERAS DEL PRÉSTAMO',
-		// Esta sección conserva sus campos de solo lectura.
-		readOnly: true,
 		fields: [
 			field('montoSolicitado', 'Monto Solicitado', MONEY),
 			field('plazoMeses', 'Plazo en Meses', INTEGER),
@@ -664,15 +620,7 @@ export default class FscEditarDocumentoAnalisis extends LightningElement {
 			fieldClass: config.wide ? 'field field_wide' : 'field',
 			picklist: !!config.options,
 			options: picklistOptions,
-			readOnly:
-				config.readOnly === true ||
-				config.calculated === true ||
-				(this.esPyme
-					? PYME_FORMULA_FIELD_KEYS
-					: this.tipoDocumento === INFORME
-						? INFORME_FORMULA_FIELD_KEYS
-						: CAPACITY_FORMULA_FIELD_KEYS
-				).has(config.key),
+			readOnly: false,
 			disabled: this.disableActions,
 			maxlength: config.maxlength ?? (config.textarea || config.format === TEXT ? 20000 : undefined)
 		};

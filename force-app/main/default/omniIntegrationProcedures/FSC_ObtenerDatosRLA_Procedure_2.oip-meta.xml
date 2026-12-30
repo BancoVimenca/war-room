@@ -118,6 +118,43 @@
         <type>DataRaptor Turbo Action</type>
     </omniProcessElements>
     <omniProcessElements>
+        <description>Data Mapper Turbo Action</description>
+        <isActive>true</isActive>
+        <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
+        <level>0.0</level>
+        <name>DMTGetSeguro</name>
+        <omniProcessVersionNumber>0.0</omniProcessVersionNumber>
+        <propertySetConfig>{
+  &quot;sendOnlyAdditionalInput&quot;: false,
+  &quot;dataRaptor Input Parameters&quot;: [
+    {
+      &quot;inputParam&quot;: &quot;Id&quot;,
+      &quot;element&quot;: &quot;ContextId&quot;
+    }
+  ],
+  &quot;returnOnlyAdditionalOutput&quot;: false,
+  &quot;elementValueMap&quot;: {},
+  &quot;failOnStepError&quot;: false,
+  &quot;internalNotes&quot;: &quot;&quot;,
+  &quot;isActive&quot;: true,
+  &quot;chainOnStep&quot;: false,
+  &quot;returnOnlyFailureResponse&quot;: false,
+  &quot;ignoreCache&quot;: false,
+  &quot;responseJSONPath&quot;: &quot;&quot;,
+  &quot;responseJSONNode&quot;: &quot;DMTGetSeguro&quot;,
+  &quot;executionConditionalFormula&quot;: &quot;&quot;,
+  &quot;actionMessage&quot;: &quot;&quot;,
+  &quot;sendJSONPath&quot;: &quot;&quot;,
+  &quot;failureConditionalFormula&quot;: &quot;&quot;,
+  &quot;id&quot;: &quot;&quot;,
+  &quot;restOptions&quot;: {},
+  &quot;bundle&quot;: &quot;FSCGetSeguro&quot;,
+  &quot;sendJSONNode&quot;: &quot;&quot;
+}</propertySetConfig>
+        <sequenceNumber>3.2</sequenceNumber>
+        <type>DataRaptor Turbo Action</type>
+    </omniProcessElements>
+    <omniProcessElements>
         <isActive>true</isActive>
         <isOmniScriptEmbeddable>false</isOmniScriptEmbeddable>
         <level>0.0</level>
@@ -161,7 +198,9 @@
     &quot;SolicitantePrincipal&quot;: &quot;%DMTGetLoanApplicant%&quot;,
     &quot;Garantia&quot;: &quot;%DMTGetGarantia:Garantia%&quot;,
     &quot;FechaVencimientoDefault&quot;: &quot;=IF(ISNOTBLANK(%DMTGetRLA:RLA|1:FSC_FechaVencimiento__c%), %DMTGetRLA:RLA|1:FSC_FechaVencimiento__c%, FORMATDATETIME(ADDMONTH(%SVFechaVencimiento:PrimerPagoScreen%, %DMTGetRLA:RLA|1:FSC_PlazoMesesAprobado__c%), \&quot;yyyy-MM-dd\&quot;, \&quot;GMT\&quot;))&quot;,
-    &quot;MoraDefault&quot;: &quot;=IF(%DMTGetGarantia:Garantia|1:FSC_Clase_de_Garantia__c% == \&quot;CARTA DE COMPROMISO\&quot;, \&quot;0\&quot;, IF(%DMTGetGarantia:Garantia|1:FSC_Clase_de_Garantia__c% == \&quot;A SOLA FIRMA\&quot; || %DMTGetRLA:RLA|1:FSC_Tipo_de_Garantia__c% == \&quot;A SOLA FIRMA\&quot;, \&quot;5\&quot;, \&quot;\&quot;))&quot;
+    &quot;MoraDefault&quot;: &quot;=IF(%DMTGetRLA:RLA|1:FSC_PrestamoConvenio__c% == true || %DMTGetRLA:RLA|1:FSC_Prestamo_Convenio__c% == true || %DMTGetGarantia:Garantia|1:FSC_Clase_de_Garantia__c% == \&quot;CARTA DE COMPROMISO\&quot;, \&quot;0\&quot;, IF(%DMTGetGarantia:Garantia|1:FSC_Clase_de_Garantia__c% == \&quot;A SOLA FIRMA\&quot; || %DMTGetRLA:RLA|1:FSC_Tipo_de_Garantia__c% == \&quot;A SOLA FIRMA\&quot;, \&quot;5\&quot;, \&quot;\&quot;))&quot;,
+    &quot;PolizaDefault&quot;: &quot;=IF(ISNOTBLANK(%DMTGetRLA:RLA|1:FSC_NumeroPolizaSeguroDeVida__c%), %DMTGetRLA:RLA|1:FSC_NumeroPolizaSeguroDeVida__c%, %DMTGetSeguro:Seguro|1:FSC_Numero_Poliza_Contrato__c%)&quot;,
+    &quot;Seguro&quot;: &quot;%DMTGetSeguro:Seguro%&quot;
   },
   &quot;sendJSONPath&quot;: &quot;DMTGetRLA&quot;,
   &quot;id&quot;: &quot;&quot;,

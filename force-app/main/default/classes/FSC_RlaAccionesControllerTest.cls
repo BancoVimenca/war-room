@@ -571,6 +571,56 @@ private class FSC_RlaAccionesControllerTest {
 		);
 	}
 
+	@IsTest
+	static void shouldAllowManualEditOfCalculatedAndFinancialFields() {
+		ContentVersion informeDoc = createEditableAnalysisDocument('INFORME', false);
+		Map<String, Object> informeEdits = new Map<String, Object>{
+			'exposicionTotal' => analysisEdit(450000.75, 'money'),
+			'prestamoSobreTasacion' => analysisEdit(75.5, 'percent'),
+			'prestamoSobrePrecioVenta' => analysisEdit(80.25, 'percent'),
+			'montoSolicitado' => analysisEdit(300000, 'money'),
+			'plazoMeses' => analysisEdit(60, 'integer'),
+			'tasaInteres' => analysisEdit(12.5, 'percent'),
+			'tiempoTasaFija' => analysisEdit(24, 'integer'),
+			'cuotaEstimada' => analysisEdit(6750.15, 'money')
+		};
+		ContentVersion capacidadDoc = createEditableAnalysisDocument('CAPACIDAD', false);
+		Map<String, Object> capacidadEdits = new Map<String, Object>{
+			'prestamoSobreTasacion' => analysisEdit(72.5, 'percent'),
+			'capacidadEndeudamiento' => analysisEdit(33.4, 'percent'),
+			'patrimonio' => analysisEdit(95000, 'money'),
+			'montosPesos.totalIngresos' => analysisEdit(55000, 'moneyDop'),
+			'totalesPesos.totalIngresos' => analysisEdit(65000, 'moneyDop')
+		};
+
+		Test.startTest();
+		FSC_RlaAccionesController.guardarYRegenerarDocumentoAnalisis(informeDoc.FirstPublishLocationId, 'INFORME', JSON.serialize(informeEdits));
+		FSC_RlaAccionesController.guardarYRegenerarDocumentoAnalisis(capacidadDoc.FirstPublishLocationId, 'CAPACIDAD', JSON.serialize(capacidadEdits));
+		Test.stopTest();
+
+		Map<String, Object> savedInforme = getSavedAnalysisValues(informeDoc.ContentDocumentId);
+		Assert.areEqual(formatDop(450000.75), savedInforme.get('exposicionTotal'), 'Debe permitir editar Exposición Total.');
+		Assert.areEqual(
+			Decimal.valueOf('75.5').setScale(2).format() + '%',
+			savedInforme.get('prestamoSobreTasacion'),
+			'Debe permitir editar Préstamo sobre Tasación.'
+		);
+		Assert.areEqual(
+			Decimal.valueOf('80.25').setScale(2).format() + '%',
+			savedInforme.get('prestamoSobrePrecioVenta'),
+			'Debe permitir editar Préstamo sobre Precio de Venta.'
+		);
+		Assert.areEqual(formatDop(300000), savedInforme.get('montoSolicitado'), 'Debe permitir editar Monto Solicitado.');
+		Assert.areEqual('60', savedInforme.get('plazoMeses'), 'Debe permitir editar Plazo en Meses.');
+
+		Map<String, Object> savedCapacidad = getSavedAnalysisValues(capacidadDoc.ContentDocumentId);
+		Map<String, Object> pesos = (Map<String, Object>) savedCapacidad.get('montosPesos');
+		Map<String, Object> totals = (Map<String, Object>) savedCapacidad.get('totalesPesos');
+		Assert.areEqual(formatDop(95000), savedCapacidad.get('patrimonio'), 'Debe conservar Patrimonio editado manualmente.');
+		Assert.areEqual(formatDop(55000), pesos.get('totalIngresos'), 'Debe conservar Total Ingresos RD$ editado manualmente.');
+		Assert.areEqual(formatDop(65000), totals.get('totalIngresos'), 'Debe conservar Total Ingresos consolidado editado manualmente.');
+	}
+
 	private static void assertAnalysisEditRejected(Id applicationId, String documentType, String changesJson) {
 		Integer dmlBefore = Limits.getDmlStatements();
 		try {
@@ -3266,6 +3316,86 @@ private class FSC_RlaAccionesControllerTest {
 		Assert.areEqual(1, pendientes.size(), 'En Instancia A debe permanecer el workitem en el Analista.');
 		Assert.areEqual(UserInfo.getUserId(), pendientes[0].ActorId);
 		Assert.areEqual('Analista', FSC_InstanciasCreditoService.pasoPendiente(pendientes[0].ProcessInstanceId));
+	}
+
+	@IsTest
+	static void aprobarProcesoActual_instanciaAnalistaGerenciaMantieneWorkitemYAuditaAprobacion() {
+		User subgerenteUser = createApprovalSupervisor();
+		ResidentialLoanApplication rla = createRla('INSTANAB1', SUBESTADO_ANALISIS);
+		Id rtConsumo = getRecordTypeId('FSC_Solicitud_Credito_Consumo');
+		update new ResidentialLoanApplication(
+			Id = rla.Id,
+			RecordTypeId = rtConsumo,
+			FSC_Monto__c = 500000,
+			FSC_Moneda__c = '1',
+			FSC_MontoInstanciaDOP__c = 500000,
+			FSC_TasaInstancia__c = 1,
+			FSC_InstanciaAprobacion__c = FSC_InstanciasCreditoService.ANALISTA_GERENCIA,
+			FSC_SubetapaAnalisis__c = 'Realizar Evaluación',
+			FSC_DocumentacionValidadaAnalista__c = true,
+			FSC_UsuarioAnalista__c = UserInfo.getUserId(),
+			FSC_UsuarioSubgerente__c = subgerenteUser.Id,
+			FSC_UsuarioGerente__c = subgerenteUser.Id
+		);
+		FSC_ChecklistDocumentos__c document = new FSC_ChecklistDocumentos__c(
+			FSC_TipoDeSolicitudDeCredito__c = 'Solicitud de crédito consumo a sola firma',
+			FSC_CategoriaDelDocumento__c = CAT_ANALISIS,
+			FSC_NroDeDocumento__c = 93,
+			FSC_NombreDelDocumento__c = 'Documento Consumo 93'
+		);
+		insert document;
+		createJoin(rla.Id, document.Id, true, 'Aprobado');
+		submitApproval(rla.Id, FSC_InstanciasCreditoService.PROCESO);
+
+		Test.startTest();
+		FSC_RlaAccionesController.aprobarProcesoActual(rla.Id, 'Recomendación Instancia B');
+
+		ResidentialLoanApplication trasRecomendacion = [
+			SELECT FSC_SubetapaAnalisis__c, FSC_Recomendaciones__c
+			FROM ResidentialLoanApplication
+			WHERE Id = :rla.Id
+		];
+		List<ProcessInstanceWorkitem> pendientesPaso1 = [
+			SELECT ActorId, ProcessInstanceId
+			FROM ProcessInstanceWorkitem
+			WHERE ProcessInstance.TargetObjectId = :rla.Id
+		];
+		Assert.areEqual('Comité o Instancia de Aprobación', trasRecomendacion.FSC_SubetapaAnalisis__c);
+		Assert.areEqual('Recomendación Instancia B', trasRecomendacion.FSC_Recomendaciones__c);
+		Assert.areEqual(1, pendientesPaso1.size(), 'Tras recomendar en Instancia B debe permanecer el workitem en el Analista.');
+		Assert.areEqual(UserInfo.getUserId(), pendientesPaso1[0].ActorId);
+		Assert.areEqual('Analista', FSC_InstanciasCreditoService.pasoPendiente(pendientesPaso1[0].ProcessInstanceId));
+
+		FSC_RlaAccionesController.aprobarProcesoActual(rla.Id, 'Aprobación Analista en Comité B');
+		Test.stopTest();
+
+		List<ProcessInstanceWorkitem> pendientesPaso2 = [
+			SELECT ActorId, ProcessInstanceId
+			FROM ProcessInstanceWorkitem
+			WHERE ProcessInstance.TargetObjectId = :rla.Id
+		];
+		Assert.areEqual(1, pendientesPaso2.size(), 'Tras aprobar el Analista en Comité debe pasar al Subgerente/Gerente.');
+		Assert.areEqual(subgerenteUser.Id, pendientesPaso2[0].ActorId);
+		Assert.areEqual('SubgerenteOGerente', FSC_InstanciasCreditoService.pasoPendiente(pendientesPaso2[0].ProcessInstanceId));
+
+		List<FSC_HistorialDevolucionCredito__c> eventos = [
+			SELECT FSC_TipoEvento__c, FSC_RolOrigen__c, FSC_Comentarios__c
+			FROM FSC_HistorialDevolucionCredito__c
+			WHERE FSC_SolicitudDeCredito__c = :rla.Id
+			ORDER BY CreatedDate ASC
+		];
+		Boolean tieneRecomendacion = false;
+		Boolean tieneAprobacion = false;
+		for (FSC_HistorialDevolucionCredito__c ev : eventos) {
+			if (ev.FSC_TipoEvento__c == 'Recomendación' && ev.FSC_RolOrigen__c == 'Analista de crédito') {
+				tieneRecomendacion = true;
+			}
+			if (ev.FSC_TipoEvento__c == 'Aprobación' && ev.FSC_RolOrigen__c == 'Analista de crédito') {
+				tieneAprobacion = true;
+			}
+		}
+		Assert.isTrue(tieneRecomendacion, 'Debe existir evento Recomendación del Analista.');
+		Assert.isTrue(tieneAprobacion, 'Debe existir evento Aprobación del Analista al aprobar en Comité.');
 	}
 
 	@IsTest

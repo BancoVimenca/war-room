@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FSC_SubetapaBancaSeguro__c</fullName>
+    <label>Subetapa Banca Seguro</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>No aplica</fullName>
+                <default>true</default>
+                <label>No aplica</label>
+            </value>
+            <value>
+                <fullName>Pendiente Cotización</fullName>
+                <default>false</default>
+                <label>Pendiente Cotización</label>
+            </value>
+            <value>
+                <fullName>Pendiente Elección de Aseguradora</fullName>
+                <default>false</default>
+                <label>Pendiente Elección de Aseguradora</label>
+            </value>
+            <value>
+                <fullName>En Revisión y Aprobación de Seguro</fullName>
+                <default>false</default>
+                <label>En Revisión y Aprobación de Seguro</label>
+            </value>
+            <value>
+                <fullName>Aprobado</fullName>
+                <default>false</default>
+                <label>Aprobado</label>
+            </value>
+            <value>
+                <fullName>Rechazado</fullName>
+                <default>false</default>
+                <label>Rechazado</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

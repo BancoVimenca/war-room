@@ -47,6 +47,100 @@
 						<span class="text">Responsable de {contextoManual.etapa}: <strong>{responsableManual}</strong></span>
 					</div>
 				</template>
+
+				<!-- SOL-0536: Carril Paralelo de Banca Seguro (1ª Vez Cotización, Elección Oficial, 2ª Vez Aprobación) -->
+				<template if:true={showBancaSeguroParaleloPanel}>
+					<div class="banner warning">
+						<div class="text">
+							<strong>Banca Seguro (Flujo Paralelo) — {subetapaBancaSeguroLabel}</strong>
+							<template if:true={usuarioBancaSeguroName}>
+								<br />Responsable Banca Seguro: <strong>{usuarioBancaSeguroName}</strong>
+							</template>
+							<template if:true={aseguradoraElegidaActual}>
+								<br />Aseguradora seleccionada: <strong>{aseguradoraElegidaActual}</strong>
+							</template>
+							<p class="slds-m-top_xx-small">{mensajeBancaSeguroParalelo}</p>
+
+							<template if:true={showEleccionAseguradoraOficial}>
+								<div class="slds-m-top_small">
+									<lightning-combobox
+										label="Aseguradora elegida por el cliente"
+										placeholder="Seleccione la aseguradora..."
+										value={aseguradoraSeleccionadaInput}
+										options={opcionesAseguradoraParalelo}
+										onchange={handleAseguradoraSeleccionadaChange}
+										disabled={loading}
+										required>
+									</lightning-combobox>
+								</div>
+							</template>
+						</div>
+					</div>
+				</template>
+				<template if:true={showBancaSeguroAprobadaBadge}>
+					<div class="banner success">
+						<span class="icon">✅</span>
+						<span class="text">
+							<strong>Banca Seguro Aprobado</strong>
+							<template if:true={aseguradoraElegidaActual}> — Aseguradora: <strong>{aseguradoraElegidaActual}</strong></template>
+						</span>
+					</div>
+				</template>
+
+				<!-- SOL-0536: Etapa 2A Indicación documental Legal -->
+				<template if:true={showBannerIndicacionLegal}>
+					<div class="banner warning">
+						<div class="text">
+							<strong>Indicación documental Legal</strong>
+							<template if:true={usuarioPagaresYContratosName}>
+								&nbsp;— Asignado a: <strong>{usuarioPagaresYContratosName}</strong>
+							</template>
+							<p class="slds-m-top_xx-small">{mensajeIndicacionLegal}</p>
+							<template if:true={showAccionesIndicacionLegal}>
+								<lightning-textarea
+									class="slds-m-top_x-small"
+									label="Instrucciones adicionales para el Oficial (opcional)"
+									value={instruccionIndicacionLegalInput}
+									onchange={handleInstruccionIndicacionLegalChange}
+									max-length="500"
+									disabled={loading}>
+								</lightning-textarea>
+							</template>
+						</div>
+					</div>
+				</template>
+
+				<!-- SOL-0536: Etapa 5 Oficial de Negocio - Pagarés No Notariales -->
+				<template if:true={showBannerPagareNoNotarialOficial}>
+					<div class="banner warning">
+						<span class="icon">📄</span>
+						<span class="text">{mensajePagareNoNotarialOficial}</span>
+					</div>
+				</template>
+
+				<!-- SOL-0536: Envío a Validación Legal Post-Firmas desde Gestionar firmas -->
+				<template if:true={showEnviarValidacionLegalPostFirmas}>
+					<div class="banner warning">
+						<span class="icon">⚠️</span>
+						<span class="text">
+							Firmas completadas. Cargue en Checklist de Documentos (&gt; Documentos para desembolso) únicamente los documentos con marca
+							<strong>Revisión Legal</strong> y presione «Enviar a Validación Legal Post-Firmas».
+						</span>
+					</div>
+				</template>
+
+				<!-- SOL-0536: Etapa Validación Legal Post-Firmas -->
+				<template if:true={showBannerValidacionLegalPostFirmas}>
+					<div class="banner warning">
+						<div class="text">
+							<strong>Validación Legal Post-Firmas</strong>
+							<template if:true={usuarioPagaresYContratosName}>
+								&nbsp;— Asignado a: <strong>{usuarioPagaresYContratosName}</strong>
+							</template>
+							<p class="slds-m-top_xx-small">{mensajeValidacionLegalPostFirmas}</p>
+						</div>
+					</div>
+				</template>
 				<template if:true={isSubstatusDocumentacionContratos}>
 					<div class="banner warning">
 						<span class="icon">⚠️</span>
@@ -136,7 +230,15 @@
 					<template if:true={showApproveRejectButtons}>
 						<div class="banner warning">
 							<span class="icon">⚠️</span>
-							<span class="text">Puede {mensajeParaAprobar} o {rejectButtonLabel} la solicitud actual.</span>
+							<template if:true={isPlaApproval}>
+								<span class="text">
+									Verificación PLA pendiente: Puede <strong>{approveButtonLabel}</strong> o
+									<strong>{rejectButtonLabel}</strong> sin afectar la decisión crediticia.
+								</span>
+							</template>
+							<template if:false={isPlaApproval}>
+								<span class="text">Puede {mensajeParaAprobar} o {rejectButtonLabel} la solicitud actual.</span>
+							</template>
 						</div>
 					</template>
 
@@ -508,6 +610,127 @@
 								label="Reasignar"
 								onclick={handleReasignarFormalizacion}
 								disabled={loading}></lightning-button>
+						</div>
+					</template>
+
+					<!-- SOL-0536: Botones Carril Paralelo Banca Seguro -->
+					<template if:true={showConfirmarCotizacionBancaSeguro}>
+						<div class="btnRow center">
+							<lightning-button
+								variant="brand"
+								label="Cotización y formularios cargados, notificar al Oficial"
+								onclick={handleConfirmarCotizacionBancaSeguro}
+								disabled={loading}>
+							</lightning-button>
+						</div>
+					</template>
+
+					<template if:true={showEleccionAseguradoraOficial}>
+						<div class="btnRow center">
+							<lightning-button
+								variant="brand"
+								label="Confirmar aseguradora elegida"
+								onclick={handleRegistrarAseguradoraElegida}
+								disabled={loading}>
+							</lightning-button>
+						</div>
+					</template>
+
+					<template if:true={showAprobarRechazarBancaSeguroParalelo}>
+						<div class="btnRow center">
+							<lightning-button
+								variant="brand"
+								label="Aprobar seguro"
+								onclick={handleAprobarBancaSeguroParalelo}
+								disabled={loading}>
+							</lightning-button>
+							<lightning-button
+								variant="destructive"
+								label="Rechazar seguro"
+								onclick={openModalRechazoBancaSeguroParalelo}
+								disabled={loading}>
+							</lightning-button>
+						</div>
+					</template>
+
+					<template if:true={showReasignarBancaSeguroParalelo}>
+						<div class="btnRow center">
+							<lightning-button
+								label="Reasignar Banca Seguro"
+								onclick={handleReasignarBancaSeguroParalelo}
+								disabled={loading}>
+							</lightning-button>
+						</div>
+					</template>
+
+					<!-- SOL-0536: Botón Etapa 2A Indicación documental Legal -->
+					<template if:true={showAccionesIndicacionLegal}>
+						<div class="btnRow center">
+							<lightning-button
+								variant="brand"
+								label="Confirmar documentos requeridos para contrato"
+								onclick={handleConfirmarIndicacionLegal}
+								disabled={loading}>
+							</lightning-button>
+						</div>
+					</template>
+
+					<!-- SOL-0536: Botones Etapa 5 Pagaré No Notarial (Oficial de Negocio) -->
+					<template if:true={showGenerarPagareNoNotarialOficial}>
+						<div class="btnRow center">
+							<lightning-button
+								variant="brand"
+								label="Generar pagaré"
+								onclick={handleGenerarPagareNoNotarialOficial}
+								disabled={loading}>
+							</lightning-button>
+						</div>
+					</template>
+
+					<template if:true={showAccionesPagareNoNotarialGenerado}>
+						<div class="btnRow center">
+							<lightning-button
+								variant="brand"
+								label="Validar pagaré"
+								onclick={handleValidarPagareNoNotarialOficial}
+								disabled={loading}>
+							</lightning-button>
+							<lightning-button
+								variant="neutral"
+								label="Editar pagaré"
+								onclick={handleEditarPagareOficial}
+								disabled={loading}>
+							</lightning-button>
+						</div>
+					</template>
+
+					<!-- SOL-0536: Botón Envío a Validación Legal Post-Firmas -->
+					<template if:true={showEnviarValidacionLegalPostFirmas}>
+						<div class="btnRow center">
+							<lightning-button
+								variant="brand"
+								label="Enviar a Validación Legal Post-Firmas"
+								onclick={handleEnviarValidacionLegalPostFirmas}
+								disabled={loading}>
+							</lightning-button>
+						</div>
+					</template>
+
+					<!-- SOL-0536: Botones Etapa Validación Legal Post-Firmas -->
+					<template if:true={showAccionesValidacionLegalPostFirmas}>
+						<div class="btnRow center">
+							<lightning-button
+								variant="brand"
+								label="Aprobar Validación Legal Post-Firmas"
+								onclick={handleAprobarValidacionLegalPostFirmas}
+								disabled={loading}>
+							</lightning-button>
+							<lightning-button
+								variant="neutral"
+								label="Devolver a Oficial con observaciones"
+								onclick={openModalDevolverPostFirmas}
+								disabled={loading}>
+							</lightning-button>
 						</div>
 					</template>
 
@@ -925,10 +1148,12 @@
 									onclick={handleValidarDocumentosLegales}
 									disabled={disableValidarDocumentos}></lightning-button>
 								<template if:true={showEditarDocumentosLegales}>
-									<lightning-button
-										label="Editar pagaré"
-										onclick={handleEditarPagare}
-										disabled={loading}></lightning-button>
+									<template if:true={showEditarPagareEnRevisionLegal}>
+										<lightning-button
+											label="Editar pagaré"
+											onclick={handleEditarPagare}
+											disabled={loading}></lightning-button>
+									</template>
 									<lightning-button
 										label="Editar contrato"
 										onclick={handleEditarContrato}
@@ -961,6 +1186,11 @@
 
 						<template if:true={showSolicitarDocumentacionContratos}>
 							<div class="btnRow center">
+								<lightning-button
+									variant="neutral"
+									label="Devolver a Oficial con observaciones"
+									onclick={openModalDevolverContratosObservados}
+									disabled={loading}></lightning-button>
 								<lightning-button
 									variant="neutral"
 									label="Solicitar más documentación"
@@ -2356,7 +2586,7 @@
 					</lightning-textarea>
 					<div class="slds-text-body_small slds-text-color_weak slds-m-top_x-small">Máximo 255 caracteres.</div>
 
-					<template if:true={isBancaSeguroApproval}>
+					<template if:true={isBancaSeguroRejectionModal}>
 						<lightning-textarea
 							class="slds-m-top_medium"
 							label="Comentario"
@@ -2723,6 +2953,51 @@
 						variant="brand"
 						label="Guardar cambio"
 						onclick={handleGuardarCambioInstancia}
+						disabled={loading}>
+					</lightning-button>
+				</footer>
+			</div>
+		</section>
+		<div class="slds-backdrop slds-backdrop_open"></div>
+	</template>
+
+	<!-- MODAL SOL-0536: Devolución granular Legal (Etapa 4 o Validación Legal Post-Firmas) -->
+	<template if:true={showModalDevolucionLegal}>
+		<section
+			role="dialog"
+			tabindex="-1"
+			aria-modal="true"
+			aria-labelledby="titulo-devolucion-legal"
+			class="slds-modal slds-fade-in-open">
+			<div class="slds-modal__container">
+				<header class="slds-modal__header">
+					<h2
+						id="titulo-devolucion-legal"
+						class="slds-text-heading_medium">
+						{tituloModalDevolucionLegal}
+					</h2>
+				</header>
+				<div class="slds-modal__content slds-p-around_medium">
+					<p class="slds-text-body_small slds-m-bottom_small">{ayudaModalDevolucionLegal}</p>
+					<lightning-textarea
+						label="Comentario general para el Oficial de Negocio"
+						value={comentarioDevolucionLegalInput}
+						onchange={handleComentarioDevolucionLegalChange}
+						max-length="1500">
+					</lightning-textarea>
+				</div>
+				<footer class="slds-modal__footer">
+					<lightning-button
+						variant="neutral"
+						label="Cancelar"
+						onclick={closeModalDevolucionLegal}
+						disabled={loading}>
+					</lightning-button>
+					<lightning-button
+						class="slds-m-left_small"
+						variant="brand"
+						label="Confirmar devolución"
+						onclick={handleConfirmarDevolucionLegal}
 						disabled={loading}>
 					</lightning-button>
 				</footer>

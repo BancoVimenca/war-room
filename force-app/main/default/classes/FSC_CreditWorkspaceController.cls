@@ -159,7 +159,7 @@ public with sharing class FSC_CreditWorkspaceController {
 			       FSC_DebeRevisarComite__c, FSC_DebeRevisarSupervisor__c, OwnerId, CreatedById,
 			       FSC_UsuarioAnalista__c, FSC_UsuarioSupervisor__c, FSC_UsuarioComite__c,
 			       FSC_UsuarioFormalizacion__c, FSC_UsuarioPagaresYContratos__c, FSC_UsuarioGestionPlanilla__c,
-			       FSC_UsuarioOperaciones__c, FSC_UsuarioCaptura__c
+			       FSC_UsuarioOperaciones__c, FSC_UsuarioCaptura__c, FSC_UsuarioBancaSeguro__c, FSC_SubetapaBancaSeguro__c
 			FROM ResidentialLoanApplication
 			WHERE Status = 'En proceso' OR Id IN :userActionableRlaIds
 			WITH USER_MODE
@@ -191,9 +191,18 @@ public with sharing class FSC_CreditWorkspaceController {
 					sub == 'En validación PEP/Listas' ||
 					sub == 'Recepción de documentos – Análisis' ||
 					sub == 'Documentación para contratos' ||
+					sub == 'Generación de contrato' ||
 					sub == 'Documentación para desembolso y firmas' ||
 					sub == 'Gestionar firmas' ||
+					rla.FSC_SubetapaBancaSeguro__c == 'Pendiente Elección de Aseguradora' ||
 					(sub == 'Análisis de crédito' && rla.FSC_SubetapaAnalisis__c == 'Aprobación de Cliente'))
+				) {
+					isDirectActionable = true;
+				} else if (
+					targetActorIds.contains(rla.FSC_UsuarioBancaSeguro__c) &&
+					(rla.FSC_SubetapaBancaSeguro__c == 'Pendiente Cotización' ||
+					rla.FSC_SubetapaBancaSeguro__c == 'En Revisión y Aprobación de Seguro' ||
+					sub == 'Banca Seguro')
 				) {
 					isDirectActionable = true;
 				} else if (targetActorIds.contains(rla.FSC_UsuarioAnalista__c) && sub == 'Análisis de crédito' && rla.FSC_SubetapaAnalisis__c != 'Aprobación de Cliente') {
@@ -202,7 +211,13 @@ public with sharing class FSC_CreditWorkspaceController {
 					isDirectActionable = true;
 				} else if (targetActorIds.contains(rla.FSC_UsuarioComite__c) && sub == 'Análisis de crédito' && rla.FSC_DebeRevisarComite__c == true) {
 					isDirectActionable = true;
-				} else if (targetActorIds.contains(rla.FSC_UsuarioPagaresYContratos__c) && (sub == 'Generación de pagarés y plantillas' || sub == 'Generación de contrato')) {
+				} else if (
+					targetActorIds.contains(rla.FSC_UsuarioPagaresYContratos__c) &&
+					(sub == 'Indicación documental Legal' ||
+					sub == 'Generación de pagarés y plantillas' ||
+					sub == 'Generación de contrato' ||
+					sub == 'Validación Legal Post-Firmas')
+				) {
 					isDirectActionable = true;
 				} else if (targetActorIds.contains(rla.FSC_UsuarioFormalizacion__c) && (sub == 'Gestionar firmas' || sub == 'Formalización')) {
 					isDirectActionable = true;
@@ -241,9 +256,13 @@ public with sharing class FSC_CreditWorkspaceController {
 			}
 
 			// Formalización y Custodia
-			if (rla.FSC_Subestado__c == 'Documentación para contratos' ||
+			if (rla.FSC_Subestado__c == 'Indicación documental Legal' ||
+			    rla.FSC_Subestado__c == 'Documentación para contratos' ||
 			    rla.FSC_Subestado__c == 'Generación de pagarés y plantillas' ||
+			    rla.FSC_Subestado__c == 'Generación de contrato' ||
 			    rla.FSC_Subestado__c == 'Gestionar firmas' ||
+			    rla.FSC_Subestado__c == 'Validación Legal Post-Firmas' ||
+			    rla.FSC_Subestado__c == 'Formalización' ||
 			    rla.FSC_Subestado__c == 'Archivo y custodia') {
 				metrics.formalizacionCustodia++;
 			}
@@ -386,7 +405,8 @@ public with sharing class FSC_CreditWorkspaceController {
 		               'FSC_UsuarioFormalizacion__c, FSC_UsuarioFormalizacion__r.Name, ' +
 		               'FSC_UsuarioGestionPlanilla__c, FSC_UsuarioGestionPlanilla__r.Name, ' +
 		               'FSC_UsuarioOperaciones__c, FSC_UsuarioOperaciones__r.Name, ' +
-		               'FSC_UsuarioCaptura__c, FSC_UsuarioCaptura__r.Name ' +
+		               'FSC_UsuarioCaptura__c, FSC_UsuarioCaptura__r.Name, ' +
+		               'FSC_UsuarioBancaSeguro__c, FSC_UsuarioBancaSeguro__r.Name, FSC_SubetapaBancaSeguro__c ' +
 		               'FROM ResidentialLoanApplication WHERE Status != null ';
 
 		Set<Id> targetExceptionRlaIds = new Set<Id>(excepcionesBySolicitud.keySet());
@@ -406,9 +426,9 @@ public with sharing class FSC_CreditWorkspaceController {
 		} else if (tabName == 'comite' || tabName == 'excepciones') {
 			filterCondition = 'AND Status = \'En proceso\' AND (Id IN :targetExceptionRlaIds OR FSC_SolicitaExcepcionParaRechazoDeBuro__c = true) ';
 		} else if (tabName == 'pagares') {
-			filterCondition = 'AND FSC_Subestado__c IN (\'Generación de pagarés y plantillas\', \'Generación de contrato\', \'Documentación para contratos\') ';
+			filterCondition = 'AND FSC_Subestado__c IN (\'Indicación documental Legal\', \'Generación de pagarés y plantillas\', \'Generación de contrato\', \'Documentación para contratos\') ';
 		} else if (tabName == 'firmas') {
-			filterCondition = 'AND FSC_Subestado__c IN (\'Gestionar firmas\', \'Formalización\') ';
+			filterCondition = 'AND FSC_Subestado__c IN (\'Gestionar firmas\', \'Validación Legal Post-Firmas\', \'Formalización\') ';
 		} else if (tabName == 'desembolso') {
 			filterCondition = 'AND FSC_Subestado__c IN (\'Documentación para desembolso y firmas\', \'Pendiente planilla de desembolso\', \'Creación de crédito\', \'Desembolso\', \'Archivo y custodia\') ';
 		} else if (tabName == 'finalizadas') {
@@ -418,11 +438,12 @@ public with sharing class FSC_CreditWorkspaceController {
 				filterCondition = 'AND Status = \'En proceso\' ';
 			} else {
 				filterCondition = 'AND (Id IN :userActionableRlaIds OR (Status = \'En proceso\' AND (' +
-					'((OwnerId = :currentUserId OR CreatedById = :currentUserId) AND (FSC_Subestado__c IN (\'En Motor Buró\', \'En validación PEP/Listas\', \'Recepción de documentos – Análisis\', \'Documentación para contratos\', \'Documentación para desembolso y firmas\', \'Gestionar firmas\') OR (FSC_Subestado__c = \'Análisis de crédito\' AND FSC_SubetapaAnalisis__c = \'Aprobación de Cliente\'))) ' +
+					'((OwnerId = :currentUserId OR CreatedById = :currentUserId) AND (FSC_Subestado__c IN (\'En Motor Buró\', \'En validación PEP/Listas\', \'Recepción de documentos – Análisis\', \'Documentación para contratos\', \'Generación de contrato\', \'Documentación para desembolso y firmas\', \'Gestionar firmas\') OR FSC_SubetapaBancaSeguro__c = \'Pendiente Elección de Aseguradora\' OR (FSC_Subestado__c = \'Análisis de crédito\' AND FSC_SubetapaAnalisis__c = \'Aprobación de Cliente\'))) ' +
+					'OR (FSC_UsuarioBancaSeguro__c IN :targetActorIds AND (FSC_SubetapaBancaSeguro__c IN (\'Pendiente Cotización\', \'En Revisión y Aprobación de Seguro\') OR FSC_Subestado__c = \'Banca Seguro\')) ' +
 					'OR (FSC_UsuarioAnalista__c IN :targetActorIds AND FSC_Subestado__c = \'Análisis de crédito\' AND FSC_SubetapaAnalisis__c != \'Aprobación de Cliente\') ' +
 					'OR (FSC_UsuarioSupervisor__c IN :targetActorIds AND FSC_Subestado__c = \'Análisis de crédito\' AND FSC_DebeRevisarSupervisor__c = true) ' +
 					'OR (FSC_UsuarioComite__c IN :targetActorIds AND FSC_Subestado__c = \'Análisis de crédito\' AND FSC_DebeRevisarComite__c = true) ' +
-					'OR (FSC_UsuarioPagaresYContratos__c IN :targetActorIds AND FSC_Subestado__c IN (\'Generación de pagarés y plantillas\', \'Generación de contrato\')) ' +
+					'OR (FSC_UsuarioPagaresYContratos__c IN :targetActorIds AND FSC_Subestado__c IN (\'Indicación documental Legal\', \'Generación de pagarés y plantillas\', \'Generación de contrato\', \'Validación Legal Post-Firmas\')) ' +
 					'OR (FSC_UsuarioFormalizacion__c IN :targetActorIds AND FSC_Subestado__c IN (\'Gestionar firmas\', \'Formalización\')) ' +
 					'OR (FSC_UsuarioGestionPlanilla__c IN :targetActorIds AND FSC_Subestado__c IN (\'Recepción Docs Desembolso\', \'Pendiente planilla de desembolso\')) ' +
 					'OR (FSC_UsuarioCaptura__c IN :targetActorIds AND FSC_Subestado__c = \'Creación de crédito\') ' +
@@ -663,14 +684,24 @@ public with sharing class FSC_CreditWorkspaceController {
 				effectiveRole == 'OFICIAL_NEGOCIO'
 			);
 		}
-		else if (sub == 'Generación de pagarés y plantillas' || sub == 'Generación de contrato') {
+		else if (sub == 'Indicación documental Legal' || sub == 'Generación de pagarés y plantillas' || sub == 'Validación Legal Post-Firmas') {
 			if (rla.FSC_UsuarioPagaresYContratos__c != null && rla.FSC_UsuarioPagaresYContratos__r != null) {
 				turno = rla.FSC_UsuarioPagaresYContratos__r.Name;
 				esAccionable = (effectiveRole == 'ADMIN_ALL' || targetActorIds.contains(rla.FSC_UsuarioPagaresYContratos__c));
 			} else {
-				turno = 'Mesa Pagarés y Contratos';
+				turno = 'Área Legal (Pagarés y Contratos)';
 				esAccionable = (effectiveRole == 'ADMIN_ALL' || effectiveRole == 'FORMALIZACION');
 			}
+		}
+		else if (sub == 'Generación de contrato') {
+			String oficialName = rla.Owner != null ? rla.Owner.Name : (rla.CreatedBy != null ? rla.CreatedBy.Name : 'Oficial de Negocio');
+			turno = oficialName;
+			esAccionable = (
+				effectiveRole == 'ADMIN_ALL' ||
+				rla.OwnerId == currentUserId ||
+				rla.CreatedById == currentUserId ||
+				effectiveRole == 'OFICIAL'
+			);
 		}
 		else if (sub == 'Gestionar firmas') {
 			if (rla.FSC_UsuarioFormalizacion__c != null && rla.FSC_UsuarioFormalizacion__r != null) {

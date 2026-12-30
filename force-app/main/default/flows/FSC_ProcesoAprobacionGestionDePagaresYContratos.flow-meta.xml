@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>ObtenerUsuarioGestionDePagaresDesdeCola</name>
+        <label>ObtenerUsuarioGestionDePagaresDesdeCola</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>FSC_RandomQueueApproverAction</actionName>
+        <actionType>apex</actionType>
+        <connector>
+            <targetReference>SeEncontroUsuarioGestionDePagares</targetReference>
+        </connector>
+        <flowTransactionModel>Automatic</flowTransactionModel>
+        <inputParameters>
+            <name>groupId</name>
+            <value>
+                <elementReference>GetColaGestionDePagaresYContratos.Id</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>FSC_RandomQueueApproverAction</nameSegment>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </actionCalls>
+    <apiVersion>66.0</apiVersion>
+    <decisions>
+        <name>SeEncontroUsuarioGestionDePagares</name>
+        <label>SeEncontroUsuarioGestionDePagares</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>No</defaultConnectorLabel>
+        <rules>
+            <name>UsuarioGestionDePagaresEncontrado</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>ObtenerUsuarioGestionDePagaresDesdeCola.userId</leftValueReference>
+                <operator>IsBlank</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>ActualizarUsuarioPagaresYContratos</targetReference>
+            </connector>
+            <label>Si</label>
+        </rules>
+    </decisions>
+    <description>Asigna un usuario random de gestion de pagares y contratos cuando el RLA queda en generacion de pagares y plantillas.</description>
+    <environments>Default</environments>
+    <interviewLabel>Proceso aprobación gestión de pagarés y contratos {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Proceso aprobación gestión de pagarés y contratos</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordLookups>
+        <name>GetColaGestionDePagaresYContratos</name>
+        <label>GetColaGestionDePagaresYContratos</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <assignNullValuesIfNoRecordsFound>false</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>ObtenerUsuarioGestionDePagaresDesdeCola</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>FSC_GestionDePagaresYContratos</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <object>Group</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordUpdates>
+        <name>ActualizarUsuarioPagaresYContratos</name>
+        <label>ActualizarUsuarioPagaresYContratos</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <inputAssignments>
+            <field>FSC_UsuarioPagaresYContratos__c</field>
+            <value>
+                <elementReference>ObtenerUsuarioGestionDePagaresDesdeCola.userId</elementReference>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>GetColaGestionDePagaresYContratos</targetReference>
+        </connector>
+        <filterFormula>AND(
+ISPICKVAL({!$Record.Status}, &apos;En proceso&apos;),
+ISPICKVAL({!$Record.FSC_Subestado__c}, &apos;Generación de pagarés y plantillas&apos;),
+{!$Record.FSC_Pagares_y_Plantillas_Generados__c} = false,
+ISBLANK({!$Record.FSC_UsuarioPagaresYContratos__c}),
+ISCHANGED({!$Record.FSC_Subestado__c})
+)</filterFormula>
+        <object>ResidentialLoanApplication</object>
+        <recordTriggerType>Update</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <triggerOrder>101</triggerOrder>
+</Flow>

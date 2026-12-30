@@ -50,6 +50,7 @@
 									<colgroup>
 										<col class="col-doc" />
 										<col class="col-archivo" />
+										<col class="col-requerimiento" />
 										<col class="col-no-aplica" />
 										<col class="col-estado" />
 										<col class="col-comentario-oficial" />
@@ -65,6 +66,9 @@
 											</th>
 											<th scope="col">
 												<div class="slds-truncate">Archivo</div>
+											</th>
+											<th scope="col">
+												<div class="slds-truncate">Requerimiento</div>
 											</th>
 											<th scope="col">
 												<div class="slds-truncate">No aplica</div>
@@ -103,7 +107,12 @@
 													</div>
 
 													<template if:true={r.categoria}>
-														<div class="slds-text-body_small slds-text-color_weak">{r.categoria}</div>
+														<div class="slds-text-body_small slds-text-color_weak">
+															{r.categoria}
+															<template if:true={r.esDesembolsoLegal}>
+																<span class="slds-badge slds-m-left_xx-small">Revisión Legal</span>
+															</template>
+														</div>
 													</template>
 												</td>
 
@@ -165,6 +174,21 @@
 
 													<template if:false={r.joinId}>
 														<span class="slds-text-color_error">Sin joinId</span>
+													</template>
+												</td>
+
+												<td>
+													<template if:true={r.requerimientoEditable}>
+														<lightning-combobox
+															data-joinid={r.joinId}
+															value={r.requerimientoLegalValue}
+															options={requerimientoLegalOptions}
+															onchange={handleRequerimientoLegalChange}
+															disabled={loading}>
+														</lightning-combobox>
+													</template>
+													<template if:false={r.requerimientoEditable}>
+														<span class={r.requerimientoBadgeClass}>{r.requerimientoLegalLabel}</span>
 													</template>
 												</td>
 

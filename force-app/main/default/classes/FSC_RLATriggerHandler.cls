@@ -131,9 +131,10 @@ public with sharing class FSC_RLATriggerHandler {
 		stampLostClosureDate(newRLA, oldRLA);
 		FSC_CreditPolicyGuard.validateApplications(newRLA, oldRLA);
 		FSC_FormalizacionGarantiasService.encaminar(newRLA, oldRLA);
-		redireccionarSaltoDirectoFirmas(newRLA, oldRLA);
 		FSC_CapturaOperacionesService.asignarResponsables(newRLA);
 		FSC_DocumentacionContratosService.encaminarEntradas(newRLA, oldRLA);
+		FSC_BancaSeguroLegalParaleloService.activarCarrilBancaSeguroYAsignaciones(newRLA, oldRLA);
+		FSC_BancaSeguroLegalParaleloService.validarCompuertaSeguroYEstamparDesembolso(newRLA, oldRLA);
 		FSC_GarantiaFormalizacionService.validarCierre(newRLA, oldRLA);
 		validateUniquePagareFields(newRLA, oldRLA);
 		for (ResidentialLoanApplication rla : newRLA) {
@@ -263,6 +264,7 @@ public with sharing class FSC_RLATriggerHandler {
 		FSC_FormalizacionGarantiasService.compartir(newRLA, oldRLA);
 		FSC_FormalizacionNotificaciones.programar(newRLA, oldRLA);
 		FSC_ServicioDocumentosAnalisisCredito.programarSegunCambioAnalisis(newRLA, oldRLA);
+		FSC_BancaSeguroLegalParaleloService.compartirYProgramarPostUpdate(newRLA, oldRLA);
 
 		Set<Id> contractGenerationIds = new Set<Id>();
 		Set<Id> residentialLoanApplicationIds = new Set<Id>();
@@ -279,7 +281,10 @@ public with sharing class FSC_RLATriggerHandler {
 
 			if (oldRecord.FSC_Subestado__c != rla.FSC_Subestado__c) {
 				if (rla.FSC_Subestado__c == 'Generación de contrato') {
-					contractGenerationIds.add(rla.Id);
+					// SOL-0536: En pagarés no notariales el Oficial de Negocio genera, edita y valida explícitamente el pagaré en Etapa 5.
+					if (rla.FSC_Pagares_y_Plantillas_Generados__c != true && rla.RecordTypeId == PYME_RECORD_TYPE_ID && rla.FSC_RequiereContratoPagareNotarial__c == true) {
+						contractGenerationIds.add(rla.Id);
+					}
 				} else if (rla.FSC_Subestado__c == 'En Motor Buró' && rla.RecordTypeId != PYME_RECORD_TYPE_ID) {
 					// PYME consulta Buró únicamente mediante FSC_APIBuroCreditoPyme.
 					residentialLoanApplicationIds.add(rla.Id);

@@ -53,11 +53,15 @@ public without sharing class FSC_RlaAccionesController {
 	private static final String PERMISO_SUPERVISOR_LEGAL = 'FSC_CP_Supervisor_Legal';
 	private static final String PERMISO_CAMBIAR_INSTANCIA = 'FSC_CP_Cambiar_Instancia_Credito';
 	private static final String PERMISO_OFICIAL_NEGOCIO = 'FSC_CP_Oficial_Negocio';
+	private static final String SUBESTADO_INDICACION_LEGAL = FSC_BancaSeguroLegalParaleloService.SUBESTADO_INDICACION_LEGAL;
 	private static final String SUBESTADO_GENERACION_PAGARES = 'Generación de pagarés y plantillas';
 	private static final String SUBESTADO_GENERACION_CONTRATO = 'Generación de contrato';
+	private static final String SUBESTADO_VALIDACION_POST_FIRMAS = FSC_BancaSeguroLegalParaleloService.SUBESTADO_VALIDACION_POST_FIRMAS;
 	private static final Set<String> SUBESTADOS_PAGARES_Y_CONTRATOS = new Set<String>{
+		SUBESTADO_INDICACION_LEGAL,
 		SUBESTADO_GENERACION_PAGARES,
-		SUBESTADO_GENERACION_CONTRATO
+		SUBESTADO_GENERACION_CONTRATO,
+		SUBESTADO_VALIDACION_POST_FIRMAS
 	};
 	private static final String COLA_PAGARES_Y_CONTRATOS = 'FSC_GestionDePagaresYContratos';
 	private static final String SUBESTADO_PENDIENTE_PLANILLA = 'Pendiente planilla de desembolso';
@@ -239,12 +243,14 @@ public without sharing class FSC_RlaAccionesController {
 		if (cantidadCambios == 0) {
 			throw new AuraHandledException('No se modificó ningún campo.');
 		}
-		// Las fórmulas de capacidad se recalculan en cada guardado para corregir versiones previas incompletas.
+		// Las fórmulas de capacidad se recalculan en cada guardado para corregir versiones previas incompletas,
+		// respetando cualquier campo calculado que el usuario haya editado manualmente en esta solicitud.
+		Set<String> camposEditados = cambios.keySet();
 		if (tipoNormalizado == FSC_ColaGeneracionDocumentosAnalisis.DOCUMENTO_CAPACIDAD) {
-			recalcularCapacidadPago(ajustes, datosEfectivos, solicitud.FSC_Moneda__c);
+			recalcularCapacidadPago(ajustes, datosEfectivos, solicitud.FSC_Moneda__c, camposEditados);
 		}
 		if (esInformePyme) {
-			recalcularInformePyme(ajustes, datosEfectivos, solicitud.FSC_Moneda__c);
+			recalcularInformePyme(ajustes, datosEfectivos, solicitud.FSC_Moneda__c, camposEditados);
 		}
 
 		String ajustesJson = JSON.serialize(ajustes);
@@ -352,6 +358,7 @@ public without sharing class FSC_RlaAccionesController {
 				ResidentialLoanApplication solicitud = [
 					SELECT
 						FSC_InstanciaAprobacion__c,
+						FSC_SubetapaAnalisis__c,
 						FSC_UsuarioSubgerente__c,
 						FSC_UsuarioGerente__c,
 						FSC_UsuarioVPBancaEmpresarial__c,
@@ -400,7 +407,11 @@ public without sharing class FSC_RlaAccionesController {
 				);
 				result.put(
 					'approvalActionLabel',
-					paso == 'Analista' && solicitud.FSC_InstanciaAprobacion__c != FSC_InstanciasCreditoService.ANALISTA ? 'Recomendar' : 'Aprobar'
+					paso == 'Analista' &&
+						solicitud.FSC_InstanciaAprobacion__c != FSC_InstanciasCreditoService.ANALISTA &&
+						solicitud.FSC_SubetapaAnalisis__c != 'Comité o Instancia de Aprobación'
+						? 'Recomendar'
+						: 'Aprobar'
 				);
 				result.put(
 					'approvalStageMessage',
@@ -785,8 +796,11 @@ public without sharing class FSC_RlaAccionesController {
 			if (exigirHistorialAnalista)
 				actualizacion.FSC_HistorialPago__c = historialPago.trim();
 			update actualizacion;
-			// En Instancia A (solo Analista), el mismo analista aprueba posteriormente en esa subetapa.
-			if (rlaAntesAprobacion.FSC_InstanciaAprobacion__c == FSC_InstanciasCreditoService.ANALISTA) {
+			// En Instancia A (solo Analista) y B (Analista + Subgerente o Gerente), el mismo analista aprueba posteriormente en esa subetapa.
+			if (
+				rlaAntesAprobacion.FSC_InstanciaAprobacion__c == FSC_InstanciasCreditoService.ANALISTA ||
+				rlaAntesAprobacion.FSC_InstanciaAprobacion__c == FSC_InstanciasCreditoService.ANALISTA_GERENCIA
+			) {
 				FSC_DevolucionesCreditoAuditController.registrarEventoAuditoria(
 					residentialLoanApplicationId,
 					'Recomendación',
@@ -877,9 +891,13 @@ public without sharing class FSC_RlaAccionesController {
 				}
 			}
 		}
+		Boolean esAprobacionAnalistaEnComite =
+			esProcesoAnalista &&
+			esInstanciasCredito &&
+			rlaAntesAprobacion.FSC_SubetapaAnalisis__c == 'Comité o Instancia de Aprobación';
 		FSC_DevolucionesCreditoAuditController.registrarEventoAuditoria(
 			residentialLoanApplicationId,
-			esProcesoAnalista ? 'Recomendación' : 'Aprobación',
+			esAprobacionAnalistaEnComite ? 'Aprobación' : (esProcesoAnalista ? 'Recomendación' : 'Aprobación'),
 			esProcesoAnalista ? 'Analista de crédito' : 'Comité / Gerencia',
 			comentario.trim()
 		);
@@ -1636,14 +1654,20 @@ public without sharing class FSC_RlaAccionesController {
 			throw new AuraHandledException('Solicitud requerida.');
 		}
 
-		String siguienteSubestado = FSC_GarantiaFormalizacionService.resolverSubestadoPosteriorAFirmas(new Set<Id>{ residentialLoanApplicationId })
-			.get(residentialLoanApplicationId);
+		ResidentialLoanApplication rla = [
+			SELECT Id, RecordTypeId
+			FROM ResidentialLoanApplication
+			WHERE Id = :residentialLoanApplicationId
+			LIMIT 1
+		];
+		Boolean docsLegalListos = FSC_BancaSeguroLegalParaleloService.verificarDocsDesembolsoLegal(rla, false);
 		ResidentialLoanApplication upd = new ResidentialLoanApplication(
 			Id = residentialLoanApplicationId,
-			FSC_Firma_completada__c = true,
-			FSC_Subestado__c = siguienteSubestado
+			FSC_Firma_completada__c = true
 		);
-
+		if (docsLegalListos) {
+			upd.FSC_Subestado__c = FSC_BancaSeguroLegalParaleloService.SUBESTADO_VALIDACION_POST_FIRMAS;
+		}
 		update upd;
 	}
 
@@ -1664,22 +1688,22 @@ public without sharing class FSC_RlaAccionesController {
 
 		update new ResidentialLoanApplication(Id = residentialLoanApplicationId, FSC_DocumentosFirmadosFis__c = true);
 		ResidentialLoanApplication rla = [
-			SELECT Id, RecordType.DeveloperName
+			SELECT Id, RecordTypeId, RecordType.DeveloperName
 			FROM ResidentialLoanApplication
 			WHERE Id = :residentialLoanApplicationId
 			LIMIT 1
 		];
 		String recordTypeDeveloperName = rla.RecordType == null ? null : rla.RecordType.DeveloperName;
 		if (!FSC_ConfiguracionFirmaDocumentosService.hasDocumentosFirmaDigital(recordTypeDeveloperName)) {
-			String siguienteSubestado = FSC_GarantiaFormalizacionService.resolverSubestadoPosteriorAFirmas(
-					new Set<Id>{ residentialLoanApplicationId }
-				)
-				.get(residentialLoanApplicationId);
-			update new ResidentialLoanApplication(
+			Boolean docsLegalListos = FSC_BancaSeguroLegalParaleloService.verificarDocsDesembolsoLegal(rla, false);
+			ResidentialLoanApplication upd = new ResidentialLoanApplication(
 				Id = residentialLoanApplicationId,
-				FSC_Firma_completada__c = true,
-				FSC_Subestado__c = siguienteSubestado
+				FSC_Firma_completada__c = true
 			);
+			if (docsLegalListos) {
+				upd.FSC_Subestado__c = FSC_BancaSeguroLegalParaleloService.SUBESTADO_VALIDACION_POST_FIRMAS;
+			}
+			update upd;
 			return;
 		}
 
@@ -1839,14 +1863,22 @@ public without sharing class FSC_RlaAccionesController {
 	@AuraEnabled
 	public static List<Map<String, String>> getUsuariosPagares(Id residentialLoanApplicationId) {
 		validarPermisoSupervisorLegalOSupervisorOAdmin();
-		validarSolicitudEnSubestados(residentialLoanApplicationId, SUBESTADOS_PAGARES_Y_CONTRATOS, 'Generación de pagarés y plantillas o Generación de contrato');
+		validarSolicitudEnSubestados(
+			residentialLoanApplicationId,
+			SUBESTADOS_PAGARES_Y_CONTRATOS,
+			'Indicación documental Legal, Generación de pagarés y plantillas, Generación de contrato o Validación Legal Post-Firmas'
+		);
 		return opcionesUsuariosCola(COLA_PAGARES_Y_CONTRATOS);
 	}
 
 	@AuraEnabled
 	public static void reasignarUsuarioPagares(Id residentialLoanApplicationId, Id usuarioId) {
 		validarPermisoSupervisorLegalOSupervisorOAdmin();
-		validarSolicitudEnSubestados(residentialLoanApplicationId, SUBESTADOS_PAGARES_Y_CONTRATOS, 'Generación de pagarés y plantillas o Generación de contrato');
+		validarSolicitudEnSubestados(
+			residentialLoanApplicationId,
+			SUBESTADOS_PAGARES_Y_CONTRATOS,
+			'Indicación documental Legal, Generación de pagarés y plantillas, Generación de contrato o Validación Legal Post-Firmas'
+		);
 		validarUsuarioEnCola(COLA_PAGARES_Y_CONTRATOS, usuarioId, 'Gestión de pagarés y contratos');
 
 		update new ResidentialLoanApplication(Id = residentialLoanApplicationId, FSC_UsuarioPagaresYContratos__c = usuarioId);
@@ -2514,9 +2546,6 @@ public without sharing class FSC_RlaAccionesController {
 				FORMATO_DINERO
 			);
 			agregarFormatos(formatos, new List<String>{ 'fechaInforme', 'fechaTasacion', 'fechaDecision', 'fechaEstadosFinancieros' }, FORMATO_FECHA);
-			for (String campo : CAMPOS_CALCULADOS_INFORME_PYME) {
-				formatos.remove(campo);
-			}
 			return formatos;
 		}
 		if (tipoDocumento == FSC_ColaGeneracionDocumentosAnalisis.DOCUMENTO_INFORME) {
@@ -2549,11 +2578,13 @@ public without sharing class FSC_RlaAccionesController {
 				},
 				FORMATO_TEXTO
 			);
-			agregarFormatos(formatos, new List<String>{ 'edad', 'dependientes', 'garantiaAno', 'scoreCrediticio' }, FORMATO_ENTERO);
+			agregarFormatos(formatos, new List<String>{ 'edad', 'dependientes', 'garantiaAno', 'scoreCrediticio', 'plazoMeses', 'tiempoTasaFija' }, FORMATO_ENTERO);
 			agregarFormatos(formatos, new List<String>{ 'garantiaSuperficie' }, FORMATO_NUMERO);
 			agregarFormatos(
 				formatos,
 				new List<String>{
+					'montoSolicitado',
+					'cuotaEstimada',
 					'ingresosMensualesPromedio',
 					'cuotasFinancieras',
 					'exposicionTotal',
@@ -2566,14 +2597,10 @@ public without sharing class FSC_RlaAccionesController {
 			);
 			agregarFormatos(
 				formatos,
-				new List<String>{ 'relacionCuotaIngresos', 'endeudamientoTotal', 'solvenciaEstimada', 'prestamoSobreTasacion', 'prestamoSobrePrecioVenta' },
+				new List<String>{ 'tasaInteres', 'relacionCuotaIngresos', 'endeudamientoTotal', 'solvenciaEstimada', 'prestamoSobreTasacion', 'prestamoSobrePrecioVenta' },
 				FORMATO_PORCENTAJE
 			);
 			agregarFormatos(formatos, new List<String>{ 'fechaEvaluacion', 'garantiaFechaTasacion', 'fechaAprobacion' }, FORMATO_FECHA);
-			// El servidor tampoco permite sobrescribir los resultados calculados.
-			for (String campo : CAMPOS_CALCULADOS_INFORME) {
-				formatos.remove(campo);
-			}
 			return formatos;
 		}
 
@@ -2628,19 +2655,19 @@ public without sharing class FSC_RlaAccionesController {
 			FORMATO_PORCENTAJE
 		);
 		for (String concepto : TODOS_CONCEPTOS_CAPACIDAD) {
-			if (FILAS_CALCULADAS_CAPACIDAD.contains(concepto)) {
-				continue;
-			}
 			formatos.put('montosPesos.' + concepto, FORMATO_DINERO_DOP);
 			formatos.put('montosDolares.' + concepto, FORMATO_DINERO_USD);
-		}
-		for (String campo : CAMPOS_CALCULADOS_CAPACIDAD) {
-			formatos.remove(campo);
+			formatos.put('totalesPesos.' + concepto, FORMATO_DINERO_DOP);
 		}
 		return formatos;
 	}
 
-	private static void recalcularInformePyme(Map<String, Object> ajustes, Map<String, Object> datosEfectivos, String moneda) {
+	private static void recalcularInformePyme(
+		Map<String, Object> ajustes,
+		Map<String, Object> datosEfectivos,
+		String moneda,
+		Set<String> camposEditados
+	) {
 		Map<String, String> totalPorColumna = new Map<String, String>{
 			'certificadosMontoApertura' => 'certificadosTotalMontoApertura',
 			'certificadosBalanceActual' => 'certificadosTotalBalance',
@@ -2659,7 +2686,8 @@ public without sharing class FSC_RlaAccionesController {
 				totalPorColumna.get(columna),
 				sumarColumnaDocumento(datosEfectivos.get(columna)),
 				FORMATO_DINERO,
-				moneda
+				moneda,
+				camposEditados
 			);
 		}
 
@@ -2671,7 +2699,8 @@ public without sharing class FSC_RlaAccionesController {
 			'cobertura',
 			calcularPorcentaje(valorGarantia, montoSolicitado),
 			FORMATO_PORCENTAJE,
-			null
+			null,
+			camposEditados
 		);
 
 		Decimal totalCuotas = obtenerDecimalEnRuta(datosEfectivos, 'compromisosTotalCuotas');
@@ -2681,7 +2710,8 @@ public without sharing class FSC_RlaAccionesController {
 			'disponibilidadPorcentajeBalance',
 			calcularPorcentaje(totalCuotas, obtenerDecimalEnRuta(datosEfectivos, 'disponibilidadBalancePromedio')),
 			FORMATO_PORCENTAJE,
-			null
+			null,
+			camposEditados
 		);
 		guardarValorCalculadoDocumento(
 			ajustes,
@@ -2689,7 +2719,8 @@ public without sharing class FSC_RlaAccionesController {
 			'disponibilidadPorcentajeFlujo',
 			calcularPorcentaje(totalCuotas, obtenerDecimalEnRuta(datosEfectivos, 'disponibilidadFlujoPromedio')),
 			FORMATO_PORCENTAJE,
-			null
+			null,
+			camposEditados
 		);
 	}
 
@@ -2699,8 +2730,12 @@ public without sharing class FSC_RlaAccionesController {
 		String ruta,
 		Decimal valor,
 		String formato,
-		String moneda
+		String moneda,
+		Set<String> camposEditados
 	) {
+		if (camposEditados != null && camposEditados.contains(ruta)) {
+			return;
+		}
 		String valorPdf = valor == null ? '' : normalizarValorDocumento(valor, formato, moneda, ruta);
 		ponerValorEnRuta(ajustes, ruta, valorPdf);
 		ponerValorEnRuta(datosEfectivos, ruta, valorPdf);
@@ -2724,7 +2759,12 @@ public without sharing class FSC_RlaAccionesController {
 		return numerador == null || denominador == null || denominador == 0 ? null : numerador / denominador * 100;
 	}
 
-	private static void recalcularCapacidadPago(Map<String, Object> ajustes, Map<String, Object> datosEfectivos, String moneda) {
+	private static void recalcularCapacidadPago(
+		Map<String, Object> ajustes,
+		Map<String, Object> datosEfectivos,
+		String moneda,
+		Set<String> camposEditados
+	) {
 		Decimal activos = obtenerDecimalEnRuta(datosEfectivos, 'totalActivos');
 		Decimal pasivos = obtenerDecimalEnRuta(datosEfectivos, 'totalPasivos');
 		guardarValorCalculadoDocumento(
@@ -2733,7 +2773,8 @@ public without sharing class FSC_RlaAccionesController {
 			'patrimonio',
 			activos == null || pasivos == null ? null : activos - pasivos,
 			FORMATO_DINERO,
-			moneda
+			moneda,
+			camposEditados
 		);
 		for (String rutaMoneda : new List<String>{ 'montosPesos', 'montosDolares' }) {
 			String formato = rutaMoneda == 'montosDolares' ? FORMATO_DINERO_USD : FORMATO_DINERO_DOP;
@@ -2744,7 +2785,8 @@ public without sharing class FSC_RlaAccionesController {
 				rutaMoneda,
 				'cuotaTarjetas',
 				deudaTarjetas == null ? null : deudaTarjetas * PORCENTAJE_PAGO_MINIMO_TARJETA,
-				formato
+				formato,
+				camposEditados
 			);
 			guardarMontoCalculado(
 				ajustes,
@@ -2752,7 +2794,8 @@ public without sharing class FSC_RlaAccionesController {
 				rutaMoneda,
 				'totalIngresos',
 				sumarConceptos(datosEfectivos, rutaMoneda, CONCEPTOS_INGRESOS_CAPACIDAD, new List<String>(), false),
-				formato
+				formato,
+				camposEditados
 			);
 			guardarMontoCalculado(
 				ajustes,
@@ -2760,7 +2803,8 @@ public without sharing class FSC_RlaAccionesController {
 				rutaMoneda,
 				'totalAdeudado',
 				sumarConceptos(datosEfectivos, rutaMoneda, CONCEPTOS_DEUDAS_CAPACIDAD, new List<String>(), false),
-				formato
+				formato,
+				camposEditados
 			);
 			guardarMontoCalculado(
 				ajustes,
@@ -2768,7 +2812,8 @@ public without sharing class FSC_RlaAccionesController {
 				rutaMoneda,
 				'totalPagosCreditos',
 				sumarConceptos(datosEfectivos, rutaMoneda, CONCEPTOS_PAGOS_CAPACIDAD, CONCEPTOS_CANCELACIONES_CAPACIDAD, true),
-				formato
+				formato,
+				camposEditados
 			);
 			guardarMontoCalculado(
 				ajustes,
@@ -2776,7 +2821,8 @@ public without sharing class FSC_RlaAccionesController {
 				rutaMoneda,
 				'totalPagos',
 				sumarConceptos(datosEfectivos, rutaMoneda, new List<String>{ 'totalPagosCreditos', 'pagoVivienda' }, new List<String>(), true),
-				formato
+				formato,
+				camposEditados
 			);
 		}
 
@@ -2788,7 +2834,7 @@ public without sharing class FSC_RlaAccionesController {
 			if (montoPesos != null || montoDolares != null) {
 				totalPesos = montoDolares != null && tasaCambio == null ? null : (montoPesos ?? 0) + (montoDolares ?? 0) * (tasaCambio ?? 0);
 			}
-			guardarMontoCalculado(ajustes, datosEfectivos, 'totalesPesos', concepto, totalPesos, FORMATO_DINERO_DOP);
+			guardarMontoCalculado(ajustes, datosEfectivos, 'totalesPesos', concepto, totalPesos, FORMATO_DINERO_DOP, camposEditados);
 		}
 	}
 
@@ -2821,9 +2867,13 @@ public without sharing class FSC_RlaAccionesController {
 		String rutaMapa,
 		String concepto,
 		Decimal valor,
-		String formato
+		String formato,
+		Set<String> camposEditados
 	) {
 		String ruta = rutaMapa + '.' + concepto;
+		if (camposEditados != null && camposEditados.contains(ruta)) {
+			return;
+		}
 		String valorPdf = valor == null ? '' : normalizarValorDocumento(valor, formato, null, ruta);
 		ponerValorEnRuta(ajustes, ruta, valorPdf);
 		ponerValorEnRuta(datosEfectivos, ruta, valorPdf);
@@ -3659,5 +3709,79 @@ public without sharing class FSC_RlaAccionesController {
 		if (!versionsToArchive.isEmpty()) {
 			update versionsToArchive;
 		}
+	}
+
+	// =========================================================================
+	// SOL-0536: MÉTODOS @AuraEnabled FLUJO PARALELO BANCA SEGURO, LEGAL Y PAGARÉS
+	// =========================================================================
+
+	@AuraEnabled(cacheable=false)
+	public static Map<String, Object> getParallelFlowContext(Id residentialLoanApplicationId) {
+		return FSC_BancaSeguroLegalParaleloService.getParallelFlowContext(residentialLoanApplicationId);
+	}
+
+	@AuraEnabled
+	public static void confirmarIndicacionDocumentalLegal(Id residentialLoanApplicationId, String instruccionAdicional) {
+		FSC_BancaSeguroLegalParaleloService.confirmarIndicacionDocumentalLegal(residentialLoanApplicationId, instruccionAdicional);
+	}
+
+	@AuraEnabled
+	public static void confirmarCotizacionBancaSeguro(Id residentialLoanApplicationId) {
+		FSC_BancaSeguroLegalParaleloService.confirmarCotizacionBancaSeguro(residentialLoanApplicationId);
+	}
+
+	@AuraEnabled
+	public static void registrarAseguradoraElegida(Id residentialLoanApplicationId, String aseguradora) {
+		FSC_BancaSeguroLegalParaleloService.registrarAseguradoraElegida(residentialLoanApplicationId, aseguradora);
+	}
+
+	@AuraEnabled
+	public static void aprobarBancaSeguroParalelo(Id residentialLoanApplicationId, String comentario) {
+		FSC_BancaSeguroLegalParaleloService.aprobarBancaSeguroParalelo(residentialLoanApplicationId, comentario);
+	}
+
+	@AuraEnabled
+	public static void rechazarBancaSeguroParalelo(Id residentialLoanApplicationId, String motivo, String comentario) {
+		FSC_BancaSeguroLegalParaleloService.rechazarBancaSeguroParalelo(residentialLoanApplicationId, motivo, comentario);
+	}
+
+	@AuraEnabled
+	public static List<Map<String, String>> getUsuariosBancaSeguroParalelo() {
+		return FSC_BancaSeguroLegalParaleloService.getUsuariosBancaSeguroParalelo();
+	}
+
+	@AuraEnabled
+	public static void reasignarBancaSeguroParalelo(Id residentialLoanApplicationId, Id nuevoUsuarioId) {
+		FSC_BancaSeguroLegalParaleloService.reasignarBancaSeguroParalelo(residentialLoanApplicationId, nuevoUsuarioId);
+	}
+
+	@AuraEnabled
+	public static void devolverDocumentacionContratosObservada(Id residentialLoanApplicationId, String comentarioGeneral) {
+		FSC_BancaSeguroLegalParaleloService.devolverDocumentacionContratosObservada(residentialLoanApplicationId, comentarioGeneral);
+	}
+
+	@AuraEnabled
+	public static void generarPagareNoNotarialOficial(Id residentialLoanApplicationId) {
+		FSC_BancaSeguroLegalParaleloService.generarPagareNoNotarialOficial(residentialLoanApplicationId);
+	}
+
+	@AuraEnabled
+	public static void validarPagareNoNotarialOficial(Id residentialLoanApplicationId) {
+		FSC_BancaSeguroLegalParaleloService.validarPagareNoNotarialOficial(residentialLoanApplicationId);
+	}
+
+	@AuraEnabled
+	public static void enviarAValidacionLegalPostFirmas(Id residentialLoanApplicationId) {
+		FSC_BancaSeguroLegalParaleloService.enviarAValidacionLegalPostFirmas(residentialLoanApplicationId);
+	}
+
+	@AuraEnabled
+	public static void aprobarValidacionLegalPostFirmas(Id residentialLoanApplicationId, String comentario) {
+		FSC_BancaSeguroLegalParaleloService.aprobarValidacionLegalPostFirmas(residentialLoanApplicationId, comentario);
+	}
+
+	@AuraEnabled
+	public static void devolverValidacionLegalPostFirmas(Id residentialLoanApplicationId, String comentario) {
+		FSC_BancaSeguroLegalParaleloService.devolverValidacionLegalPostFirmas(residentialLoanApplicationId, comentario);
 	}
 }

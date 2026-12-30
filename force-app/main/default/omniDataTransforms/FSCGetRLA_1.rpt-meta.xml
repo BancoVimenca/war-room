@@ -446,6 +446,40 @@
     <omniDataTransformItem>
         <disabled>false</disabled>
         <filterGroup>0.0</filterGroup>
+        <globalKey>2339a7ab-301b-40db-80be-626d0b5d3ba3</globalKey>
+        <inputFieldName>FSC_Prestamo_Convenio__c</inputFieldName>
+        <inputObjectName>ResidentialLoanApplication</inputObjectName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>FSCGetRLA</name>
+        <omniDataTransformation>0kdVC000000Ipgw</omniDataTransformation>
+        <omniDataTransformationId>0kdVC000000Ipgw</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>RLA</outputFieldName>
+        <outputObjectName>Turbo Extract</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
+        <globalKey>eaa5ff97-749a-41b0-9ccf-a351e6994e62</globalKey>
+        <inputFieldName>FSC_PrestamoConvenio__c</inputFieldName>
+        <inputObjectName>ResidentialLoanApplication</inputObjectName>
+        <inputObjectQuerySequence>0.0</inputObjectQuerySequence>
+        <linkedObjectSequence>0.0</linkedObjectSequence>
+        <name>FSCGetRLA</name>
+        <omniDataTransformation>0kdVC000000Ipgw</omniDataTransformation>
+        <omniDataTransformationId>0kdVC000000Ipgw</omniDataTransformationId>
+        <outputCreationSequence>1.0</outputCreationSequence>
+        <outputFieldName>RLA</outputFieldName>
+        <outputObjectName>Turbo Extract</outputObjectName>
+        <requiredForUpsert>false</requiredForUpsert>
+        <upsertKey>false</upsertKey>
+    </omniDataTransformItem>
+    <omniDataTransformItem>
+        <disabled>false</disabled>
+        <filterGroup>0.0</filterGroup>
         <globalKey>95ec5f31-2b27-41d9-b5bc-300f56b63409</globalKey>
         <inputFieldName>RecordType.DeveloperName</inputFieldName>
         <inputObjectName>ResidentialLoanApplication</inputObjectName>

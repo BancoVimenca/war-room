@@ -1,0 +1,349 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>FSC_Solicitud_Credito_Vehiculo</fullName>
+    <active>true</active>
+    <label>Solicitud de crédito vehículo</label>
+    <picklistValues>
+        <picklist>AmortizationType</picklist>
+        <values>
+            <fullName>Otro</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Tipo ajustable</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Tipo fijo</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>EstateHoldType</picklist>
+        <values>
+            <fullName>Arrendamiento</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pleno dominio</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>FSC_Subestado__c</picklist>
+        <values>
+            <fullName>Análisis de crédito</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Archivo y custodia</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Banca Seguro</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Completado</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Completando información</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>Creación de crédito</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Desembolso</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Documentación para contratos</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Documentación para desembolso y firmas</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>En Motor Buró</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>En validación PEP%2FListas</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Formalización</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Generación de contrato</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Generación de pagarés y plantillas</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Gestionar firmas</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pendiente planilla de desembolso</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Recepción de documentos %E2%80%93 Análisis</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Rechazada por cliente</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Rechazado por Buró</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Rechazado por PLA</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Rechazado por análisis</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Rechazado por banca seguro</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Rechazado por comité</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Rechazado por supervisor</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Indicación documental Legal</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Validación Legal Post-Firmas</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>MortgageLienType</picklist>
+        <values>
+            <fullName>Gravamen subordinado</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Primer gravamen</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>NativeLandTenure</picklist>
+        <values>
+            <fullName>Fideicomiso de terrenos individual %28Asignado%2FRestringido%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Fideicomiso de terrenos tribal %28descontado de una reserva%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Fideicomiso de terrenos tribal %28sobre una reserva%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pleno dominio %28sobre una reserva%29</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Terreno de Alaska Native Corporation</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>ProjectType</picklist>
+        <values>
+            <fullName>Condominio</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cooperativa</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Desarrollo de proyecto residencial</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>La propiedad no está ubicada en un proyecto</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>RefinanceProgramType</picklist>
+        <values>
+            <fullName>Documentación completa</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Otro</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Reducción del tipo de interés</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Simplificado sin evaluación</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>RefinanceType</picklist>
+        <values>
+            <fullName>Efectivo</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Efectivo limitado</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Sin efectivo</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Status</picklist>
+        <values>
+            <fullName>Borrador</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>Cerrada Ganada</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cerrada Perdida</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>En proceso</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>TitleType</picklist>
+        <values>
+            <fullName>Alquiler colectivo con derecho de supervivencia</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Arrendamiento en común</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Arrendamiento en su totalidad</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Otro</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Propiedad exclusiva</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Propiedad vitalicia</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>TrustTitleType</picklist>
+        <values>
+            <fullName>La titularidad estará en manos de un fideicomiso de terrenos</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>La titularidad estará en manos de un fideicomiso vitalicio</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>FSC_SubetapaBancaSeguro__c</picklist>
+        <values>
+            <fullName>No aplica</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>Pendiente Cotización</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Pendiente Elección de Aseguradora</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>En Revisión y Aprobación de Seguro</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Aprobado</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Rechazado</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>FSC_AseguradoraElegida__c</picklist>
+        <values>
+            <fullName>Seguros Crecer</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Seguros Universal</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Humano Seguros</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>MAPFRE BHD Seguros</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>La Colonial de Seguros</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Seguros Reservas</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Seguros Sura</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Seguros Pepín</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Otra - Endoso Externo</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+</RecordType>
