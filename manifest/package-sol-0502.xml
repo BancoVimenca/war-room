@@ -10,6 +10,7 @@
     <types>
         <members>FSCGetLoanApplicant_1</members>
         <members>FSCGetRLA_1</members>
+        <members>FSCGetSeguro_1</members>
         <members>FSCUpdateRLAAndSeguro_1</members>
         <name>OmniDataTransform</name>
     </types>
