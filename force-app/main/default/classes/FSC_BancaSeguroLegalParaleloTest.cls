@@ -368,6 +368,22 @@ private class FSC_BancaSeguroLegalParaleloTest {
 		Assert.isTrue(trasValidar.FSC_PagareValidado__c);
 		Assert.isTrue(trasValidar.FSC_PagareValidadoOficial__c);
 
+		// 2b. Pagaré simple en Gestionar firmas: el Oficial también puede generar y validar directamente en Gestionar firmas
+		update new ResidentialLoanApplication(
+			Id = rla.Id,
+			FSC_PagareValidado__c = false,
+			FSC_PagareValidadoOficial__c = false
+		);
+		FSC_RlaAccionesController.validarPagareNoNotarialOficial(rla.Id);
+		ResidentialLoanApplication trasValidarEnFirmas = [
+			SELECT FSC_Subestado__c, FSC_PagareValidado__c, FSC_PagareValidadoOficial__c
+			FROM ResidentialLoanApplication
+			WHERE Id = :rla.Id
+		];
+		Assert.areEqual('Gestionar firmas', trasValidarEnFirmas.FSC_Subestado__c);
+		Assert.isTrue(trasValidarEnFirmas.FSC_PagareValidado__c);
+		Assert.isTrue(trasValidarEnFirmas.FSC_PagareValidadoOficial__c);
+
 		// 3. Una vez validado, queda bloqueada cualquier edición posterior del pagaré
 		Boolean bloqueadoEdicion = false;
 		try {
